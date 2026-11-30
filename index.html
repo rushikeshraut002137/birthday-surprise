@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birthday Surprise ❤️</title>
+<title>I Love You Vaishu ❤️</title>
 
 <style>
 * {
@@ -16,7 +16,7 @@ body {
   font-family: Arial, sans-serif;
   text-align: center;
   color: white;
-  background: linear-gradient(135deg,#180d35,#68145f,#e84393);
+  background: linear-gradient(135deg,#1a0a1f,#5c1140,#b4296b);
   overflow-x: hidden;
 }
 
@@ -30,7 +30,7 @@ body {
 }
 
 h1 {
-  font-size: 38px;
+  font-size: 34px;
   color: #ffd6e7;
   text-shadow: 0 0 20px #ff69b4;
 }
@@ -51,14 +51,23 @@ button {
   animation: appear 2s ease;
 }
 
-.cake {
-  font-size: 100px;
+.envelope {
+  font-size: 90px;
   animation: bounce 2s infinite;
 }
 
 .heart {
   font-size: 30px;
   animation: bounce 1s infinite;
+}
+
+.typed-line {
+  font-size: 22px;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 2px solid #ffd6e7;
+  display: inline-block;
 }
 
 .balloon {
@@ -91,27 +100,25 @@ button {
 <div class="container">
 
   <div id="welcome">
-    <h1>🎁 A Special Surprise!</h1>
-    <p>Someone has a special gift for you ❤️</p>
+    <h1>💌 A Special Letter!</h1>
+    <p>Vaishu साठी एक खास प्रेमपत्र आहे ❤️</p>
     <br>
-    <button onclick="openGift()">Open Your Surprise 💝</button>
+    <button onclick="openGift()">पत्र उघड 💝</button>
   </div>
 
   <div id="surprise">
-    <h1>🎉 Happy Birthday 🎉</h1>
+    <div class="envelope">💌</div>
 
-    <div class="cake">🎂</div>
-
-    <h2>Dear Birthday Star ❤️</h2>
+    <h2 class="typed-line" id="typedText"></h2>
 
     <p>
-      May your life always be filled with happiness,
-      love and beautiful memories.
+      तुझं हसणं, तुझं बोलणं, तुझं असणं —
+      माझ्या प्रत्येक दिवसाला सुंदर करतं. ❤️
     </p>
 
-    <h2>Have a Wonderful Birthday! 💖</h2>
+    <h2>Always Yours ❤️</h2>
 
-    <div class="heart">❤️ 💕 ❤️</div>
+    <div class="heart">❤️ 💕 💘 💕 ❤️</div>
   </div>
 
 </div>
@@ -121,14 +128,29 @@ function openGift() {
   document.getElementById("welcome").style.display = "none";
   document.getElementById("surprise").style.display = "block";
 
+  typeLine("I Love You Vaishu");
+
   for(let i=0;i<20;i++){
     let b=document.createElement("div");
     b.className="balloon";
-    b.innerHTML=["🎈","💖","🎉","✨"][i%4];
+    b.innerHTML=["❤️","💕","💖","✨"][i%4];
     b.style.left=Math.random()*100+"%";
     b.style.animationDelay=Math.random()*5+"s";
     document.body.appendChild(b);
   }
+}
+
+function typeLine(text) {
+  const el = document.getElementById("typedText");
+  let i = 0;
+  el.textContent = "";
+  const interval = setInterval(() => {
+    el.textContent += text.charAt(i);
+    i++;
+    if (i >= text.length) {
+      clearInterval(interval);
+    }
+  }, 90);
 }
 </script>
 
