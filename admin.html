@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birthday Admin Dashboard</title>
+<title>Smart Celebration Admin</title>
 
 <style>
 * {
@@ -20,11 +20,11 @@ body {
 
 .container {
     background: white;
-    max-width: 550px;
+    max-width: 600px;
     margin: 30px auto;
     padding: 25px;
     border-radius: 18px;
-    box-shadow: 0 5px 20px #0003;
+    box-shadow: 0 5px 25px #0003;
 }
 
 h1, h2 {
@@ -42,6 +42,7 @@ input, textarea, select, button {
 
 input, textarea, select {
     border: 1px solid #ccc;
+    background: white;
 }
 
 textarea {
@@ -65,7 +66,7 @@ button:disabled {
     background: #555;
 }
 
-#status {
+#status, #loginStatus {
     text-align: center;
     overflow-wrap: anywhere;
     font-weight: bold;
@@ -87,8 +88,28 @@ a {
 
 label {
     display: block;
-    margin-top: 15px;
+    margin-top: 17px;
     font-weight: bold;
+    color: #444;
+}
+
+.section-title {
+    margin-top: 28px;
+    padding: 12px;
+    background: #fff0f5;
+    border-radius: 10px;
+    color: #d81b60;
+    font-weight: bold;
+}
+
+.note {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+}
+
+#manualThemeGroup {
+    display: none;
 }
 </style>
 </head>
@@ -97,64 +118,194 @@ label {
 
 <div class="container">
 
-    <h1>🎂 Birthday Admin</h1>
+    <h1>🎂 Smart Celebration Admin</h1>
+
     <p style="text-align:center">
-        Create Your Birthday Surprise
+        Create a Unique Celebration Experience ❤️
     </p>
 
+    <!-- LOGIN -->
+
     <div id="loginSection">
+
         <h2>Admin Login</h2>
 
         <form id="loginForm">
+
             <input type="email" id="email"
-            placeholder="Email Address" required>
+            placeholder="Email address" required>
 
             <input type="password" id="password"
             placeholder="Password" required>
 
             <button type="submit">Login</button>
+
         </form>
+
     </div>
+
+    <!-- DASHBOARD -->
 
     <div id="dashboard" style="display:none">
 
-        <h2>🎉 Create Birthday Page</h2>
+        <h2>✨ Create New Celebration</h2>
 
         <form id="birthdayForm">
 
-            <label>Birthday Person Name</label>
+            <div class="section-title">
+                👤 Personal Details
+            </div>
+
+            <label>Person Name</label>
+
             <input type="text" id="personName"
             placeholder="Enter Name" required>
 
-            <label>Birthday Date</label>
+            <label>Celebration Date</label>
+
             <input type="date" id="birthdayDate" required>
 
-            <label>Birthday Message</label>
+            <label>Special Message</label>
+
             <textarea id="birthdayMessage"
-            placeholder="Write your special birthday wish..."
+            placeholder="Write your special message..."
             required></textarea>
 
-            <label>Select Theme</label>
-            <select id="theme">
-                <option value="romantic">Romantic ❤️</option>
-                <option value="pink">Pink Love 💗</option>
-                <option value="dark">Dark Theme 🖤</option>
-                <option value="party">Party 🎉</option>
+
+            <div class="section-title">
+                🎉 Celebration Details
+            </div>
+
+            <label>Who is this celebration for?</label>
+
+            <select id="recipientType" required>
+
+                <option value="couple">❤️ Couple / Girlfriend / Boyfriend</option>
+                <option value="child">👶 Child / Baby</option>
+                <option value="student">🎓 Student</option>
+                <option value="mother">🌸 Mother</option>
+                <option value="father">👨 Father</option>
+                <option value="friend">🫂 Friend</option>
+                <option value="family">👨‍👩‍👧 Family Member</option>
+                <option value="other">✨ Other</option>
+
             </select>
 
+
+            <label>Select Occasion</label>
+
+            <select id="occasion" required>
+
+                <option value="birthday">🎂 Birthday</option>
+                <option value="anniversary">💍 Anniversary</option>
+                <option value="love_anniversary">❤️ Love Anniversary</option>
+                <option value="congratulations">🎓 Congratulations</option>
+                <option value="mothers_day">🌸 Mother's Day</option>
+                <option value="fathers_day">👨 Father's Day</option>
+                <option value="achievement">🏆 Achievement</option>
+                <option value="special_wishes">💌 Special Wishes</option>
+                <option value="custom">✨ Custom Occasion</option>
+
+            </select>
+
+
+            <div class="section-title">
+                🎨 Design & Theme
+            </div>
+
+            <label>Theme Selection</label>
+
+            <select id="themeMode">
+
+                <option value="auto">🤖 Automatic Theme Selection</option>
+                <option value="manual">🎨 Choose Theme Manually</option>
+
+            </select>
+
+
+            <div id="manualThemeGroup">
+
+                <label>Choose Your Theme</label>
+
+                <select id="manualTheme">
+
+                    <option value="romantic">❤️ Romantic</option>
+                    <option value="pink">💗 Pink Love</option>
+                    <option value="dark">🖤 Dark Theme</option>
+                    <option value="party">🎉 Party</option>
+                    <option value="nature">🌿 Nature</option>
+                    <option value="royal">👑 Royal</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="section-title">
+                🎵 Music Settings
+            </div>
+
+            <label>Music Selection</label>
+
+            <select id="musicMode">
+
+                <option value="auto">🤖 Automatic Music Selection</option>
+                <option value="romantic">❤️ Romantic Music</option>
+                <option value="happy">😊 Happy Music</option>
+                <option value="emotional">🥹 Emotional Music</option>
+                <option value="motivational">🎓 Motivational Music</option>
+                <option value="party">🎉 Party Music</option>
+                <option value="none">🔇 No Music</option>
+
+            </select>
+
+
+            <div class="section-title">
+                ✨ Animation & Experience
+            </div>
+
+            <label>Experience Style</label>
+
+            <select id="experienceStyle">
+
+                <option value="auto">🤖 Automatic Experience</option>
+                <option value="cinematic">🎬 Cinematic</option>
+                <option value="cute">🧸 Cute & Cartoon</option>
+                <option value="elegant">🌸 Elegant</option>
+                <option value="magical">✨ Magical</option>
+                <option value="celebration">🎊 Grand Celebration</option>
+
+            </select>
+
+            <p class="note">
+                Automatic mode will select a suitable design
+                according to the recipient and occasion.
+            </p>
+
+
             <button type="submit" id="saveButton">
-                💾 Save Birthday
+                💾 Create Celebration
             </button>
 
         </form>
 
+
+        <!-- RESULT -->
+
         <div id="result">
-            <h3>✅ Birthday Saved!</h3>
-            <p>Your Birthday ID:</p>
+
+            <h3>✅ Celebration Created!</h3>
+
+            <p>Your Celebration ID:</p>
+
             <p id="birthdayID"></p>
-            <p>Share Link (page display will be enabled in the next step):</p>
+
+            <p>Your Share Link:</p>
+
             <a id="shareLink" href="#" target="_blank"></a>
+
         </div>
+
 
         <p id="status"></p>
 
@@ -168,10 +319,12 @@ label {
 
 </div>
 
+
 <script type="module">
 
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
 
 const SUPABASE_URL =
 'https://jlzefkjplfpntctaikfg.supabase.co';
@@ -182,10 +335,12 @@ const SUPABASE_KEY =
 const ADMIN_ID =
 'cf0f007e-4de3-4511-a6f5-e898ecc38cbc';
 
+
 const supabase = createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
 
 const loginSection =
 document.getElementById('loginSection');
@@ -199,6 +354,9 @@ document.getElementById('loginStatus');
 const status =
 document.getElementById('status');
 
+
+// ADMIN CHECK
+
 async function checkAdmin() {
 
     const { data } = await supabase.auth.getSession();
@@ -206,16 +364,25 @@ async function checkAdmin() {
     const user = data.session?.user;
 
     if (user && user.id === ADMIN_ID) {
+
         loginSection.style.display = 'none';
         dashboard.style.display = 'block';
+
     } else {
+
         await supabase.auth.signOut();
+
         loginSection.style.display = 'block';
         dashboard.style.display = 'none';
+
     }
+
 }
 
 checkAdmin();
+
+
+// LOGIN
 
 document.getElementById('loginForm')
 .addEventListener('submit', async (e) => {
@@ -238,22 +405,100 @@ document.getElementById('loginForm')
     });
 
     if (error) {
+
         loginStatus.style.color = 'red';
         loginStatus.textContent = error.message;
+
         return;
+
     }
 
     if (data.user.id !== ADMIN_ID) {
+
         await supabase.auth.signOut();
+
         loginStatus.style.color = 'red';
         loginStatus.textContent = 'Admin access denied.';
+
         return;
+
     }
 
     loginStatus.textContent = '';
+
     checkAdmin();
 
 });
+
+
+// SHOW / HIDE MANUAL THEME
+
+const themeMode =
+document.getElementById('themeMode');
+
+const manualThemeGroup =
+document.getElementById('manualThemeGroup');
+
+themeMode.addEventListener('change', () => {
+
+    if (themeMode.value === 'manual') {
+
+        manualThemeGroup.style.display = 'block';
+
+    } else {
+
+        manualThemeGroup.style.display = 'none';
+
+    }
+
+});
+
+
+// AUTOMATIC THEME SELECTION
+
+function getAutomaticTheme(recipient) {
+
+    const themes = {
+
+        couple: 'romantic',
+        child: 'party',
+        student: 'dark',
+        mother: 'pink',
+        father: 'dark',
+        friend: 'party',
+        family: 'pink',
+        other: 'party'
+
+    };
+
+    return themes[recipient] || 'romantic';
+
+}
+
+
+// AUTOMATIC EXPERIENCE SELECTION
+
+function getAutomaticExperience(recipient) {
+
+    const styles = {
+
+        couple: 'cinematic',
+        child: 'cute',
+        student: 'cinematic',
+        mother: 'elegant',
+        father: 'elegant',
+        friend: 'celebration',
+        family: 'elegant',
+        other: 'celebration'
+
+    };
+
+    return styles[recipient] || 'cinematic';
+
+}
+
+
+// SAVE CELEBRATION
 
 document.getElementById('birthdayForm')
 .addEventListener('submit', async (e) => {
@@ -264,10 +509,11 @@ document.getElementById('birthdayForm')
     document.getElementById('saveButton');
 
     saveButton.disabled = true;
-    saveButton.textContent = 'Saving...';
+    saveButton.textContent = 'Creating...';
 
     status.style.color = 'blue';
-    status.textContent = 'Saving Birthday...';
+    status.textContent = 'Creating your celebration...';
+
 
     const person_name =
     document.getElementById('personName').value.trim();
@@ -278,56 +524,124 @@ document.getElementById('birthdayForm')
     const message =
     document.getElementById('birthdayMessage').value.trim();
 
-    const theme =
-    document.getElementById('theme').value;
+    const recipient_type =
+    document.getElementById('recipientType').value;
+
+    const occasion =
+    document.getElementById('occasion').value;
+
+    const theme_mode =
+    document.getElementById('themeMode').value;
+
+    const music_mode =
+    document.getElementById('musicMode').value;
+
+    const experience_style =
+    document.getElementById('experienceStyle').value;
+
+
+    // THEME
+
+    let theme;
+
+    if (theme_mode === 'manual') {
+
+        theme =
+        document.getElementById('manualTheme').value;
+
+    } else {
+
+        theme = getAutomaticTheme(recipient_type);
+
+    }
+
+
+    // EXPERIENCE STYLE
+
+    const final_experience_style =
+    experience_style === 'auto'
+    ? getAutomaticExperience(recipient_type)
+    : experience_style;
+
+
+    // UNIQUE SHARE ID
 
     const slug = 'birthday-' +
     crypto.randomUUID().replaceAll('-', '').slice(0, 12);
 
+
+    // SUPABASE INSERT
+
     const { data, error } = await supabase
         .from('birthdays')
         .insert([{
+
             person_name,
             birthday_date,
             message,
             theme,
+            recipient_type,
+            occasion,
+            theme_mode,
+            music_mode,
+            experience_style: final_experience_style,
             slug
+
         }])
         .select()
         .single();
 
+
     saveButton.disabled = false;
-    saveButton.textContent = '💾 Save Birthday';
+    saveButton.textContent = '💾 Create Celebration';
+
 
     if (error) {
+
         status.style.color = 'red';
         status.textContent = 'Error: ' + error.message;
+
         return;
+
     }
+
+
+    // SHARE LINK
 
     const link = window.location.origin +
     window.location.pathname.replace('admin.html', 'index.html') +
     '?slug=' + encodeURIComponent(data.slug);
 
+
     document.getElementById('birthdayID').textContent =
     data.slug;
 
     document.getElementById('shareLink').href = link;
+
     document.getElementById('shareLink').textContent = link;
 
     document.getElementById('result').style.display = 'block';
 
     status.style.color = 'green';
-    status.textContent = 'Birthday saved successfully! ❤️';
+
+    status.textContent =
+    'Celebration created successfully! ❤️';
+
 
     document.getElementById('birthdayForm').reset();
 
+    manualThemeGroup.style.display = 'none';
+
 });
+
+
+// LOGOUT
 
 document.getElementById('logoutButton')
 .addEventListener('click', async () => {
 
     await supabase.auth.signOut();
+
     location.reload();
 
 });
@@ -335,4 +649,4 @@ document.getElementById('logoutButton')
 </script>
 
 </body>
-    </html>
+</html>
