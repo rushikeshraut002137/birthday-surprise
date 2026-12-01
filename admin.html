@@ -46,9 +46,13 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    opacity: 0.6;
+}
+
 #message {
-    color: red;
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -60,13 +64,79 @@ button {
     <p>Login to manage birthday surprises</p>
 
     <form id="loginForm">
-        <input type="email" id="email" placeholder="Email Address" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button type="submit">Login</button>
+        <input type="email" id="email"
+        placeholder="Email Address" required>
+
+        <input type="password" id="password"
+        placeholder="Password" required>
+
+        <button type="submit" id="loginButton">Login</button>
     </form>
 
     <p id="message"></p>
 </div>
+
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://jlzefkjplfpntctaikfg.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const ADMIN_ID = 'cf0f007e-4de3-4511-a6f5-e898ecc38cbc';
+
+const form = document.getElementById('loginForm');
+const message = document.getElementById('message');
+const button = document.getElementById('loginButton');
+
+form.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+    message.style.color = 'blue';
+    message.textContent = 'Please wait...';
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.style.color = 'red';
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = 'Login';
+        return;
+    }
+
+    if (data.user.id !== ADMIN_ID) {
+        await supabase.auth.signOut();
+
+        message.style.color = 'red';
+        message.textContent = 'Access denied. Admin only.';
+
+        button.disabled = false;
+        button.textContent = 'Login';
+        return;
+    }
+
+    message.style.color = 'green';
+    message.textContent = 'Login Successful! Admin verified.';
+
+    button.textContent = 'Logged In';
+
+});
+
+</script>
 
 </body>
 </html>
