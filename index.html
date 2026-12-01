@@ -3,133 +3,496 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birthday Surprise ❤️</title>
+<title>A Special Birthday Surprise ❤️</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 <style>
 * {
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  color: white;
-  background: linear-gradient(135deg,#180d35,#68145f,#e84393);
-  overflow-x: hidden;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #08051c;
+    color: white;
+    font-family: Georgia, serif;
 }
 
+/* NIGHT SKY */
+
+.sky {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at bottom, #241044 0%, #08051c 75%);
+    z-index: -5;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -4;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .2; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1.8); }
+}
+
+/* GLOW */
+
+.glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    background: #a52b9d;
+    filter: blur(130px);
+    opacity: .35;
+    border-radius: 50%;
+    top: 20%;
+    left: 30%;
+    z-index: -3;
+}
+
+/* MAIN */
+
 .container {
-  padding: 35px 15px;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+    text-align: center;
+}
+
+.card {
+    width: 100%;
+    max-width: 650px;
+    padding: 35px 22px;
+    border: 1px solid #ffffff35;
+    border-radius: 25px;
+    background: #ffffff0d;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 45px #d62c9b22;
+    animation: fadeIn 1.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 h1 {
-  font-size: 38px;
-  color: #ffd6e7;
-  text-shadow: 0 0 20px #ff69b4;
+    font-size: clamp(30px, 7vw, 48px);
+    color: #ffd5ed;
+    text-shadow: 0 0 20px #ff4da6;
+    margin: 20px 0;
 }
+
+h2 {
+    color: #ffc4e4;
+    margin: 20px 0;
+}
+
+p {
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+/* BUTTON */
 
 button {
-  padding: 15px 30px;
-  border: none;
-  border-radius: 30px;
-  background: #ff4f9a;
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  box-shadow: 0 0 20px #ff69b4;
+    padding: 14px 28px;
+    border: 1px solid #ffb7dc;
+    border-radius: 40px;
+    background: linear-gradient(135deg,#ff4f9a,#a832a0);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 25px;
+    box-shadow: 0 0 25px #ff4f9a88;
+    transition: .3s;
 }
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 40px #ff4f9a;
+}
+
+/* GIFT */
+
+.gift {
+    font-size: 100px;
+    display: inline-block;
+    animation: giftBounce 2s infinite;
+    filter: drop-shadow(0 0 20px #ff69b4);
+}
+
+@keyframes giftBounce {
+    0%,100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+/* SECTIONS */
 
 #surprise {
-  display: none;
-  animation: appear 2s ease;
+    display: none;
+    animation: fadeIn 2s ease;
 }
+
+#letter {
+    display: none;
+    margin-top: 25px;
+    padding: 25px 20px;
+    background: #ffffff12;
+    border: 1px solid #ffafd6;
+    border-radius: 18px;
+    animation: fadeIn 1.5s ease;
+}
+
+.message {
+    white-space: pre-line;
+    color: #ffe8f4;
+    font-size: 18px;
+    line-height: 1.9;
+    text-align: left;
+    margin-top: 20px;
+}
+
+/* HEARTS */
+
+.floating-heart {
+    position: fixed;
+    bottom: -50px;
+    font-size: 24px;
+    pointer-events: none;
+    animation: heartFly 9s linear forwards;
+    z-index: -1;
+}
+
+@keyframes heartFly {
+    0% {
+        transform: translateY(0) rotate(0);
+        opacity: 0;
+    }
+    15% { opacity: .9; }
+    100% {
+        transform: translateY(-115vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* CAKE */
 
 .cake {
-  font-size: 100px;
-  animation: bounce 2s infinite;
+    font-size: 95px;
+    margin: 20px;
+    animation: cakeGlow 2s infinite alternate;
 }
 
-.heart {
-  font-size: 30px;
-  animation: bounce 1s infinite;
+@keyframes cakeGlow {
+    from { filter: drop-shadow(0 0 5px #ff75bb); }
+    to { filter: drop-shadow(0 0 30px #ff75bb); }
 }
 
-.balloon {
-  position: fixed;
-  bottom: -100px;
-  font-size: 40px;
-  animation: fly 8s linear infinite;
-  z-index: -1;
+/* LOADING */
+
+#loading {
+    font-size: 20px;
+    color: #ffc4e4;
 }
 
-@keyframes fly {
-  to {
-    transform: translateY(-120vh);
-  }
+#error {
+    display: none;
+    color: #ffb8c8;
+    overflow-wrap: anywhere;
 }
 
-@keyframes bounce {
-  50% { transform: translateY(-15px); }
+/* FOOTER */
+
+.footer {
+    margin-top: 30px;
+    color: #dcb4d5;
+    font-size: 14px;
 }
 
-@keyframes appear {
-  from { opacity: 0; transform: scale(.5); }
-  to { opacity: 1; transform: scale(1); }
+@media(max-width:480px) {
+    .card {
+        padding: 25px 17px;
+    }
+
+    .gift {
+        font-size: 80px;
+    }
+
+    p {
+        font-size: 16px;
+    }
+
+    .message {
+        font-size: 16px;
+    }
 }
 </style>
 </head>
 
 <body>
 
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="glow"></div>
+
 <div class="container">
 
-  <div id="welcome">
-    <h1>🎁 A Special Surprise!</h1>
-    <p>Someone has a special gift for you ❤️</p>
-    <br>
-    <button onclick="openGift()">Open Your Surprise 💝</button>
-  </div>
+<div class="card">
 
-  <div id="surprise">
-    <h1>🎉 Happy Birthday 🎉</h1>
+    <div id="loading">
+        ✨ Preparing a special surprise... ✨
+    </div>
 
-    <div class="cake">🎂</div>
+    <div id="error">
+        <h2>Oops! 💔</h2>
+        <p id="errorText"></p>
+    </div>
 
-    <h2>Dear Birthday Star ❤️</h2>
+    <div id="welcome" style="display:none">
 
-    <p>
-      May your life always be filled with happiness,
-      love and beautiful memories.
-    </p>
+        <p>✦ A Little Surprise Made With Love ✦</p>
 
-    <h2>Have a Wonderful Birthday! 💖</h2>
+        <h1>Something Special Awaits You</h1>
 
-    <div class="heart">❤️ 💕 ❤️</div>
-  </div>
+        <div class="gift">🎁</div>
+
+        <p>
+            Someone has created a magical little world
+            just for you...
+        </p>
+
+        <button onclick="openGift()">
+            Open Your Surprise 💝
+        </button>
+
+    </div>
+
+    <div id="surprise" style="display:none">
+
+        <p>✦ TODAY IS ALL ABOUT YOU ✦</p>
+
+        <h1 id="birthdayName">Happy Birthday ❤️</h1>
+
+        <div class="cake">🎂</div>
+
+        <h2>Happy Birthday, My Love! 💖</h2>
+
+        <p>
+            Today is not just your birthday...
+            It is the celebration of the beautiful
+            person who makes my world special.
+        </p>
+
+        <button onclick="showLetter()">
+            💌 Open My Love Letter
+        </button>
+
+        <div id="letter">
+
+            <h2>For My Special Person ❤️</h2>
+
+            <div class="message" id="birthdayMessage"></div>
+
+            <p style="text-align:center;margin-top:25px">
+                Forever Yours... ❤️
+            </p>
+
+        </div>
+
+        <div class="footer">
+            Made With Endless Love ❤️
+        </div>
+
+    </div>
 
 </div>
+</div>
 
-<script>
-function openGift() {
-  document.getElementById("welcome").style.display = "none";
-  document.getElementById("surprise").style.display = "block";
+<script type="module">
 
-  for(let i=0;i<20;i++){
-    let b=document.createElement("div");
-    b.className="balloon";
-    b.innerHTML=["🎈","💖","🎉","✨"][i%4];
-    b.style.left=Math.random()*100+"%";
-    b.style.animationDelay=Math.random()*5+"s";
-    document.body.appendChild(b);
-  }
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+'https://jlzefkjplfpntctaikfg.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* CREATE STARS */
+
+const stars = document.getElementById('stars');
+
+for(let i = 0; i < 130; i++) {
+
+    const star = document.createElement('div');
+
+    star.className = 'star';
+
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 4 + 's';
+
+    stars.appendChild(star);
 }
+
+/* FLOATING HEARTS */
+
+function createHeart() {
+
+    const heart = document.createElement('div');
+
+    heart.className = 'floating-heart';
+
+    heart.innerHTML = ['💗','💕','❤️','✨'][Math.floor(Math.random()*4)];
+
+    heart.style.left = Math.random() * 100 + '%';
+
+    heart.style.animationDuration =
+        (6 + Math.random() * 5) + 's';
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 11000);
+}
+
+setInterval(createHeart, 700);
+
+/* GET BIRTHDAY DATA */
+
+async function loadBirthday() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const slug = params.get('slug');
+
+    if(!slug) {
+        showError('Birthday link is incomplete. Please open the correct Share Link.');
+        return;
+    }
+
+    const { data, error } = await supabase
+        .from('birthdays')
+        .select('person_name, birthday_date, message, theme, slug')
+        .eq('slug', slug)
+        .single();
+
+    if(error || !data) {
+        showError('Birthday details could not be loaded. Please check the Share Link.');
+        return;
+    }
+
+    document.getElementById('birthdayName').textContent =
+        'Happy Birthday, ' + data.person_name + ' ❤️';
+
+    document.getElementById('birthdayMessage').textContent =
+        data.message;
+
+    document.title = 'Happy Birthday ' + data.person_name + ' ❤️';
+
+    document.getElementById('loading').style.display = 'none';
+
+    document.getElementById('welcome').style.display = 'block';
+}
+
+function showError(message) {
+
+    document.getElementById('loading').style.display = 'none';
+
+    document.getElementById('error').style.display = 'block';
+
+    document.getElementById('errorText').textContent = message;
+}
+
+/* OPEN GIFT */
+
+window.openGift = function() {
+
+    document.getElementById('welcome').style.display = 'none';
+
+    document.getElementById('surprise').style.display = 'block';
+
+    /* CONFETTI */
+
+    if(window.confetti) {
+
+        confetti({
+            particleCount: 180,
+            spread: 110,
+            origin: { y: 0.6 }
+        });
+
+        setTimeout(() => {
+
+            confetti({
+                particleCount: 100,
+                spread: 140,
+                origin: { y: 0.5 }
+            });
+
+        }, 700);
+    }
+
+    /* EXTRA HEARTS */
+
+    for(let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 100);
+    }
+
+};
+
+/* LOVE LETTER */
+
+window.showLetter = function() {
+
+    const letter = document.getElementById('letter');
+
+    letter.style.display = 'block';
+
+    letter.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+
+    if(window.confetti) {
+        confetti({
+            particleCount: 70,
+            spread: 80,
+            origin: { y: 0.7 }
+        });
+    }
+};
+
+loadBirthday();
+
 </script>
 
 </body>
