@@ -3,806 +3,843 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#100719">
-<title>A Special Birthday Surprise</title>
+<title>Special Surprise ❤️</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 <style>
-:root {
-    --pink: #ff70b8;
-    --purple: #a875ff;
-    --gold: #ffdca8;
-    --glass: rgba(255,255,255,.075);
+* {
+  box-sizing: border-box;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root {
+  --accent: #ff72b6;
+  --accent2: #b58cff;
+  --bg1: #100b25;
+  --bg2: #30113d;
+  --text: #fff;
 }
 
 body {
-    min-height: 100vh;
-    overflow-x: hidden;
-    background: #100719;
-    color: white;
-    font-family: Georgia, serif;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--text);
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 20%, #54245f, transparent 40%),
+    radial-gradient(circle at 80% 80%, #291b5b, transparent 40%),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+  transition: background 1s ease;
 }
-
-button {
-    font-family: inherit;
-}
-
-/* BACKGROUND */
-
-.background {
-    position: fixed;
-    inset: 0;
-    z-index: -5;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 20% 20%, #48204d 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 75%, #311b63 0%, transparent 45%),
-      linear-gradient(145deg,#100719,#170b2d 55%,#090615);
-}
-
-.aurora {
-    position: absolute;
-    width: 65vw;
-    height: 65vw;
-    min-width: 350px;
-    min-height: 350px;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: .25;
-    background: #e23f9b;
-    top: -25%;
-    left: -15%;
-    animation: auroraMove 12s ease-in-out infinite alternate;
-}
-
-.aurora.two {
-    background: #7957ff;
-    top: 45%;
-    left: 55%;
-    animation-delay: -5s;
-}
-
-@keyframes auroraMove {
-    from { transform: translate(0,0) scale(1); }
-    to { transform: translate(15%,12%) scale(1.3); }
-}
-
-/* STARS */
-
-#stars {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -2;
-}
-
-.star {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    border-radius: 50%;
-    background: white;
-    box-shadow: 0 0 8px white;
-    animation: twinkle 3s infinite alternate;
-}
-
-@keyframes twinkle {
-    from { opacity: .15; transform: scale(.6); }
-    to { opacity: 1; transform: scale(1.8); }
-}
-
-/* LAYOUT */
-
-.container {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 35px 15px;
-}
-
-.card {
-    position: relative;
-    width: 100%;
-    max-width: 690px;
-    padding: 45px 28px;
-    text-align: center;
-    border-radius: 30px;
-    border: 1px solid rgba(255,255,255,.18);
-    background: var(--glass);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow:
-      0 25px 80px rgba(0,0,0,.35),
-      inset 0 1px 0 rgba(255,255,255,.12);
-    animation: cardEnter 1.2s cubic-bezier(.2,.8,.2,1);
-    overflow: hidden;
-}
-
-.card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 15%;
-    width: 70%;
-    height: 1px;
-    background: linear-gradient(90deg,transparent,#ffd5eb,transparent);
-}
-
-@keyframes cardEnter {
-    from { opacity: 0; transform: translateY(35px) scale(.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* TEXT */
-
-.eyebrow {
-    color: #ffd2e8;
-    font-size: 12px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
-
-h1 {
-    font-size: clamp(32px,7vw,55px);
-    line-height: 1.2;
-    margin: 18px 0;
-    color: #ffe3f2;
-    text-shadow: 0 0 30px rgba(255,90,175,.45);
-}
-
-h2 {
-    color: #ffd1e8;
-    font-size: clamp(21px,5vw,30px);
-    margin: 22px 0;
-}
-
-p {
-    color: #ead9ed;
-    font-size: 16px;
-    line-height: 1.9;
-}
-
-.accent {
-    background: linear-gradient(90deg,#fff0f7,#ff8dc6,#c6a4ff);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-}
-
-/* SVG HEART */
-
-.heart-icon {
-    width: 25px;
-    height: 25px;
-    vertical-align: middle;
-    fill: #ff6eaa;
-    filter: drop-shadow(0 0 8px #ff4d9b);
-}
-
-/* GIFT */
-
-.gift-area {
-    position: relative;
-    width: 170px;
-    height: 175px;
-    margin: 35px auto 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    animation: giftFloat 3s ease-in-out infinite;
-}
-
-@keyframes giftFloat {
-    0%,100% { transform: translateY(0) rotate(-2deg); }
-    50% { transform: translateY(-13px) rotate(2deg); }
-}
-
-.gift-box {
-    position: relative;
-    width: 115px;
-    height: 92px;
-    border-radius: 8px;
-    background: linear-gradient(135deg,#ff85bd,#c83d91);
-    box-shadow: 0 15px 40px #ff399966;
-}
-
-.gift-box::before {
-    content: "";
-    position: absolute;
-    width: 20px;
-    height: 100%;
-    left: 47px;
-    background: linear-gradient(90deg,#ffe4a8,#fff0c5,#e9b85f);
-}
-
-.gift-box::after {
-    content: "";
-    position: absolute;
-    width: 135px;
-    height: 20px;
-    left: -10px;
-    top: -15px;
-    border-radius: 6px;
-    background: linear-gradient(90deg,#ff9acb,#ffcae3);
-}
-
-.gift-lid {
-    position: absolute;
-    width: 135px;
-    height: 22px;
-    top: 21px;
-    left: 17px;
-    z-index: 2;
-    border-radius: 7px;
-    background: linear-gradient(135deg,#ff9acb,#e54a9a);
-    animation: lidFloat 2s ease-in-out infinite;
-}
-
-.gift-lid::before,
-.gift-lid::after {
-    content: "";
-    position: absolute;
-    width: 38px;
-    height: 30px;
-    border: 9px solid #ffe5ad;
-    border-radius: 50% 50% 0 50%;
-    top: -34px;
-}
-
-.gift-lid::before {
-    left: 35px;
-    transform: rotate(20deg);
-}
-
-.gift-lid::after {
-    right: 35px;
-    transform: scaleX(-1) rotate(20deg);
-}
-
-@keyframes lidFloat {
-    0%,100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(-5px) rotate(-3deg); }
-}
-
-/* BUTTON */
-
-.main-button {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.4);
-    border-radius: 50px;
-    padding: 16px 32px;
-    margin-top: 30px;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: .4px;
-    cursor: pointer;
-    background: linear-gradient(120deg,#ff5fa7,#bd55c9,#8759e9);
-    box-shadow: 0 10px 35px #e84caa55;
-    transition: .35s ease;
-}
-
-.main-button:hover {
-    transform: translateY(-4px) scale(1.04);
-    box-shadow: 0 15px 45px #e84caa88;
-}
-
-.main-button:active {
-    transform: scale(.96);
-}
-
-.main-button::after {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -100%;
-    width: 45%;
-    height: 200%;
-    transform: rotate(25deg);
-    background: rgba(255,255,255,.25);
-    transition: .6s;
-}
-
-.main-button:hover::after {
-    left: 130%;
-}
-
-/* SECTIONS */
-
-#loading {
-    color: #ffd0e7;
-    font-size: 17px;
-}
-
-.loader {
-    width: 42px;
-    height: 42px;
-    margin: 0 auto 20px;
-    border: 3px solid #ffffff30;
-    border-top-color: #ff8fc6;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-#error {
-    display: none;
-    color: #ffb6ca;
-    overflow-wrap: anywhere;
-}
-
-#surprise {
-    display: none;
-    animation: reveal 1.2s ease;
-}
-
-#welcome {
-    display: none;
-    animation: reveal 1s ease;
-}
-
-@keyframes reveal {
-    from { opacity: 0; transform: translateY(25px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* CAKE */
-
-.cake-art {
-    width: 150px;
-    height: 130px;
-    position: relative;
-    margin: 25px auto;
-    filter: drop-shadow(0 0 18px #ff7dbb88);
-    animation: cakeFloat 3s ease-in-out infinite;
-}
-
-@keyframes cakeFloat {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-}
-
-.cake-base {
-    position: absolute;
-    width: 130px;
-    height: 55px;
-    bottom: 10px;
-    left: 10px;
-    border-radius: 12px 12px 22px 22px;
-    background: linear-gradient(135deg,#ffb1d5,#d75a9e);
-}
-
-.cake-base::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -22px;
-    width: 130px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#ffe4f0,#ff8cbd);
-}
-
-.cake-base::after {
-    content: "";
-    position: absolute;
-    top: 17px;
-    left: 0;
-    width: 100%;
-    height: 9px;
-    background: #fff0f6;
-    opacity: .8;
-}
-
-.candle {
-    position: absolute;
-    width: 9px;
-    height: 38px;
-    left: 70px;
-    top: 23px;
-    border-radius: 3px;
-    background: repeating-linear-gradient(45deg,#fff,#fff 5px,#ff8dbd 5px,#ff8dbd 10px);
-}
-
-.flame {
-    position: absolute;
-    width: 13px;
-    height: 19px;
-    top: 2px;
-    left: 68px;
-    background: #ffd77d;
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
-    box-shadow: 0 0 20px #ffc15e;
-    animation: flame 1s ease-in-out infinite alternate;
-}
-
-@keyframes flame {
-    to { transform: rotate(-40deg) scale(.8); }
-}
-
-/* LOVE LETTER */
-
-#letter {
-    display: none;
-    margin-top: 35px;
-    padding: 30px 23px;
-    border: 1px solid #ffafd8;
-    border-radius: 22px;
-    background: linear-gradient(145deg,#ffffff13,#ff9ecb0b);
-    box-shadow: inset 0 0 35px #ff85c311;
-    animation: letterOpen 1.1s ease;
-}
-
-@keyframes letterOpen {
-    from { opacity: 0; transform: translateY(35px) scale(.94); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.message {
-    white-space: pre-line;
-    text-align: left;
-    color: #fff0f7;
-    font-size: 17px;
-    line-height: 2;
-    margin-top: 22px;
-}
-
-.signature {
-    margin-top: 28px;
-    color: #ffb5d9;
-    font-size: 19px;
-}
-
-/* FLOATING HEARTS */
-
-.particle {
-    position: fixed;
-    bottom: -40px;
-    pointer-events: none;
-    z-index: -1;
-    animation: floatUp linear forwards;
-}
-
-@keyframes floatUp {
-    0% { transform: translateY(0) rotate(0) scale(.5); opacity: 0; }
-    15% { opacity: .8; }
-    100% { transform: translateY(-115vh) rotate(360deg) scale(1.3); opacity: 0; }
-}
-
-/* ERROR */
-
-#error button {
-    margin-top: 20px;
-}
-
-/* FOOTER */
-
-.footer {
-    margin-top: 38px;
-    padding-top: 20px;
-    border-top: 1px solid #ffffff20;
-    color: #d8b8d8;
-    font-size: 13px;
-    letter-spacing: 1px;
-}
-
-.footer span {
-    color: #ff88bf;
-}
-
-/* THEMES */
 
 body.theme-pink {
-    --pink: #ff70b8;
-    --purple: #db67c9;
+  --accent: #ff77b7;
+  --accent2: #ffb6d5;
+  --bg1: #35132d;
+  --bg2: #7c285c;
 }
 
 body.theme-dark {
-    --pink: #a995ff;
-    --purple: #6554bd;
+  --accent: #d4b16c;
+  --accent2: #f4dfaa;
+  --bg1: #101323;
+  --bg2: #252d46;
 }
 
 body.theme-party {
-    --pink: #ffb44e;
-    --purple: #ff5f9c;
+  --accent: #ffdb58;
+  --accent2: #5ce1ff;
+  --bg1: #170d35;
+  --bg2: #41105b;
+}
+
+body.theme-nature {
+  --accent: #a8e6a1;
+  --accent2: #d2f5bd;
+  --bg1: #102b26;
+  --bg2: #24523d;
+}
+
+body.theme-royal {
+  --accent: #f5d27a;
+  --accent2: #fff0b3;
+  --bg1: #21140b;
+  --bg2: #503018;
+}
+
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  opacity: .7;
+  animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: .15; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1.5); }
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 650px);
+  margin: auto;
+  padding: 35px 0 60px;
+}
+
+.card {
+  padding: 28px 20px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 28px;
+  background: rgba(255,255,255,.09);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 55px rgba(0,0,0,.3);
+}
+
+h1 {
+  font-size: clamp(30px, 8vw, 48px);
+  color: var(--accent2);
+  text-shadow: 0 0 22px var(--accent);
+  margin: 15px 0;
+}
+
+h2 {
+  font-size: clamp(23px, 6vw, 32px);
+  color: var(--accent2);
+}
+
+p {
+  line-height: 1.8;
+  font-size: 17px;
+}
+
+.eyebrow {
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-size: 11px;
+  opacity: .8;
+}
+
+button {
+  border: none;
+  padding: 14px 25px;
+  border-radius: 30px;
+  color: #32132e;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 10px 5px;
+  box-shadow: 0 0 22px rgba(255,150,210,.25);
+  transition: transform .3s;
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+button:hover {
+  transform: translateY(-3px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.section {
+  display: none;
+  animation: appear 1s ease;
+}
+
+.section.active {
+  display: block;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Gift */
+
+.gift {
+  width: 125px;
+  height: 100px;
+  margin: 40px auto 30px;
+  position: relative;
+  cursor: pointer;
+  animation: giftBounce 2s infinite;
+}
+
+.gift-box {
+  position: absolute;
+  bottom: 0;
+  width: 125px;
+  height: 75px;
+  background: linear-gradient(135deg, #ff5e9c, #c42d79);
+  border-radius: 8px;
+}
+
+.gift-box:before {
+  content: "";
+  position: absolute;
+  left: 48px;
+  height: 75px;
+  width: 28px;
+  background: #ffe6a6;
+}
+
+.gift-lid {
+  position: absolute;
+  top: 12px;
+  left: -8px;
+  width: 141px;
+  height: 22px;
+  border-radius: 7px;
+  background: #ff9ac5;
+  animation: lidFloat 1.5s infinite alternate;
+}
+
+.gift-lid:after {
+  content: "♡";
+  position: absolute;
+  left: 50px;
+  top: -34px;
+  font-size: 40px;
+  color: #ffe6a6;
+}
+
+@keyframes giftBounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes lidFloat {
+  to { transform: translateY(-13px) rotate(-5deg); }
+}
+
+/* Scene */
+
+.scene {
+  position: relative;
+  min-height: 190px;
+  margin: 25px 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(circle, rgba(255,255,255,.14), transparent 70%);
+}
+
+.moon {
+  position: absolute;
+  top: 15px;
+  right: 18%;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #fff0c7;
+  box-shadow: 0 0 45px #ffe8ae;
+}
+
+.scene-symbol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 76px;
+  animation: floatScene 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes floatScene {
+  0%,100% { transform: translateY(5px); }
+  50% { transform: translateY(-12px); }
+}
+
+.scene-label {
+  position: absolute;
+  bottom: 12px;
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 3px;
+  z-index: 3;
+  opacity: .8;
+}
+
+/* Couple dance - only for couple */
+
+.couple-dance {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+body.recipient-couple .couple-dance {
+  display: flex;
+}
+
+body.recipient-couple .scene-symbol {
+  display: none;
+}
+
+.dancer {
+  font-size: 65px;
+  animation: dance 1.7s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px var(--accent));
+}
+
+.dancer.second {
+  animation-delay: .4s;
+}
+
+@keyframes dance {
+  0% { transform: rotate(-12deg) translateY(5px); }
+  100% { transform: rotate(12deg) translateY(-12px); }
+}
+
+/* Floating decorations */
+
+.decoration {
+  position: fixed;
+  bottom: -40px;
+  left: 0;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 1;
+  animation: rise 7s linear forwards;
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(-115vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.letter {
+  padding: 24px;
+  margin-top: 20px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  line-height: 2;
+  animation: appear 1s ease;
+}
+
+.small-note {
+  font-size: 13px;
+  opacity: .7;
+}
+
+#error {
+  color: #ffd0d0;
+  padding: 20px;
 }
 
 @media(max-width:480px) {
-    .card {
-        padding: 35px 19px;
-        border-radius: 24px;
-    }
-
-    .gift-area {
-        transform: scale(.9);
-        margin: 25px auto;
-    }
-
-    p {
-        font-size: 15px;
-    }
-
-    .message {
-        font-size: 15px;
-    }
-
-    .main-button {
-        padding: 15px 25px;
-        font-size: 15px;
-    }
+  .container { padding-top: 20px; }
+  .card { padding: 23px 14px; }
+  p { font-size: 16px; }
 }
 
 @media(prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-    }
+  *, *:before, *:after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div class="background">
-    <div class="aurora"></div>
-    <div class="aurora two"></div>
-</div>
-
 <div id="stars"></div>
 
 <div class="container">
-<div class="card">
 
-    <div id="loading">
-        <div class="loader"></div>
-        Preparing something beautiful...
+  <div id="loading" class="card">
+    <h2>✨ Preparing Your Surprise ✨</h2>
+    <p>Something special is waiting for you...</p>
+  </div>
+
+  <div id="error" class="hidden card">
+    <h2>Oops! 💔</h2>
+    <p id="errorMessage">Surprise could not be loaded.</p>
+  </div>
+
+  <!-- Welcome -->
+
+  <section id="welcome" class="section card">
+    <div class="eyebrow" id="welcomeEyebrow">A SPECIAL MOMENT</div>
+
+    <div class="gift" onclick="openGift()">
+      <div class="gift-lid"></div>
+      <div class="gift-box"></div>
     </div>
 
-    <div id="error">
-        <h2>Something went wrong</h2>
-        <p id="errorText"></p>
+    <h1 id="welcomeTitle">A Surprise For You ❤️</h1>
+    <p id="welcomeText">A beautiful moment has been created just for you.</p>
+
+    <button onclick="openGift()">Open Your Surprise 🎁</button>
+  </section>
+
+  <!-- Main celebration -->
+
+  <section id="celebration" class="section card">
+
+    <div class="eyebrow" id="occasionLabel">A SPECIAL CELEBRATION</div>
+
+    <div class="scene">
+      <div class="moon" id="moon"></div>
+
+      <div class="scene-symbol" id="sceneSymbol">✨</div>
+
+      <div class="couple-dance" id="coupleDance">
+        <div class="dancer">🕺</div>
+        <div class="dancer second">💃</div>
+      </div>
+
+      <div class="scene-label" id="sceneLabel">A MOMENT TO REMEMBER</div>
     </div>
 
-    <div id="welcome">
+    <h1 id="mainTitle">Happy Birthday ❤️</h1>
 
-        <div class="eyebrow">A little surprise made with love</div>
+    <h2 id="personName"></h2>
 
-        <h1>Something <span class="accent">Special</span> Awaits You</h1>
+    <p id="mainMessage"></p>
 
-        <p>
-            Someone has created a little world
-            filled with love, memories and happiness,
-            just for you.
-        </p>
+    <button onclick="showLetter()">Read Your Special Message 💌</button>
 
-        <div class="gift-area">
-            <div class="gift-lid"></div>
-            <div class="gift-box"></div>
-        </div>
+  </section>
 
-        <p class="accent">Your magical moment starts here...</p>
+  <!-- Letter -->
 
-        <button class="main-button" onclick="openGift()">
-            Open Your Surprise
-        </button>
+  <section id="letterSection" class="section card">
 
+    <div class="eyebrow">A MESSAGE FROM THE HEART</div>
+
+    <h1>Dear <span id="letterName"></span> ❤️</h1>
+
+    <div class="letter">
+      <p id="letterText"></p>
+      <h2 id="letterEnding">With Love ❤️</h2>
     </div>
 
-    <div id="surprise">
+    <button onclick="showFinal()">One Last Surprise ✨</button>
 
-        <div class="eyebrow">Today is all about you</div>
+  </section>
 
-        <h1 id="birthdayName">Happy Birthday</h1>
+  <!-- Final -->
 
-        <div class="cake-art">
-            <div class="flame"></div>
-            <div class="candle"></div>
-            <div class="cake-base"></div>
-        </div>
+  <section id="finalSection" class="section card">
 
-        <h2 class="accent">A Beautiful Day For A Beautiful Soul</h2>
+    <div class="eyebrow">THE FINAL SURPRISE</div>
 
-        <p>
-            Today is more than just a birthday.
-            It is a celebration of the beautiful person
-            who makes this world brighter.
-        </p>
+    <h1 id="finalTitle">You Are Special ❤️</h1>
 
-        <button class="main-button" onclick="showLetter()">
-            Open My Love Letter
-        </button>
+    <div style="font-size:65px; margin:20px;">💖 ✨ 🎁</div>
 
-        <div id="letter">
+    <h2 id="finalName"></h2>
 
-            <div class="eyebrow">Written from my heart</div>
+    <p id="finalMessage">
+      May your life always be filled with happiness, love and beautiful memories.
+    </p>
 
-            <h2>To My Special Person</h2>
+    <p class="small-note">Made with love, just for you. ❤️</p>
 
-            <div class="message" id="birthdayMessage"></div>
+  </section>
 
-            <div class="signature">
-                Forever Yours
-                <svg class="heart-icon" viewBox="0 0 24 24">
-                    <path d="M12 21s-9-5.7-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.3-9 12-9 12z"/>
-                </svg>
-            </div>
-
-        </div>
-
-        <div class="footer">
-            MADE WITH <span>LOVE</span> · JUST FOR YOU
-        </div>
-
-    </div>
+  <p class="small-note" style="margin-top:25px;">
+    A little surprise, a lot of love. ✨
+  </p>
 
 </div>
-</div>
 
-<script type="module">
+<script>
+/* SUPABASE SETTINGS */
 
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = "https://jlzefkjplfpntctaikfg.supabase.co";
 
-const SUPABASE_URL =
-'https://jlzefkjplfpntctaikfg.supabase.co';
+const SUPABASE_KEY = "sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H";
 
-const SUPABASE_KEY =
-'sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
-
-const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
+
 
 /* STARS */
 
-const stars = document.getElementById('stars');
+function createStars() {
+  const container = document.getElementById("stars");
 
-for(let i = 0; i < 150; i++) {
-    const star = document.createElement('div');
-    star.className = 'star';
-    star.style.left = Math.random() * 100 + '%';
-    star.style.top = Math.random() * 100 + '%';
-    star.style.animationDelay = Math.random() * 4 + 's';
-    star.style.animationDuration = (2 + Math.random() * 4) + 's';
-    stars.appendChild(star);
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 3 + "s";
+    container.appendChild(star);
+  }
 }
 
-/* FLOATING PARTICLES */
 
-function createParticle() {
-    const particle = document.createElement('div');
-    particle.className = 'particle';
+/* OCCASION SETTINGS */
 
-    const shapes = ['♥','✦','✧','♡'];
-    particle.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+const occasions = {
+  birthday: {
+    title: "Happy Birthday",
+    label: "TODAY IS YOUR SPECIAL DAY",
+    welcome: "A Birthday Surprise For You 🎂",
+    final: "Happy Birthday Once Again ❤️"
+  },
 
-    particle.style.left = Math.random() * 100 + '%';
-    particle.style.fontSize = (12 + Math.random() * 20) + 'px';
-    particle.style.color = ['#ff8fc8','#ffd8eb','#d6b5ff'][Math.floor(Math.random()*3)];
-    particle.style.animationDuration = (7 + Math.random() * 6) + 's';
+  anniversary: {
+    title: "Happy Anniversary",
+    label: "CELEBRATING YOUR TOGETHERNESS",
+    welcome: "A Special Anniversary Surprise ❤️",
+    final: "Many More Beautiful Years Together ❤️"
+  },
 
-    document.body.appendChild(particle);
+  love_anniversary: {
+    title: "Happy Love Anniversary",
+    label: "A CELEBRATION OF LOVE",
+    welcome: "A Little Love Story For You 💕",
+    final: "Our Story Is Beautiful ❤️"
+  },
 
-    setTimeout(() => particle.remove(), 14000);
-}
+  congratulations: {
+    title: "Congratulations",
+    label: "A MOMENT OF SUCCESS",
+    welcome: "A Celebration Of Your Achievement 🎉",
+    final: "Keep Shining And Growing ✨"
+  },
 
-setInterval(createParticle, 650);
+  mothers_day: {
+    title: "Happy Mother's Day",
+    label: "CELEBRATING A BEAUTIFUL HEART",
+    welcome: "A Special Surprise For Mom 🌸",
+    final: "Thank You For Everything ❤️"
+  },
 
-/* LOAD BIRTHDAY */
+  fathers_day: {
+    title: "Happy Father's Day",
+    label: "CELEBRATING A SUPERHERO",
+    welcome: "A Special Surprise For Dad 👑",
+    final: "You Are Our Hero ❤️"
+  },
+
+  achievement: {
+    title: "Congratulations",
+    label: "YOUR SUCCESS DESERVES A CELEBRATION",
+    welcome: "A Surprise For Your Achievement 🏆",
+    final: "The Best Is Yet To Come ✨"
+  },
+
+  special_wishes: {
+    title: "Special Wishes",
+    label: "A MOMENT MADE JUST FOR YOU",
+    welcome: "Something Special Is Waiting ✨",
+    final: "Stay Happy And Keep Smiling ❤️"
+  },
+
+  custom: {
+    title: "A Special Celebration",
+    label: "A SPECIAL MOMENT",
+    welcome: "A Surprise Made Just For You ✨",
+    final: "You Deserve Beautiful Moments ❤️"
+  }
+};
+
+
+/* RECIPIENT SETTINGS */
+
+const recipients = {
+  couple: {
+    symbol: "🌹",
+    scene: "MOONLIGHT LOVE STORY",
+    greeting: "A beautiful love story deserves a beautiful celebration.",
+    letter: "You make ordinary moments feel magical. May your life always be filled with love, laughter and unforgettable memories. You are truly special. ❤️",
+    ending: "Forever With Love ❤️",
+    decorations: ["❤️","💕","🌹","✨","💗"]
+  },
+
+  child: {
+    symbol: "🧸",
+    scene: "MAGICAL DREAM WORLD",
+    greeting: "A world full of fun, smiles and magical dreams!",
+    letter: "Keep smiling, keep exploring and never stop dreaming. May your days be full of fun, happiness and wonderful surprises. 🌈",
+    ending: "Lots Of Hugs ❤️",
+    decorations: ["🎈","⭐","🧸","🌈","🎉"]
+  },
+
+  student: {
+    symbol: "🎓",
+    scene: "DREAMS AND SUCCESS",
+    greeting: "Every great achievement starts with a dream.",
+    letter: "Keep learning, keep growing and always believe in yourself. Your hard work and dreams can take you to wonderful places. Best wishes for your bright future. ✨",
+    ending: "Keep Shining 🎓",
+    decorations: ["📚","⭐","🎓","🏆","✨"]
+  },
+
+  mother: {
+    symbol: "🌸",
+    scene: "A GARDEN OF LOVE",
+    greeting: "A beautiful heart deserves endless happiness.",
+    letter: "Your love, care and kindness make life more beautiful. May your days be filled with peace, good health, happiness and countless reasons to smile. 🌸",
+    ending: "With Endless Love ❤️",
+    decorations: ["🌸","🌷","🦋","💕","✨"]
+  },
+
+  father: {
+    symbol: "👑",
+    scene: "A ROYAL CELEBRATION",
+    greeting: "For someone who inspires strength and courage.",
+    letter: "Your guidance, strength and support mean more than words can express. May life bring you happiness, peace, good health and success. 👑",
+    ending: "With Respect And Love ❤️",
+    decorations: ["👑","⭐","🏆","✨","💛"]
+  },
+
+  friend: {
+    symbol: "🎉",
+    scene: "FRIENDSHIP PARTY",
+    greeting: "Good friends make every moment brighter!",
+    letter: "May your life be full of laughter, adventures and unforgettable memories. Keep being amazing and never stop spreading happiness. 🎉",
+    ending: "Cheers To Friendship ❤️",
+    decorations: ["🎉","🎈","⭐","🥳","✨"]
+  },
+
+  family: {
+    symbol: "🏡",
+    scene: "A CELEBRATION OF TOGETHERNESS",
+    greeting: "The best moments are made with family.",
+    letter: "May our lives always be filled with warmth, happiness, love and beautiful memories. Wishing you endless smiles and blessings. ❤️",
+    ending: "With Love And Warmth ❤️",
+    decorations: ["❤️","🌸","✨","🎉","💕"]
+  },
+
+  other: {
+    symbol: "✨",
+    scene: "A WORLD OF WISHES",
+    greeting: "A special moment created just for you.",
+    letter: "May every new day bring happiness, new opportunities and beautiful memories. Keep smiling and always believe in the magic of life. ✨",
+    ending: "Best Wishes ❤️",
+    decorations: ["✨","⭐","🎉","💕","🌸"]
+  }
+};
+
+
+/* LOAD DATA */
+
+let birthdayData = null;
+let recipientData = null;
+let occasionData = null;
 
 async function loadBirthday() {
 
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get('slug');
+  createStars();
 
-    if(!slug) {
-        showError('This birthday link is incomplete. Please open the correct Share Link.');
-        return;
-    }
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("slug");
 
-    const { data, error } = await supabase
-        .from('birthdays')
-        .select('person_name, birthday_date, message, theme, slug')
-        .eq('slug', slug)
-        .single();
+  if (!slug) {
+    showError("This surprise link is incomplete. Please check the shared link.");
+    return;
+  }
 
-    if(error || !data) {
-        console.error(error);
-        showError('Birthday details could not be loaded. Please check the Share Link.');
-        return;
-    }
+  const { data, error } = await supabaseClient
+    .from("birthdays")
+    .select("person_name,birthday_date,message,theme,slug,recipient_type,occasion,theme_mode,music_mode,experience_style")
+    .eq("slug", slug)
+    .single();
 
-    document.getElementById('birthdayName').textContent =
-        'Happy Birthday, ' + data.person_name;
+  if (error || !data) {
+    console.error(error);
+    showError("Surprise not found. Please check the link or try again later.");
+    return;
+  }
 
-    document.getElementById('birthdayMessage').textContent =
-        data.message;
+  birthdayData = data;
 
-    document.title = 'Happy Birthday ' + data.person_name;
+  const recipient = recipients[data.recipient_type] ? data.recipient_type : "other";
+  const occasion = occasions[data.occasion] ? data.occasion : "custom";
 
-    /* APPLY THEME */
+  recipientData = recipients[recipient];
+  occasionData = occasions[occasion];
 
-    if(data.theme) {
-        document.body.classList.add('theme-' + data.theme);
-    }
+  applyExperience(data, recipient, occasion);
+  hideAllSections();
 
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('welcome').style.display = 'block';
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("welcome").classList.add("active");
 }
+
+
+/* APPLY SMART EXPERIENCE */
+
+function applyExperience(data, recipient, occasion) {
+
+  const theme = data.theme || "romantic";
+
+  document.body.classList.add("recipient-" + recipient);
+
+  const safeThemes = ["romantic","pink","dark","party","nature","royal"];
+
+  if (safeThemes.includes(theme)) {
+    document.body.classList.add("theme-" + theme);
+  }
+
+  const name = data.person_name || "Special Person";
+
+  document.title = occasionData.title + " - " + name;
+
+  document.getElementById("welcomeEyebrow").textContent = recipientData.scene;
+  document.getElementById("welcomeTitle").textContent = occasionData.welcome;
+  document.getElementById("welcomeText").textContent = recipientData.greeting;
+
+  document.getElementById("occasionLabel").textContent = occasionData.label;
+  document.getElementById("mainTitle").textContent = occasionData.title;
+
+  document.getElementById("personName").textContent = name;
+
+  document.getElementById("mainMessage").textContent =
+    data.message || recipientData.greeting;
+
+  document.getElementById("sceneSymbol").textContent = recipientData.symbol;
+  document.getElementById("sceneLabel").textContent = recipientData.scene;
+
+  document.getElementById("letterName").textContent = name;
+
+  document.getElementById("letterText").textContent =
+    data.message || recipientData.letter;
+
+  document.getElementById("letterEnding").textContent = recipientData.ending;
+
+  document.getElementById("finalName").textContent = name;
+  document.getElementById("finalTitle").textContent = occasionData.final;
+
+  document.getElementById("finalMessage").textContent =
+    "May your life always be filled with happiness, love and beautiful memories. " +
+    recipientData.greeting;
+}
+
+
+/* SECTION NAVIGATION */
+
+function hideAllSections() {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.remove("active");
+  });
+}
+
+function openGift() {
+  hideAllSections();
+
+  document.getElementById("celebration").classList.add("active");
+
+  createDecorations();
+  launchConfetti();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showLetter() {
+  hideAllSections();
+
+  document.getElementById("letterSection").classList.add("active");
+
+  createDecorations();
+  launchConfetti();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showFinal() {
+  hideAllSections();
+
+  document.getElementById("finalSection").classList.add("active");
+
+  createDecorations();
+  launchConfetti();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+/* DECORATIONS */
+
+function createDecorations() {
+
+  if (!recipientData) return;
+
+  const symbols = recipientData.decorations;
+
+  for (let i = 0; i < 18; i++) {
+
+    const item = document.createElement("div");
+
+    item.className = "decoration";
+
+    item.textContent = symbols[
+      Math.floor(Math.random() * symbols.length)
+    ];
+
+    item.style.left = Math.random() * 100 + "%";
+    item.style.animationDuration = (5 + Math.random() * 5) + "s";
+    item.style.fontSize = (16 + Math.random() * 20) + "px";
+
+    document.body.appendChild(item);
+
+    setTimeout(() => item.remove(), 11000);
+  }
+}
+
+
+/* CONFETTI */
+
+function launchConfetti() {
+
+  if (typeof confetti !== "function") return;
+
+  confetti({
+    particleCount: 130,
+    spread: 100,
+    origin: { y: 0.65 }
+  });
+}
+
+
+/* ERROR */
 
 function showError(message) {
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('error').style.display = 'block';
-    document.getElementById('errorText').textContent = message;
+
+  document.getElementById("loading").classList.add("hidden");
+
+  document.getElementById("error").classList.remove("hidden");
+
+  document.getElementById("errorMessage").textContent = message;
 }
 
-/* OPEN GIFT */
 
-window.openGift = function() {
-
-    document.getElementById('welcome').style.display = 'none';
-    document.getElementById('surprise').style.display = 'block';
-
-    if(window.confetti) {
-        confetti({
-            particleCount: 180,
-            spread: 110,
-            startVelocity: 45,
-            origin: { y: .6 }
-        });
-
-        setTimeout(() => {
-            confetti({
-                particleCount: 100,
-                spread: 150,
-                startVelocity: 35,
-                origin: { y: .55 }
-            });
-        }, 700);
-    }
-
-    for(let i = 0; i < 30; i++) {
-        setTimeout(createParticle, i * 90);
-    }
-};
-
-/* LOVE LETTER */
-
-window.showLetter = function() {
-
-    const letter = document.getElementById('letter');
-
-    letter.style.display = 'block';
-
-    letter.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
-    });
-
-    if(window.confetti) {
-        confetti({
-            particleCount: 75,
-            spread: 90,
-            origin: { y: .7 }
-        });
-    }
-};
+/* START */
 
 loadBirthday();
 
