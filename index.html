@@ -65,16 +65,14 @@ button{
  transition:.3s;
 }
 
-.primary-btn:active{
- transform:scale(.9);
-}
+.primary-btn:active{transform:scale(.9)}
 
 @keyframes breathing{
  0%,100%{box-shadow:0 0 15px #ff69b477}
  50%{box-shadow:0 0 35px #d65cae}
 }
 
-/* FIRST PAGE */
+/* WELCOME */
 
 #welcome{
  background:linear-gradient(180deg,#080719 0%,#15102f 55%,#29143e 100%);
@@ -175,7 +173,37 @@ button{
  100%{transform:translateY(-110vh);opacity:0}
 }
 
-/* LIGHT TRANSITION */
+/* MUSIC PLAYER */
+
+.music-panel{
+ position:fixed;
+ z-index:200;
+ bottom:12px;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(92%,340px);
+ padding:9px 12px;
+ border-radius:18px;
+ background:#160e35ed;
+ border:1px solid #ffffff44;
+ box-shadow:0 5px 25px #0008;
+ display:none;
+ align-items:center;
+ gap:8px;
+}
+
+.music-panel.show{display:flex}
+
+.music-icon{
+ font-size:21px;
+}
+
+.music-panel audio{
+ width:100%;
+ height:38px;
+}
+
+/* FLASH */
 
 #flash{
  position:fixed;
@@ -186,9 +214,7 @@ button{
  pointer-events:none;
 }
 
-#flash.go{
- animation:flashEffect 1.5s forwards;
-}
+#flash.go{animation:flashEffect 1.5s forwards}
 
 @keyframes flashEffect{
  0%{opacity:0}
@@ -225,6 +251,7 @@ button{
  z-index:2;
  max-width:650px;
  width:100%;
+ padding-bottom:55px;
 }
 
 h1{
@@ -339,7 +366,7 @@ h1{
  border-radius:50% 50% 50% 0;
  transform:rotate(-45deg);
  box-shadow:0 0 20px orange;
- animation:flame 0.5s infinite alternate;
+ animation:flame .5s infinite alternate;
 }
 
 @keyframes flame{
@@ -349,9 +376,7 @@ h1{
 
 .cake.blown .flame{display:none}
 
-.cake.blown .cake-bottom{
- animation:cakeSplit .8s forwards;
-}
+.cake.blown .cake-bottom{animation:cakeSplit .8s forwards}
 
 @keyframes cakeSplit{
  to{transform:scaleX(1.25);opacity:.7}
@@ -386,9 +411,7 @@ h1{
  left:50%;
 }
 
-.game-balloon.popped{
- animation:pop .3s forwards;
-}
+.game-balloon.popped{animation:pop .3s forwards}
 
 @keyframes pop{
  to{transform:scale(1.8);opacity:0}
@@ -405,36 +428,92 @@ h1{
  color:#ffe3f1;
 }
 
-/* GALLERY */
+/* REAL PHOTO GALLERY */
 
 .gallery-cards{
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
- gap:15px;
- margin:30px 0;
+ align-items:flex-start;
+ gap:18px;
+ margin:30px auto;
 }
 
 .photo-card{
- width:125px;
- height:155px;
- padding:10px;
+ width:clamp(125px,38%,180px);
+ padding:9px 9px 13px;
  background:#fff;
  color:#53324c;
- transform:rotate(-5deg);
  box-shadow:0 10px 25px #0005;
+ border-radius:4px;
+ animation:photoAppear .7s ease both;
 }
 
-.photo-card:nth-child(2){transform:rotate(5deg)}
-.photo-card:nth-child(3){transform:rotate(-2deg)}
+.photo-card:nth-child(odd){transform:rotate(-3deg)}
+.photo-card:nth-child(even){transform:rotate(3deg)}
 
-.photo-placeholder{
- height:105px;
- display:flex;
+@keyframes photoAppear{
+ from{opacity:0;transform:translateY(25px) scale(.9)}
+ to{opacity:1}
+}
+
+.photo-card img{
+ width:100%;
+ height:150px;
+ object-fit:cover;
+ display:block;
+ cursor:pointer;
+ border-radius:2px;
+}
+
+.photo-card small{
+ display:block;
+ margin-top:9px;
+ font-weight:600;
+ font-size:12px;
+}
+
+.gallery-empty{
+ padding:25px;
+ border:1px dashed #ffffff66;
+ border-radius:20px;
+ color:#ffe3f1;
+ margin:25px auto;
+}
+
+/* PHOTO VIEWER */
+
+#photoViewer{
+ position:fixed;
+ inset:0;
+ z-index:300;
+ background:#000e;
+ display:none;
  align-items:center;
  justify-content:center;
- background:linear-gradient(135deg,#f9c5df,#d5c0fa);
- font-size:35px;
+ padding:20px;
+}
+
+#photoViewer.show{display:flex}
+
+#photoViewer img{
+ max-width:100%;
+ max-height:85vh;
+ object-fit:contain;
+ border-radius:12px;
+ box-shadow:0 0 35px #ff69b455;
+}
+
+#closePhoto{
+ position:absolute;
+ top:20px;
+ right:20px;
+ font-size:30px;
+ color:white;
+ background:#ffffff22;
+ border-radius:50%;
+ width:45px;
+ height:45px;
 }
 
 /* GIFT */
@@ -544,14 +623,13 @@ h1{
  to{opacity:1;transform:translateY(0)}
 }
 
-.screen .content{
- animation:fadeUp .7s ease;
-}
+.screen .content{animation:fadeUp .7s ease}
 
 @media(max-width:480px){
  .small-gold{font-size:15px}
  .welcome-title{font-size:36px}
  .sleepy-teddy{font-size:75px}
+ .photo-card img{height:125px}
 }
 </style>
 </head>
@@ -560,7 +638,19 @@ h1{
 
 <div id="flash"></div>
 
-<!-- PAGE 1: WELCOME -->
+<!-- MUSIC PLAYER -->
+<div class="music-panel" id="musicPanel">
+ <span class="music-icon">🎵</span>
+ <audio id="birthdayMusic" controls loop preload="metadata"></audio>
+</div>
+
+<!-- PHOTO VIEWER -->
+<div id="photoViewer" onclick="closePhotoViewer()">
+ <button id="closePhoto" onclick="closePhotoViewer()">×</button>
+ <img id="largePhoto" src="" alt="Memory">
+</div>
+
+<!-- PAGE 1 -->
 
 <section id="welcome" class="screen active">
  <div class="stars" id="stars"></div>
@@ -589,12 +679,12 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 2: BIRTHDAY REVEAL -->
+<!-- PAGE 2 -->
 
 <section id="reveal" class="screen party-bg">
  <div class="content">
   <p class="subtitle">✨ आजचा दिवस खूप खास आहे ✨</p>
+
   <div class="balloon-row">
    <div class="balloon"></div>
    <div class="balloon"></div>
@@ -613,8 +703,7 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 3: CAKE -->
+<!-- PAGE 3 -->
 
 <section id="cake" class="screen party-bg">
  <div class="content">
@@ -640,8 +729,7 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 4: BALLOON GAME -->
+<!-- PAGE 4 -->
 
 <section id="balloons" class="screen party-bg">
  <div class="content">
@@ -667,30 +755,16 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 5: GALLERY -->
+<!-- PAGE 5: REAL GALLERY -->
 
 <section id="gallery" class="screen party-bg">
  <div class="content">
   <h1>Our Beautiful Memories 📸</h1>
   <p class="subtitle">आपल्या सुंदर आठवणींसाठी एक खास जागा...</p>
 
-  <div class="gallery-cards">
-   <div class="photo-card">
-    <div class="photo-placeholder">💗</div>
-    <small>Beautiful Moments</small>
-   </div>
-   <div class="photo-card">
-    <div class="photo-placeholder">🌸</div>
-    <small>Sweet Memories</small>
-   </div>
-   <div class="photo-card">
-    <div class="photo-placeholder">✨</div>
-    <small>Forever Special</small>
-   </div>
+  <div class="gallery-cards" id="photoGallery">
+   <div class="gallery-empty">📸 आठवणी लोड होत आहेत...</div>
   </div>
-
-  <p class="subtitle">तुमचे खास फोटो लवकरच इथे दिसतील ❤️</p>
 
   <button class="primary-btn" onclick="go('gift')">
    🎁 पुढचं Surprise
@@ -698,8 +772,7 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 6: GIFT -->
+<!-- PAGE 6 -->
 
 <section id="gift" class="screen party-bg">
  <div class="content">
@@ -727,8 +800,7 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 7: LETTER -->
+<!-- PAGE 7 -->
 
 <section id="letter" class="screen party-bg">
  <div class="content">
@@ -745,8 +817,7 @@ h1{
  </div>
 </section>
 
-
-<!-- PAGE 8: FINAL -->
+<!-- PAGE 8 -->
 
 <section id="final" class="screen party-bg">
  <div class="content">
@@ -765,8 +836,8 @@ h1{
  </div>
 </section>
 
-
 <script>
+
 /* SUPABASE CONNECTION */
 
 const SUPABASE_URL = "https://jlzefkjplfpntctaikfg.supabase.co";
@@ -784,6 +855,9 @@ let data = {
  recipient_type:"couple",
  occasion:"birthday"
 };
+
+let birthdayMedia = [];
+let musicStarted = false;
 
 const recipientMessages = {
  couple:{
@@ -820,34 +894,25 @@ const recipientMessages = {
  }
 };
 
-const occasionMessages = {
- birthday:"Happy Birthday! 🎂",
- anniversary:"Happy Anniversary! ❤️",
- love_anniversary:"आपल्या प्रेमाच्या सुंदर आठवणींना! ❤️",
- congratulations:"खूप खूप अभिनंदन! 🎉",
- mothers_day:"आईला प्रेमपूर्वक शुभेच्छा! ❤️",
- fathers_day:"बाबांना प्रेमपूर्वक शुभेच्छा! ❤️",
- achievement:"तुझ्या यशाबद्दल अभिनंदन! 🌟",
- special_wishes:"तुझ्यासाठी खास शुभेच्छा! 💗",
- custom:"तुझ्यासाठी एक खास Surprise! ✨"
-};
 
-
-/* LOAD BIRTHDAY DATA */
+/* LOAD BIRTHDAY AND MEDIA */
 
 async function loadData(){
+
  const params = new URLSearchParams(location.search);
  const slug = params.get("slug");
 
  if(!slug){
   document.getElementById("personName").textContent="Special Person";
+  showEmptyGallery();
   return;
  }
 
  try{
+
   const {data:record,error} = await db
    .from("birthdays")
-   .select("person_name,birthday_date,message,theme,slug,recipient_type,occasion,theme_mode,music_mode,experience_style")
+   .select("id,person_name,birthday_date,message,theme,slug,recipient_type,occasion,theme_mode,music_mode,experience_style")
    .eq("slug",slug)
    .single();
 
@@ -862,8 +927,7 @@ async function loadData(){
   document.getElementById("finalName").textContent=name;
   document.getElementById("letterName").textContent=name;
 
-  document.getElementById("greeting").textContent =
-   recipient.greeting;
+  document.getElementById("greeting").textContent=recipient.greeting;
 
   document.getElementById("letterText").textContent =
    data.message || recipient.letter;
@@ -874,16 +938,174 @@ async function loadData(){
   document.getElementById("birthdayDate").textContent =
    data.birthday_date ? formatDate(data.birthday_date) : "";
 
+  // आता फोटो आणि Music लोड करा
+  await loadBirthdayMedia(record.id);
+
  }catch(error){
+
   console.error("Birthday loading error:",error);
+
   document.getElementById("greeting").textContent =
    "तुमचं Surprise तयार होत आहे...";
+
+  showEmptyGallery();
  }
 }
 
+
+/* LOAD PHOTOS AND MUSIC FROM SUPABASE */
+
+async function loadBirthdayMedia(birthdayId){
+
+ try{
+
+  const {data:media,error} = await db
+   .from("birthday_media")
+   .select("id,birthday_id,media_type,file_url,file_name,display_order")
+   .eq("birthday_id",birthdayId)
+   .order("display_order",{ascending:true});
+
+  if(error) throw error;
+
+  birthdayMedia = media || [];
+
+  const photos = birthdayMedia.filter(item =>
+   item.media_type === "photo"
+  );
+
+  const music = birthdayMedia.find(item =>
+   item.media_type === "music"
+  );
+
+  displayPhotos(photos);
+
+  if(music){
+   setupMusic(music.file_url);
+  }else{
+   document.getElementById("musicPanel").classList.remove("show");
+  }
+
+ }catch(error){
+
+  console.error("Media loading error:",error);
+  showEmptyGallery();
+ }
+}
+
+
+/* DISPLAY REAL PHOTOS */
+
+function displayPhotos(photos){
+
+ const gallery = document.getElementById("photoGallery");
+
+ gallery.innerHTML = "";
+
+ if(!photos || photos.length === 0){
+  showEmptyGallery();
+  return;
+ }
+
+ photos.forEach((photo,index)=>{
+
+  if(!photo.file_url) return;
+
+  const card = document.createElement("div");
+  card.className="photo-card";
+
+  const img = document.createElement("img");
+  img.src=photo.file_url;
+  img.alt=photo.file_name || "Beautiful Memory";
+  img.loading="lazy";
+
+  img.onclick=()=>{
+   openPhotoViewer(photo.file_url);
+  };
+
+  img.onerror=()=>{
+   card.style.display="none";
+  };
+
+  const caption = document.createElement("small");
+  caption.textContent="Memory "+(index+1)+" ❤️";
+
+  card.appendChild(img);
+  card.appendChild(caption);
+
+  gallery.appendChild(card);
+
+ });
+
+ if(!gallery.children.length){
+  showEmptyGallery();
+ }
+}
+
+
+function showEmptyGallery(){
+
+ const gallery = document.getElementById("photoGallery");
+
+ gallery.innerHTML =
+  '<div class="gallery-empty">💗 अजून फोटो उपलब्ध नाहीत.</div>';
+}
+
+
+/* PHOTO FULL SCREEN VIEW */
+
+function openPhotoViewer(url){
+
+ document.getElementById("largePhoto").src=url;
+ document.getElementById("photoViewer").classList.add("show");
+}
+
+function closePhotoViewer(){
+
+ document.getElementById("photoViewer").classList.remove("show");
+}
+
+
+/* MUSIC PLAYER */
+
+function setupMusic(url){
+
+ const audio = document.getElementById("birthdayMusic");
+
+ audio.src=url;
+ audio.loop=true;
+
+ document.getElementById("musicPanel").classList.add("show");
+
+ audio.load();
+}
+
+
+/* START MUSIC AFTER USER INTERACTION */
+
+function startMusic(){
+
+ const audio = document.getElementById("birthdayMusic");
+
+ if(!audio.src || musicStarted) return;
+
+ audio.play()
+ .then(()=>{
+  musicStarted=true;
+ })
+ .catch(error=>{
+  console.log("Music playback needs user interaction:",error);
+ });
+}
+
+
+/* DATE FORMAT */
+
 function formatDate(date){
+
  const d = new Date(date+"T00:00:00");
+
  if(isNaN(d)) return date;
+
  return d.toLocaleDateString("en-IN",{
   day:"numeric",
   month:"long",
@@ -897,12 +1119,15 @@ function formatDate(date){
 const stars = document.getElementById("stars");
 
 for(let i=0;i<65;i++){
+
  const star=document.createElement("span");
+
  star.className="star";
  star.style.left=Math.random()*100+"%";
  star.style.top=Math.random()*100+"%";
  star.style.animationDelay=Math.random()*3+"s";
  star.style.animationDuration=(1+Math.random()*3)+"s";
+
  stars.appendChild(star);
 }
 
@@ -910,11 +1135,18 @@ for(let i=0;i<65;i++){
 /* SCREEN NAVIGATION */
 
 function go(id){
+
  document.querySelectorAll(".screen").forEach(s=>{
   s.classList.remove("active");
  });
+
  const target=document.getElementById(id);
+
  target.classList.add("active");
+
+ if(id==="gallery"){
+  celebrate();
+ }
 
  if(id==="final"){
   celebrate();
@@ -925,9 +1157,16 @@ function go(id){
 /* FIRST PAGE INTERACTION */
 
 function turnLights(){
+
+ // User interaction वर Music सुरू करण्याचा प्रयत्न
+ startMusic();
+
  const flash=document.getElementById("flash");
+
  flash.classList.remove("go");
+
  void flash.offsetWidth;
+
  flash.classList.add("go");
 
  setTimeout(()=>{
@@ -940,6 +1179,7 @@ function turnLights(){
 /* CONFETTI */
 
 function celebrate(){
+
  if(typeof confetti==="undefined") return;
 
  confetti({
@@ -953,7 +1193,9 @@ function celebrate(){
 /* CAKE */
 
 function blowCandle(){
+
  const cake=document.getElementById("cakeArt");
+
  cake.classList.add("blown");
 
  document.getElementById("cakeMessage").textContent =
@@ -978,9 +1220,11 @@ const hiddenMessages=[
 ];
 
 function popBalloon(element,index){
+
  if(element.classList.contains("popped")) return;
 
  element.classList.add("popped");
+
  poppedCount++;
 
  document.getElementById("balloonMessage").textContent =
@@ -990,6 +1234,7 @@ function popBalloon(element,index){
   poppedCount+" / 4 फुगे फोडले";
 
  if(typeof confetti!=="undefined"){
+
   confetti({
    particleCount:25,
    spread:60,
@@ -998,6 +1243,7 @@ function popBalloon(element,index){
  }
 
  if(poppedCount===4){
+
   document.getElementById("balloonMessage").textContent =
    "वा! सगळे Surprise Messages मिळाले! ❤️";
 
@@ -1010,11 +1256,13 @@ function popBalloon(element,index){
 /* GIFT */
 
 function openGift(){
+
  document.getElementById("giftBox").classList.add("open");
 
  document.getElementById("giftMessage").classList.add("show");
 
  document.getElementById("openGiftBtn").style.display="none";
+
  document.getElementById("giftNext").style.display="inline-block";
 
  celebrate();
@@ -1024,6 +1272,7 @@ function openGift(){
 /* SHARE */
 
 async function shareSurprise(){
+
  const shareData={
   title:"A Special Birthday Surprise ❤️",
   text:"तुझ्यासाठी एक खास Surprise! 💗",
@@ -1031,13 +1280,20 @@ async function shareSurprise(){
  };
 
  try{
+
   if(navigator.share){
+
    await navigator.share(shareData);
+
   }else{
+
    await navigator.clipboard.writeText(location.href);
+
    alert("Surprise Link Copy झाली! ❤️");
   }
+
  }catch(e){
+
   console.log(e);
  }
 }
@@ -1046,6 +1302,7 @@ async function shareSurprise(){
 /* START */
 
 loadData();
+
 </script>
 
 </body>
