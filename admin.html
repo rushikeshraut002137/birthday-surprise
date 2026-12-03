@@ -3,7 +3,635 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Celebration Admin</title>
+<title>Birthday Admin Panel</title>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = "https://jlzefkjplfpntctaikfg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let editingId = null;
+let selectedBirthdayId = null;
+
+const $ = id => document.getElementById(id);
+
+const recipientThemes = {
+    couple: "romantic",
+    child: "party",
+    student: "dark",
+    mother: "pink",
+    father: "elegant",
+    friend: "party",
+    family: "pink",
+    other: "celebration"
+};
+
+const experienceStyles = {
+    couple: "cinematic",
+    child: "cute",
+    student: "cinematic",
+    mother: "elegant",
+    father: "elegant",
+    friend: "celebration",
+    family: "elegant",
+    other: "celebration"
+};
+
+async function checkLogin() {
+    const { data } = await supabase.auth.getSession();
+
+    if (data.session) {
+        currentUser = data.session.user;
+        showDashboard();
+        loadBirthdays();
+    } else {
+        $("loginPage").style.display = "block";
+        $("dashboard").style.display = "none";
+    }
+}
+
+window.login = async function () {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    $("loginMessage").innerText = "Logging in...";
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        $("loginMessage").innerText = error.message;
+        return;
+    }
+
+    currentUser = data.user;
+    showDashboard();
+    loadBirthdays();
+};
+
+window.logout = async function () {
+    await supabase.auth.signOut();
+    location.reload();
+};
+
+function showDashboard() {
+    $("loginPage").style.display = "none";
+    $("dashboard").style.display = "block";
+}
+
+function showMessage(message, error = false) {
+    $("status").innerText = message;
+    $("status").style.color = error ? "#ff5b75" : "#16a36a";
+}
+
+function makeSlug() {
+    return "birthday-" + crypto.randomUUID().slice(0, 8);
+}
+
+function getAutomaticTheme(recipient) {
+    return recipientThemes[recipient] || "celebration";
+}
+
+function getExperienceStyle(recipient) {
+    return experienceStyles[recipient] || "celebration";
+}
+
+window.saveBirthday = async function () {
+    const personName = $("person_name").value.trim();
+    const birthdayDate = $("birthday_date").value;
+    const message = $("message").value.trim();
+    const recipient = $("recipient_type").value;
+    const occasion = $("occasion").value;
+
+    if (!personName || !birthdayDate) {
+        showMessage("Please enter name and birthday date.", true);
+        return;
+    }
+
+    const birthdayData = {
+        person_name: personName,
+        birthday_date: birthdayDate,
+        message,
+        recipient_type: recipient,
+        occasion,
+        theme: getAutomaticTheme(recipient),
+        theme_mode: "auto",
+        music_mode: "auto",
+        experience_style: getExperienceStyle(recipient)
+    };
+
+    $("saveButton").disabled = true;
+    showMessage("Saving birthday...");
+
+    let result;
+
+    if (editingId) {
+        result = await supabase
+            .from("birthdays")
+            .update(birthdayData)
+            .eq("id", editingId)
+            .select()
+            .single();
+    } else {
+        birthdayData.slug = makeSlug();
+
+        result = await supabase
+            .from("birthdays")
+            .insert([birthdayData])
+            .select()
+            .single();
+    }
+
+    $("saveButton").disabled = false;
+
+    if (result.error) {
+        showMessage(result.error.message, true);
+        return;
+    }
+
+    const birthday = result.data;
+
+    editingId = birthday.id;
+    selectedBirthdayId = birthday.id;
+
+    $("person_name").value = birthday.person_name;
+    $("birthday_date").value = birthday.birthday_date;
+    $("message").value = birthday.message || "";
+
+    $("saveButton").innerText = "Update Birthday";
+
+    showMessage("Birthday saved successfully! ❤️");
+
+    await loadBirthdays();
+    await loadMedia(birthday.id);
+    updateShareLink(birthday.slug);
+};
+
+function updateShareLink(slug) {
+    const link =
+        location.origin +
+        location.pathname.replace("admin.html", "index.html") +
+        "?slug=" + encodeURIComponent(slug);
+
+    $("shareLink").value = link;
+    $("shareArea").style.display = "block";
+}
+
+window.copyShareLink = async function () {
+    const link = $("shareLink").value;
+
+    try {
+        await navigator.clipboard.writeText(link);
+        showMessage("Share link copied! ❤️");
+    } catch {
+        $("shareLink").select();
+        document.execCommand("copy");
+        showMessage("Share link copied!");
+    }
+};
+
+window.resetForm = function () {
+    editingId = null;
+    selectedBirthdayId = null;
+
+    $("birthdayForm").reset();
+    $("saveButton").innerText = "Create Birthday";
+    $("shareArea").style.display = "none";
+    $("mediaArea").style.display = "none";
+    $("mediaList").innerHTML = "";
+
+    showMessage("");
+};
+
+window.loadBirthdays = async function () {
+    const { data, error } = await supabase
+        .from("birthdays")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    const list = $("birthdayList");
+    list.innerHTML = "";
+
+    if (!data.length) {
+        list.innerHTML = "<p>No birthdays created yet.</p>";
+        return;
+    }
+
+    data.forEach(birthday => {
+        const item = document.createElement("div");
+        item.className = "birthdayCard";
+
+        const title = document.createElement("h3");
+        title.textContent = birthday.person_name;
+
+        const date = document.createElement("p");
+        date.textContent = birthday.birthday_date;
+
+        const occasion = document.createElement("p");
+        occasion.textContent =
+            (birthday.recipient_type || "other") +
+            " • " +
+            (birthday.occasion || "birthday");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.onclick = () => editBirthday(birthday.id);
+
+        const media = document.createElement("button");
+        media.textContent = "Manage Photos / Music";
+        media.onclick = () => openMedia(birthday.id, birthday.slug);
+
+        const preview = document.createElement("button");
+        preview.textContent = "Preview";
+        preview.onclick = () => {
+            window.open(
+                "index.html?slug=" + encodeURIComponent(birthday.slug),
+                "_blank"
+            );
+        };
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "deleteButton";
+        del.onclick = () => deleteBirthday(birthday.id);
+
+        item.append(title, date, occasion, edit, media, preview, del);
+        list.appendChild(item);
+    });
+};
+
+async function editBirthday(id) {
+    const { data, error } = await supabase
+        .from("birthdays")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    editingId = data.id;
+    selectedBirthdayId = data.id;
+
+    $("person_name").value = data.person_name || "";
+    $("birthday_date").value = data.birthday_date || "";
+    $("message").value = data.message || "";
+    $("recipient_type").value = data.recipient_type || "couple";
+    $("occasion").value = data.occasion || "birthday";
+
+    $("saveButton").innerText = "Update Birthday";
+
+    updateShareLink(data.slug);
+    await loadMedia(data.id);
+
+    $("birthdayForm").scrollIntoView({ behavior: "smooth" });
+}
+
+window.deleteBirthday = async function (id) {
+    if (!confirm("Are you sure you want to delete this birthday and its media records?")) {
+        return;
+    }
+
+    const { data: media } = await supabase
+        .from("birthday_media")
+        .select("file_url")
+        .eq("birthday_id", id);
+
+    if (media && media.length) {
+        const photoPaths = [];
+        const musicPaths = [];
+
+        media.forEach(item => {
+            const path = getStoragePath(item.file_url);
+
+            if (!path) return;
+
+            if (item.file_url.includes("/birthday-music/")) {
+                musicPaths.push(path);
+            } else if (item.file_url.includes("/birthday-photos/")) {
+                photoPaths.push(path);
+            }
+        });
+
+        if (photoPaths.length) {
+            await supabase.storage.from("birthday-photos").remove(photoPaths);
+        }
+
+        if (musicPaths.length) {
+            await supabase.storage.from("birthday-music").remove(musicPaths);
+        }
+    }
+
+    const { error } = await supabase
+        .from("birthdays")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    resetForm();
+    showMessage("Birthday deleted.");
+    loadBirthdays();
+};
+
+function getStoragePath(url) {
+    try {
+        const parsed = new URL(url);
+        const marker = "/storage/v1/object/public/";
+        const position = parsed.pathname.indexOf(marker);
+
+        if (position < 0) return null;
+
+        return decodeURIComponent(
+            parsed.pathname.substring(position + marker.length)
+                .split("/")
+                .slice(1)
+                .join("/")
+        );
+    } catch {
+        return null;
+    }
+}
+
+window.openMedia = async function (id, slug) {
+    selectedBirthdayId = id;
+    editingId = id;
+
+    $("mediaArea").style.display = "block";
+    $("mediaArea").scrollIntoView({ behavior: "smooth" });
+
+    updateShareLink(slug);
+    await loadMedia(id);
+};
+
+window.uploadPhotos = async function () {
+    if (!selectedBirthdayId) {
+        showMessage("Please select a birthday first.", true);
+        return;
+    }
+
+    const files = Array.from($("photoFiles").files);
+
+    if (!files.length) {
+        showMessage("Please select photos.", true);
+        return;
+    }
+
+    if (files.length > 15) {
+        showMessage("Maximum 15 photos at a time.", true);
+        return;
+    }
+
+    for (const file of files) {
+        if (!file.type.startsWith("image/")) {
+            showMessage("Only image files are allowed.", true);
+            return;
+        }
+    }
+
+    $("photoUploadButton").disabled = true;
+
+    for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path =
+            selectedBirthdayId +
+            "/" +
+            crypto.randomUUID() +
+            "-" +
+            safeName;
+
+        const { error: uploadError } = await supabase.storage
+            .from("birthday-photos")
+            .upload(path, file);
+
+        if (uploadError) {
+            showMessage(uploadError.message, true);
+            $("photoUploadButton").disabled = false;
+            return;
+        }
+
+        const { data: urlData } = supabase.storage
+            .from("birthday-photos")
+            .getPublicUrl(path);
+
+        const { error: dbError } = await supabase
+            .from("birthday_media")
+            .insert([{
+                birthday_id: selectedBirthdayId,
+                media_type: "photo",
+                file_url: urlData.publicUrl,
+                file_name: file.name
+            }]);
+
+        if (dbError) {
+            showMessage(dbError.message, true);
+            $("photoUploadButton").disabled = false;
+            return;
+        }
+    }
+
+    $("photoFiles").value = "";
+    $("photoUploadButton").disabled = false;
+
+    showMessage("Photos uploaded successfully! ❤️");
+    await loadMedia(selectedBirthdayId);
+};
+
+window.uploadMusic = async function () {
+    if (!selectedBirthdayId) {
+        showMessage("Please select a birthday first.", true);
+        return;
+    }
+
+    const file = $("musicFile").files[0];
+
+    if (!file) {
+        showMessage("Please select an audio file.", true);
+        return;
+    }
+
+    if (!file.type.startsWith("audio/")) {
+        showMessage("Please select a valid audio file.", true);
+        return;
+    }
+
+    $("musicUploadButton").disabled = true;
+
+    const path =
+        selectedBirthdayId +
+        "/" +
+        crypto.randomUUID() +
+        "-" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const { error: uploadError } = await supabase.storage
+        .from("birthday-music")
+        .upload(path, file);
+
+    if (uploadError) {
+        showMessage(uploadError.message, true);
+        $("musicUploadButton").disabled = false;
+        return;
+    }
+
+    const { data: urlData } = supabase.storage
+        .from("birthday-music")
+        .getPublicUrl(path);
+
+    const { data: oldMusic } = await supabase
+        .from("birthday_media")
+        .select("id,file_url")
+        .eq("birthday_id", selectedBirthdayId)
+        .eq("media_type", "music");
+
+    if (oldMusic && oldMusic.length) {
+        const oldPaths = oldMusic
+            .map(item => getStoragePath(item.file_url))
+            .filter(Boolean);
+
+        if (oldPaths.length) {
+            await supabase.storage
+                .from("birthday-music")
+                .remove(oldPaths);
+        }
+
+        await supabase
+            .from("birthday_media")
+            .delete()
+            .in("id", oldMusic.map(item => item.id));
+    }
+
+    const { error: dbError } = await supabase
+        .from("birthday_media")
+        .insert([{
+            birthday_id: selectedBirthdayId,
+            media_type: "music",
+            file_url: urlData.publicUrl,
+            file_name: file.name
+        }]);
+
+    $("musicUploadButton").disabled = false;
+
+    if (dbError) {
+        showMessage(dbError.message, true);
+        return;
+    }
+
+    $("musicFile").value = "";
+
+    showMessage("Background music uploaded! 🎵");
+    await loadMedia(selectedBirthdayId);
+};
+
+async function loadMedia(id) {
+    $("mediaArea").style.display = "block";
+    $("mediaList").innerHTML = "Loading media...";
+
+    const { data, error } = await supabase
+        .from("birthday_media")
+        .select("*")
+        .eq("birthday_id", id)
+        .order("display_order", { ascending: true });
+
+    if (error) {
+        $("mediaList").innerText = error.message;
+        return;
+    }
+
+    const list = $("mediaList");
+    list.innerHTML = "";
+
+    if (!data.length) {
+        list.innerHTML = "<p>No photos or music uploaded yet.</p>";
+        return;
+    }
+
+    data.forEach(item => {
+        const box = document.createElement("div");
+        box.className = "mediaCard";
+
+        const name = document.createElement("p");
+        name.textContent = item.file_name || item.media_type;
+
+        box.appendChild(name);
+
+        if (item.media_type === "photo") {
+            const img = document.createElement("img");
+            img.src = item.file_url;
+            img.alt = item.file_name || "Birthday photo";
+            box.appendChild(img);
+        }
+
+        if (item.media_type === "music") {
+            const audio = document.createElement("audio");
+            audio.src = item.file_url;
+            audio.controls = true;
+            box.appendChild(audio);
+        }
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "deleteButton";
+        remove.onclick = () => deleteMedia(item);
+
+        box.appendChild(remove);
+        list.appendChild(box);
+    });
+}
+
+async function deleteMedia(item) {
+    if (!confirm("Delete this media file?")) return;
+
+    const bucket = item.media_type === "music"
+        ? "birthday-music"
+        : "birthday-photos";
+
+    const path = getStoragePath(item.file_url);
+
+    if (path) {
+        const { error: storageError } = await supabase.storage
+            .from(bucket)
+            .remove([path]);
+
+        if (storageError) {
+            showMessage(storageError.message, true);
+            return;
+        }
+    }
+
+    const { error } = await supabase
+        .from("birthday_media")
+        .delete()
+        .eq("id", item.id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    showMessage("Media deleted.");
+    await loadMedia(selectedBirthdayId);
+}
+
+checkLogin();
+</script>
 
 <style>
 * {
@@ -14,35 +642,37 @@ body {
     margin: 0;
     padding: 20px;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #ff758c, #ff7eb3);
-    min-height: 100vh;
+    background: linear-gradient(135deg, #160d2e, #38205c, #17132e);
+    color: white;
 }
 
 .container {
-    background: white;
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 25px;
-    border-radius: 18px;
-    box-shadow: 0 5px 25px #0003;
+    max-width: 850px;
+    margin: auto;
 }
 
 h1, h2 {
-    text-align: center;
-    color: #ff4081;
+    color: #ffd5ec;
 }
 
-input, textarea, select, button {
-    width: 100%;
-    padding: 13px;
-    margin-top: 12px;
-    border-radius: 8px;
-    font-size: 16px;
+.panel {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.15);
+    padding: 20px;
+    border-radius: 18px;
+    margin: 18px 0;
 }
 
 input, textarea, select {
-    border: 1px solid #ccc;
-    background: white;
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0 16px;
+    border: 1px solid #c8a8e8;
+    border-radius: 9px;
+    background: #fff;
+    color: #222;
+    font-size: 15px;
 }
 
 textarea {
@@ -50,66 +680,74 @@ textarea {
     resize: vertical;
 }
 
-button {
-    border: none;
-    background: #ff4081;
-    color: white;
-    cursor: pointer;
+label {
+    color: #ffe2f2;
     font-weight: bold;
+}
+
+button {
+    border: 0;
+    padding: 12px 17px;
+    margin: 5px 3px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #ff72b6, #9c69ff);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 button:disabled {
-    opacity: 0.6;
+    opacity: .5;
 }
 
-.logout {
-    background: #555;
+.deleteButton {
+    background: #d93659;
 }
 
-#status, #loginStatus {
-    text-align: center;
-    overflow-wrap: anywhere;
-    font-weight: bold;
-}
-
-#result {
-    display: none;
-    background: #fff0f5;
+.birthdayCard, .mediaCard {
+    background: rgba(255,255,255,.1);
     padding: 15px;
-    border-radius: 10px;
-    margin-top: 20px;
+    border-radius: 12px;
+    margin: 12px 0;
     overflow-wrap: anywhere;
 }
 
-a {
-    color: #d81b60;
-    word-break: break-all;
+.birthdayCard h3 {
+    color: #ffb8dc;
 }
 
-label {
+.mediaCard img {
     display: block;
-    margin-top: 17px;
-    font-weight: bold;
-    color: #444;
-}
-
-.section-title {
-    margin-top: 28px;
-    padding: 12px;
-    background: #fff0f5;
+    width: 100%;
+    max-width: 230px;
     border-radius: 10px;
-    color: #d81b60;
-    font-weight: bold;
+    margin: 10px 0;
 }
 
-.note {
-    font-size: 13px;
-    color: #777;
-    line-height: 1.5;
+.mediaCard audio {
+    width: 100%;
+    margin: 10px 0;
 }
 
-#manualThemeGroup {
+#loginPage {
+    max-width: 430px;
+    margin: 70px auto;
+}
+
+#dashboard, #mediaArea, #shareArea {
     display: none;
+}
+
+#status {
+    font-weight: bold;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.smallNote {
+    color: #e4d5f5;
+    font-size: 13px;
+    line-height: 1.5;
 }
 </style>
 </head>
@@ -118,535 +756,139 @@ label {
 
 <div class="container">
 
-    <h1>🎂 Smart Celebration Admin</h1>
+<section id="loginPage" class="panel">
+    <h1>❤️ Birthday Admin</h1>
 
-    <p style="text-align:center">
-        Create a Unique Celebration Experience ❤️
-    </p>
+    <label>Email</label>
+    <input type="email" id="email"
+           placeholder="Admin email">
 
-    <!-- LOGIN -->
+    <label>Password</label>
+    <input type="password" id="password"
+           placeholder="Admin password">
 
-    <div id="loginSection">
+    <button onclick="login()">Login</button>
 
-        <h2>Admin Login</h2>
+    <p id="loginMessage"></p>
+</section>
 
-        <form id="loginForm">
+<section id="dashboard">
 
-            <input type="email" id="email"
-            placeholder="Email address" required>
+    <h1>🎂 Birthday Admin Panel</h1>
 
-            <input type="password" id="password"
-            placeholder="Password" required>
+    <button onclick="logout()">Logout</button>
 
-            <button type="submit">Login</button>
+    <div class="panel">
+        <h2>Create / Edit Birthday</h2>
 
-        </form>
+        <form id="birthdayForm" onsubmit="return false;">
 
-    </div>
+            <label>Birthday Person Name</label>
+            <input id="person_name"
+                   placeholder="Enter name"
+                   required>
 
-    <!-- DASHBOARD -->
+            <label>Birthday Date</label>
+            <input type="date"
+                   id="birthday_date"
+                   required>
 
-    <div id="dashboard" style="display:none">
+            <label>Recipient / Relationship</label>
+            <select id="recipient_type">
+                <option value="couple">Couple / Partner</option>
+                <option value="child">Child</option>
+                <option value="student">Student</option>
+                <option value="mother">Mother</option>
+                <option value="father">Father</option>
+                <option value="friend">Friend</option>
+                <option value="family">Family</option>
+                <option value="other">Other</option>
+            </select>
 
-        <h2>✨ Create New Celebration</h2>
-
-        <form id="birthdayForm">
-
-            <div class="section-title">
-                👤 Personal Details
-            </div>
-
-            <label>Person Name</label>
-
-            <input type="text" id="personName"
-            placeholder="Enter Name" required>
-
-            <label>Celebration Date</label>
-
-            <input type="date" id="birthdayDate" required>
+            <label>Occasion</label>
+            <select id="occasion">
+                <option value="birthday">Birthday</option>
+                <option value="anniversary">Anniversary</option>
+                <option value="love_anniversary">Love Anniversary</option>
+                <option value="congratulations">Congratulations</option>
+                <option value="mothers_day">Mother's Day</option>
+                <option value="fathers_day">Father's Day</option>
+                <option value="achievement">Achievement</option>
+                <option value="special_wishes">Special Wishes</option>
+                <option value="custom">Custom</option>
+            </select>
 
             <label>Special Message</label>
+            <textarea id="message"
+                      placeholder="Write your special message..."></textarea>
 
-            <textarea id="birthdayMessage"
-            placeholder="Write your special message..."
-            required></textarea>
+            <button id="saveButton"
+                    onclick="saveBirthday()">
+                Create Birthday
+            </button>
 
-
-            <div class="section-title">
-                🎉 Celebration Details
-            </div>
-
-            <label>Who is this celebration for?</label>
-
-            <select id="recipientType" required>
-
-                <option value="couple">❤️ Couple / Girlfriend / Boyfriend</option>
-                <option value="child">👶 Child / Baby</option>
-                <option value="student">🎓 Student</option>
-                <option value="mother">🌸 Mother</option>
-                <option value="father">👨 Father</option>
-                <option value="friend">🫂 Friend</option>
-                <option value="family">👨‍👩‍👧 Family Member</option>
-                <option value="other">✨ Other</option>
-
-            </select>
-
-
-            <label>Select Occasion</label>
-
-            <select id="occasion" required>
-
-                <option value="birthday">🎂 Birthday</option>
-                <option value="anniversary">💍 Anniversary</option>
-                <option value="love_anniversary">❤️ Love Anniversary</option>
-                <option value="congratulations">🎓 Congratulations</option>
-                <option value="mothers_day">🌸 Mother's Day</option>
-                <option value="fathers_day">👨 Father's Day</option>
-                <option value="achievement">🏆 Achievement</option>
-                <option value="special_wishes">💌 Special Wishes</option>
-                <option value="custom">✨ Custom Occasion</option>
-
-            </select>
-
-
-            <div class="section-title">
-                🎨 Design & Theme
-            </div>
-
-            <label>Theme Selection</label>
-
-            <select id="themeMode">
-
-                <option value="auto">🤖 Automatic Theme Selection</option>
-                <option value="manual">🎨 Choose Theme Manually</option>
-
-            </select>
-
-
-            <div id="manualThemeGroup">
-
-                <label>Choose Your Theme</label>
-
-                <select id="manualTheme">
-
-                    <option value="romantic">❤️ Romantic</option>
-                    <option value="pink">💗 Pink Love</option>
-                    <option value="dark">🖤 Dark Theme</option>
-                    <option value="party">🎉 Party</option>
-                    <option value="nature">🌿 Nature</option>
-                    <option value="royal">👑 Royal</option>
-
-                </select>
-
-            </div>
-
-
-            <div class="section-title">
-                🎵 Music Settings
-            </div>
-
-            <label>Music Selection</label>
-
-            <select id="musicMode">
-
-                <option value="auto">🤖 Automatic Music Selection</option>
-                <option value="romantic">❤️ Romantic Music</option>
-                <option value="happy">😊 Happy Music</option>
-                <option value="emotional">🥹 Emotional Music</option>
-                <option value="motivational">🎓 Motivational Music</option>
-                <option value="party">🎉 Party Music</option>
-                <option value="none">🔇 No Music</option>
-
-            </select>
-
-
-            <div class="section-title">
-                ✨ Animation & Experience
-            </div>
-
-            <label>Experience Style</label>
-
-            <select id="experienceStyle">
-
-                <option value="auto">🤖 Automatic Experience</option>
-                <option value="cinematic">🎬 Cinematic</option>
-                <option value="cute">🧸 Cute & Cartoon</option>
-                <option value="elegant">🌸 Elegant</option>
-                <option value="magical">✨ Magical</option>
-                <option value="celebration">🎊 Grand Celebration</option>
-
-            </select>
-
-            <p class="note">
-                Automatic mode will select a suitable design
-                according to the recipient and occasion.
-            </p>
-
-
-            <button type="submit" id="saveButton">
-                💾 Create Celebration
+            <button type="button"
+                    onclick="resetForm()">
+                New Birthday / Clear
             </button>
 
         </form>
 
-
-        <!-- RESULT -->
-
-        <div id="result">
-
-            <h3>✅ Celebration Created!</h3>
-
-            <p>Your Celebration ID:</p>
-
-            <p id="birthdayID"></p>
-
-            <p>Your Share Link:</p>
-
-            <a id="shareLink" href="#" target="_blank"></a>
-
+        <div id="shareArea">
+            <h3>🔗 Birthday Share Link</h3>
+            <input id="shareLink" readonly>
+            <button onclick="copyShareLink()">Copy Link</button>
         </div>
 
-
         <p id="status"></p>
-
-        <button class="logout" id="logoutButton">
-            Logout
-        </button>
-
     </div>
 
-    <p id="loginStatus"></p>
+    <div class="panel">
+        <h2>📸 Photos & Music</h2>
+
+        <p class="smallNote">
+            आधी Birthday तयार करा किंवा खालील यादीतून Birthday निवडा.
+        </p>
+
+        <div id="mediaArea">
+
+            <h3>Upload Photos (Maximum 15)</h3>
+            <input type="file"
+                   id="photoFiles"
+                   accept="image/*"
+                   multiple>
+
+            <button id="photoUploadButton"
+                    onclick="uploadPhotos()">
+                Upload Photos
+            </button>
+
+            <hr>
+
+            <h3>🎵 Background Music</h3>
+            <input type="file"
+                   id="musicFile"
+                   accept="audio/*">
+
+            <button id="musicUploadButton"
+                    onclick="uploadMusic()">
+                Upload Music
+            </button>
+
+            <div id="mediaList"></div>
+
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>🎉 Created Birthdays</h2>
+        <button onclick="loadBirthdays()">Refresh List</button>
+        <div id="birthdayList"></div>
+    </div>
+
+</section>
 
 </div>
 
-
-<script type="module">
-
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-
-const SUPABASE_URL =
-'https://jlzefkjplfpntctaikfg.supabase.co';
-
-const SUPABASE_KEY =
-'sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
-
-const ADMIN_ID =
-'cf0f007e-4de3-4511-a6f5-e898ecc38cbc';
-
-
-const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-
-const loginSection =
-document.getElementById('loginSection');
-
-const dashboard =
-document.getElementById('dashboard');
-
-const loginStatus =
-document.getElementById('loginStatus');
-
-const status =
-document.getElementById('status');
-
-
-// ADMIN CHECK
-
-async function checkAdmin() {
-
-    const { data } = await supabase.auth.getSession();
-
-    const user = data.session?.user;
-
-    if (user && user.id === ADMIN_ID) {
-
-        loginSection.style.display = 'none';
-        dashboard.style.display = 'block';
-
-    } else {
-
-        await supabase.auth.signOut();
-
-        loginSection.style.display = 'block';
-        dashboard.style.display = 'none';
-
-    }
-
-}
-
-checkAdmin();
-
-
-// LOGIN
-
-document.getElementById('loginForm')
-.addEventListener('submit', async (e) => {
-
-    e.preventDefault();
-
-    loginStatus.style.color = 'blue';
-    loginStatus.textContent = 'Please wait...';
-
-    const email =
-    document.getElementById('email').value;
-
-    const password =
-    document.getElementById('password').value;
-
-    const { data, error } =
-    await supabase.auth.signInWithPassword({
-        email,
-        password
-    });
-
-    if (error) {
-
-        loginStatus.style.color = 'red';
-        loginStatus.textContent = error.message;
-
-        return;
-
-    }
-
-    if (data.user.id !== ADMIN_ID) {
-
-        await supabase.auth.signOut();
-
-        loginStatus.style.color = 'red';
-        loginStatus.textContent = 'Admin access denied.';
-
-        return;
-
-    }
-
-    loginStatus.textContent = '';
-
-    checkAdmin();
-
-});
-
-
-// SHOW / HIDE MANUAL THEME
-
-const themeMode =
-document.getElementById('themeMode');
-
-const manualThemeGroup =
-document.getElementById('manualThemeGroup');
-
-themeMode.addEventListener('change', () => {
-
-    if (themeMode.value === 'manual') {
-
-        manualThemeGroup.style.display = 'block';
-
-    } else {
-
-        manualThemeGroup.style.display = 'none';
-
-    }
-
-});
-
-
-// AUTOMATIC THEME SELECTION
-
-function getAutomaticTheme(recipient) {
-
-    const themes = {
-
-        couple: 'romantic',
-        child: 'party',
-        student: 'dark',
-        mother: 'pink',
-        father: 'dark',
-        friend: 'party',
-        family: 'pink',
-        other: 'party'
-
-    };
-
-    return themes[recipient] || 'romantic';
-
-}
-
-
-// AUTOMATIC EXPERIENCE SELECTION
-
-function getAutomaticExperience(recipient) {
-
-    const styles = {
-
-        couple: 'cinematic',
-        child: 'cute',
-        student: 'cinematic',
-        mother: 'elegant',
-        father: 'elegant',
-        friend: 'celebration',
-        family: 'elegant',
-        other: 'celebration'
-
-    };
-
-    return styles[recipient] || 'cinematic';
-
-}
-
-
-// SAVE CELEBRATION
-
-document.getElementById('birthdayForm')
-.addEventListener('submit', async (e) => {
-
-    e.preventDefault();
-
-    const saveButton =
-    document.getElementById('saveButton');
-
-    saveButton.disabled = true;
-    saveButton.textContent = 'Creating...';
-
-    status.style.color = 'blue';
-    status.textContent = 'Creating your celebration...';
-
-
-    const person_name =
-    document.getElementById('personName').value.trim();
-
-    const birthday_date =
-    document.getElementById('birthdayDate').value;
-
-    const message =
-    document.getElementById('birthdayMessage').value.trim();
-
-    const recipient_type =
-    document.getElementById('recipientType').value;
-
-    const occasion =
-    document.getElementById('occasion').value;
-
-    const theme_mode =
-    document.getElementById('themeMode').value;
-
-    const music_mode =
-    document.getElementById('musicMode').value;
-
-    const experience_style =
-    document.getElementById('experienceStyle').value;
-
-
-    // THEME
-
-    let theme;
-
-    if (theme_mode === 'manual') {
-
-        theme =
-        document.getElementById('manualTheme').value;
-
-    } else {
-
-        theme = getAutomaticTheme(recipient_type);
-
-    }
-
-
-    // EXPERIENCE STYLE
-
-    const final_experience_style =
-    experience_style === 'auto'
-    ? getAutomaticExperience(recipient_type)
-    : experience_style;
-
-
-    // UNIQUE SHARE ID
-
-    const slug = 'birthday-' +
-    crypto.randomUUID().replaceAll('-', '').slice(0, 12);
-
-
-    // SUPABASE INSERT
-
-    const { data, error } = await supabase
-        .from('birthdays')
-        .insert([{
-
-            person_name,
-            birthday_date,
-            message,
-            theme,
-            recipient_type,
-            occasion,
-            theme_mode,
-            music_mode,
-            experience_style: final_experience_style,
-            slug
-
-        }])
-        .select()
-        .single();
-
-
-    saveButton.disabled = false;
-    saveButton.textContent = '💾 Create Celebration';
-
-
-    if (error) {
-
-        status.style.color = 'red';
-        status.textContent = 'Error: ' + error.message;
-
-        return;
-
-    }
-
-
-    // SHARE LINK
-
-    const link = window.location.origin +
-    window.location.pathname.replace('admin.html', 'index.html') +
-    '?slug=' + encodeURIComponent(data.slug);
-
-
-    document.getElementById('birthdayID').textContent =
-    data.slug;
-
-    document.getElementById('shareLink').href = link;
-
-    document.getElementById('shareLink').textContent = link;
-
-    document.getElementById('result').style.display = 'block';
-
-    status.style.color = 'green';
-
-    status.textContent =
-    'Celebration created successfully! ❤️';
-
-
-    document.getElementById('birthdayForm').reset();
-
-    manualThemeGroup.style.display = 'none';
-
-});
-
-
-// LOGOUT
-
-document.getElementById('logoutButton')
-.addEventListener('click', async () => {
-
-    await supabase.auth.signOut();
-
-    location.reload();
-
-});
-
-</script>
-
 </body>
-</html>
+    </html>
