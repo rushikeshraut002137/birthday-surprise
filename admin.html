@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birthday Admin Panel</title>
+<title>Birthday Experience Admin</title>
 
 <script type="module">
 import { createClient } from
@@ -17,6 +17,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let editingId = null;
 let selectedBirthdayId = null;
+let selectedSlug = null;
+let steps = [];
+let currentStepIndex = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -42,13 +45,110 @@ const experienceStyles = {
     other: "celebration"
 };
 
+const defaultSteps = [
+    {
+        step_key: "welcome",
+        step_type: "welcome",
+        title: "A Special Surprise Awaits You",
+        subtitle: "Someone special is waiting for you",
+        body: "The room is ready... but the lights are still off.",
+        button_text: "Turn On The Lights",
+        background_type: "gradient"
+    },
+    {
+        step_key: "reveal",
+        step_type: "reveal",
+        title: "Happy Birthday!",
+        subtitle: "Today is all about you",
+        body: "Get ready for a magical celebration.",
+        button_text: "Continue",
+        background_type: "gradient"
+    },
+    {
+        step_key: "cake",
+        step_type: "cake",
+        title: "Make A Wish",
+        subtitle: "Your special cake is ready",
+        body: "Close your eyes and make a beautiful wish.",
+        button_text: "Blow The Candles",
+        background_type: "gradient"
+    },
+    {
+        step_key: "balloons",
+        step_type: "balloons",
+        title: "Pop The Balloons",
+        subtitle: "A little surprise is hidden inside",
+        body: "Tap the balloons to discover your messages.",
+        button_text: "Continue",
+        background_type: "gradient"
+    },
+    {
+        step_key: "gallery",
+        step_type: "gallery",
+        title: "Beautiful Memories",
+        subtitle: "Every picture tells a story",
+        body: "Here are some unforgettable moments.",
+        button_text: "Next Memory",
+        background_type: "gradient",
+        settings: {
+            frame_style: "automatic",
+            animation_style: "automatic",
+            photo_size: "medium"
+        }
+    },
+    {
+        step_key: "gift",
+        step_type: "gift",
+        title: "A Gift For You",
+        subtitle: "Something special is waiting",
+        body: "Open your gift to discover the surprise.",
+        button_text: "Open Gift",
+        background_type: "gradient"
+    },
+    {
+        step_key: "letter",
+        step_type: "letter",
+        title: "A Letter For You",
+        subtitle: "Words from the heart",
+        body: "You make every moment more beautiful.",
+        button_text: "Continue",
+        background_type: "gradient"
+    },
+    {
+        step_key: "final",
+        step_type: "final",
+        title: "You Are Special!",
+        subtitle: "Keep smiling always",
+        body: "May your life always be filled with happiness.",
+        button_text: "Share This Surprise",
+        background_type: "gradient"
+    }
+];
+
+function showMessage(message, error = false) {
+    $("status").innerText = message;
+    $("status").style.color = error ? "#ff5b75" : "#48e6a0";
+}
+
+function makeSlug() {
+    return "birthday-" + crypto.randomUUID().slice(0, 8);
+}
+
+function getAutomaticTheme(recipient) {
+    return recipientThemes[recipient] || "celebration";
+}
+
+function getExperienceStyle(recipient) {
+    return experienceStyles[recipient] || "celebration";
+}
+
 async function checkLogin() {
     const { data } = await supabase.auth.getSession();
 
     if (data.session) {
         currentUser = data.session.user;
         showDashboard();
-        loadBirthdays();
+        await loadBirthdays();
     } else {
         $("loginPage").style.display = "block";
         $("dashboard").style.display = "none";
@@ -73,7 +173,7 @@ window.login = async function () {
 
     currentUser = data.user;
     showDashboard();
-    loadBirthdays();
+    await loadBirthdays();
 };
 
 window.logout = async function () {
@@ -84,23 +184,6 @@ window.logout = async function () {
 function showDashboard() {
     $("loginPage").style.display = "none";
     $("dashboard").style.display = "block";
-}
-
-function showMessage(message, error = false) {
-    $("status").innerText = message;
-    $("status").style.color = error ? "#ff5b75" : "#16a36a";
-}
-
-function makeSlug() {
-    return "birthday-" + crypto.randomUUID().slice(0, 8);
-}
-
-function getAutomaticTheme(recipient) {
-    return recipientThemes[recipient] || "celebration";
-}
-
-function getExperienceStyle(recipient) {
-    return experienceStyles[recipient] || "celebration";
 }
 
 window.saveBirthday = async function () {
@@ -160,6 +243,7 @@ window.saveBirthday = async function () {
 
     editingId = birthday.id;
     selectedBirthdayId = birthday.id;
+    selectedSlug = birthday.slug;
 
     $("person_name").value = birthday.person_name;
     $("birthday_date").value = birthday.birthday_date;
@@ -167,11 +251,17 @@ window.saveBirthday = async function () {
 
     $("saveButton").innerText = "Update Birthday";
 
-    showMessage("Birthday saved successfully! ❤️");
+    updateShareLink(birthday.slug);
 
     await loadBirthdays();
     await loadMedia(birthday.id);
-    updateShareLink(birthday.slug);
+
+    $("mediaArea").style.display = "block";
+    $("stepArea").style.display = "block";
+
+    await loadSteps(birthday.id);
+
+    showMessage("Birthday saved successfully!");
 };
 
 function updateShareLink(slug) {
@@ -185,11 +275,9 @@ function updateShareLink(slug) {
 }
 
 window.copyShareLink = async function () {
-    const link = $("shareLink").value;
-
     try {
-        await navigator.clipboard.writeText(link);
-        showMessage("Share link copied! ❤️");
+        await navigator.clipboard.writeText($("shareLink").value);
+        showMessage("Share link copied!");
     } catch {
         $("shareLink").select();
         document.execCommand("copy");
@@ -200,11 +288,14 @@ window.copyShareLink = async function () {
 window.resetForm = function () {
     editingId = null;
     selectedBirthdayId = null;
+    selectedSlug = null;
+    steps = [];
 
     $("birthdayForm").reset();
     $("saveButton").innerText = "Create Birthday";
     $("shareArea").style.display = "none";
     $("mediaArea").style.display = "none";
+    $("stepArea").style.display = "none";
     $("mediaList").innerHTML = "";
 
     showMessage("");
@@ -224,7 +315,7 @@ window.loadBirthdays = async function () {
     const list = $("birthdayList");
     list.innerHTML = "";
 
-    if (!data.length) {
+    if (!data || !data.length) {
         list.innerHTML = "<p>No birthdays created yet.</p>";
         return;
     }
@@ -239,19 +330,17 @@ window.loadBirthdays = async function () {
         const date = document.createElement("p");
         date.textContent = birthday.birthday_date;
 
-        const occasion = document.createElement("p");
-        occasion.textContent =
-            (birthday.recipient_type || "other") +
-            " • " +
-            (birthday.occasion || "birthday");
-
         const edit = document.createElement("button");
-        edit.textContent = "Edit";
+        edit.textContent = "Edit Birthday";
         edit.onclick = () => editBirthday(birthday.id);
 
         const media = document.createElement("button");
-        media.textContent = "Manage Photos / Music";
+        media.textContent = "Photos / Music";
         media.onclick = () => openMedia(birthday.id, birthday.slug);
+
+        const editor = document.createElement("button");
+        editor.textContent = "Edit Pages";
+        editor.onclick = () => openStepEditor(birthday.id, birthday.slug);
 
         const preview = document.createElement("button");
         preview.textContent = "Preview";
@@ -267,7 +356,7 @@ window.loadBirthdays = async function () {
         del.className = "deleteButton";
         del.onclick = () => deleteBirthday(birthday.id);
 
-        item.append(title, date, occasion, edit, media, preview, del);
+        item.append(title, date, edit, media, editor, preview, del);
         list.appendChild(item);
     });
 };
@@ -286,6 +375,7 @@ async function editBirthday(id) {
 
     editingId = data.id;
     selectedBirthdayId = data.id;
+    selectedSlug = data.slug;
 
     $("person_name").value = data.person_name || "";
     $("birthday_date").value = data.birthday_date || "";
@@ -296,83 +386,520 @@ async function editBirthday(id) {
     $("saveButton").innerText = "Update Birthday";
 
     updateShareLink(data.slug);
+
+    $("mediaArea").style.display = "block";
+    $("stepArea").style.display = "block";
+
     await loadMedia(data.id);
+    await loadSteps(data.id);
 
     $("birthdayForm").scrollIntoView({ behavior: "smooth" });
 }
 
-window.deleteBirthday = async function (id) {
-    if (!confirm("Are you sure you want to delete this birthday and its media records?")) {
+window.openStepEditor = async function (id, slug) {
+    selectedBirthdayId = id;
+    editingId = id;
+    selectedSlug = slug;
+
+    $("stepArea").style.display = "block";
+    $("stepArea").scrollIntoView({ behavior: "smooth" });
+
+    updateShareLink(slug);
+    await loadSteps(id);
+};
+
+async function loadSteps(birthdayId) {
+    $("stepArea").style.display = "block";
+    $("stepStatus").innerText = "Loading pages...";
+
+    const { data, error } = await supabase
+        .from("birthday_steps")
+        .select("*")
+        .eq("birthday_id", birthdayId)
+        .order("display_order", { ascending: true });
+
+    if (error) {
+        $("stepStatus").innerText = error.message;
+        showMessage(error.message, true);
         return;
     }
 
-    const { data: media } = await supabase
-        .from("birthday_media")
-        .select("file_url")
-        .eq("birthday_id", id);
+    if (!data || !data.length) {
+        const starter = defaultSteps.map((step, index) => ({
+            ...step,
+            birthday_id: birthdayId,
+            display_order: index + 1,
+            is_enabled: true,
+            settings: step.settings || {}
+        }));
 
-    if (media && media.length) {
-        const photoPaths = [];
-        const musicPaths = [];
+        const { data: inserted, error: insertError } = await supabase
+            .from("birthday_steps")
+            .insert(starter)
+            .select();
 
-        media.forEach(item => {
-            const path = getStoragePath(item.file_url);
-
-            if (!path) return;
-
-            if (item.file_url.includes("/birthday-music/")) {
-                musicPaths.push(path);
-            } else if (item.file_url.includes("/birthday-photos/")) {
-                photoPaths.push(path);
-            }
-        });
-
-        if (photoPaths.length) {
-            await supabase.storage.from("birthday-photos").remove(photoPaths);
+        if (insertError) {
+            $("stepStatus").innerText = insertError.message;
+            showMessage(insertError.message, true);
+            return;
         }
 
-        if (musicPaths.length) {
-            await supabase.storage.from("birthday-music").remove(musicPaths);
-        }
+        steps = inserted || [];
+    } else {
+        steps = data;
     }
 
-    const { error } = await supabase
-        .from("birthdays")
-        .delete()
-        .eq("id", id);
+    currentStepIndex = 0;
+    renderStepList();
+    showCurrentStep();
+
+    $("stepStatus").innerText = "Pages loaded successfully.";
+}
+
+function renderStepList() {
+    const list = $("stepList");
+    list.innerHTML = "";
+
+    steps.forEach((step, index) => {
+        const card = document.createElement("div");
+        card.className =
+            "stepListItem" +
+            (index === currentStepIndex ? " activeStep" : "");
+
+        const name = document.createElement("span");
+        name.textContent =
+            (index + 1) + ". " +
+            (step.title || step.step_key) +
+            (step.is_enabled ? "" : " (Disabled)");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.onclick = () => {
+            currentStepIndex = index;
+            renderStepList();
+            showCurrentStep();
+        };
+
+        card.append(name, edit);
+        list.appendChild(card);
+    });
+}
+
+function showCurrentStep() {
+    const step = steps[currentStepIndex];
+
+    if (!step) {
+        $("editorFields").style.display = "none";
+        $("stepCounter").innerText = "No pages available";
+        return;
+    }
+
+    $("editorFields").style.display = "block";
+
+    $("stepCounter").innerText =
+        "Page " + (currentStepIndex + 1) + " of " + steps.length;
+
+    $("stepKey").value = step.step_key || "";
+    $("stepType").value = step.step_type || "custom";
+    $("stepTitle").value = step.title || "";
+    $("stepSubtitle").value = step.subtitle || "";
+    $("stepBody").value = step.body || "";
+    $("stepButton").value = step.button_text || "";
+    $("backgroundType").value = step.background_type || "gradient";
+    $("backgroundUrl").value = step.background_url || "";
+    $("stepEnabled").checked = step.is_enabled !== false;
+
+    const settings = step.settings || {};
+
+    $("frameStyle").value = settings.frame_style || "automatic";
+    $("animationStyle").value = settings.animation_style || "automatic";
+    $("photoSize").value = settings.photo_size || "medium";
+
+    showBackgroundPreview(step.background_type, step.background_url);
+    updateStepTypeNote(step.step_type);
+    renderStepList();
+}
+
+function updateStepTypeNote(type) {
+    const notes = {
+        welcome: "Welcome screen with opening animation.",
+        reveal: "Birthday name and celebration reveal.",
+        cake: "Cake and candle interaction.",
+        balloons: "Balloon popping interaction.",
+        gallery: "Photo memory gallery.",
+        gift: "Gift opening interaction.",
+        letter: "Personal letter screen.",
+        final: "Final celebration screen.",
+        custom: "Custom text and media screen."
+    };
+
+    $("stepTypeNote").innerText = notes[type] || notes.custom;
+}
+
+window.stepTypeChanged = function () {
+    updateStepTypeNote($("stepType").value);
+};
+
+function showBackgroundPreview(type, url) {
+    const box = $("backgroundPreview");
+    box.innerHTML = "";
+
+    if (!url) {
+        box.innerText = "No background uploaded.";
+        return;
+    }
+
+    if (type === "video") {
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        box.appendChild(video);
+    } else if (type === "image") {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Background preview";
+        box.appendChild(img);
+    }
+}
+
+window.saveCurrentStep = async function (goNext = false) {
+    const step = steps[currentStepIndex];
+
+    if (!step) return;
+
+    step.step_key = $("stepKey").value.trim() || "custom-" + Date.now();
+    step.step_type = $("stepType").value;
+    step.title = $("stepTitle").value;
+    step.subtitle = $("stepSubtitle").value;
+    step.body = $("stepBody").value;
+    step.button_text = $("stepButton").value;
+    step.background_type = $("backgroundType").value;
+    step.background_url = $("backgroundUrl").value.trim() || null;
+    step.is_enabled = $("stepEnabled").checked;
+
+    step.settings = {
+        ...(step.settings || {}),
+        frame_style: $("frameStyle").value,
+        animation_style: $("animationStyle").value,
+        photo_size: $("photoSize").value
+    };
+
+    const { data, error } = await supabase
+        .from("birthday_steps")
+        .update({
+            step_key: step.step_key,
+            step_type: step.step_type,
+            title: step.title,
+            subtitle: step.subtitle,
+            body: step.body,
+            button_text: step.button_text,
+            background_type: step.background_type,
+            background_url: step.background_url,
+            is_enabled: step.is_enabled,
+            settings: step.settings,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", step.id)
+        .select()
+        .single();
+
+    if (error) {
+        showMessage(error.message, true);
+        $("stepStatus").innerText = error.message;
+        return;
+    }
+
+    steps[currentStepIndex] = data;
+
+    showMessage("Page saved successfully!");
+    $("stepStatus").innerText = "Changes saved.";
+
+    renderStepList();
+
+    if (goNext) {
+        if (currentStepIndex < steps.length - 1) {
+            currentStepIndex++;
+            showCurrentStep();
+        } else {
+            showMessage("All pages completed!");
+        }
+    }
+};
+
+window.nextStep = async function () {
+    await saveCurrentStep(true);
+};
+
+window.previousStep = async function () {
+    await saveCurrentStep(false);
+
+    if (currentStepIndex > 0) {
+        currentStepIndex--;
+        showCurrentStep();
+    }
+};
+
+window.uploadStepBackground = async function () {
+    const file = $("backgroundFile").files[0];
+
+    if (!file) {
+        showMessage("Please select an image or video.", true);
+        return;
+    }
+
+    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
+
+    if (!isImage && !isVideo) {
+        showMessage("Only images and videos are allowed.", true);
+        return;
+    }
+
+    const bucket = isVideo ? "birthday-videos" : "birthday-photos";
+    const path =
+        selectedBirthdayId + "/backgrounds/" +
+        crypto.randomUUID() + "-" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    $("backgroundUploadButton").disabled = true;
+    showMessage("Uploading background...");
+
+    const { error } = await supabase.storage
+        .from(bucket)
+        .upload(path, file);
+
+    if (error) {
+        $("backgroundUploadButton").disabled = false;
+        showMessage(error.message, true);
+        return;
+    }
+
+    const { data } = supabase.storage
+        .from(bucket)
+        .getPublicUrl(path);
+
+    $("backgroundType").value = isVideo ? "video" : "image";
+    $("backgroundUrl").value = data.publicUrl;
+
+    const step = steps[currentStepIndex];
+    step.background_type = isVideo ? "video" : "image";
+    step.background_url = data.publicUrl;
+
+    showBackgroundPreview(step.background_type, data.publicUrl);
+
+    $("backgroundFile").value = "";
+    $("backgroundUploadButton").disabled = false;
+
+    showMessage("Background uploaded! Save this page to keep the changes.");
+};
+
+window.addCustomStep = async function () {
+    if (!selectedBirthdayId) {
+        showMessage("Select a birthday first.", true);
+        return;
+    }
+
+    const newStep = {
+        birthday_id: selectedBirthdayId,
+        step_key: "custom-" + crypto.randomUUID().slice(0, 8),
+        step_type: "custom",
+        title: "A New Surprise",
+        subtitle: "Something special for you",
+        body: "Add your own message here.",
+        button_text: "Continue",
+        background_type: "gradient",
+        background_url: null,
+        is_enabled: true,
+        display_order: steps.length + 1,
+        settings: {}
+    };
+
+    const { data, error } = await supabase
+        .from("birthday_steps")
+        .insert([newStep])
+        .select()
+        .single();
 
     if (error) {
         showMessage(error.message, true);
         return;
     }
 
-    resetForm();
-    showMessage("Birthday deleted.");
-    loadBirthdays();
+    steps.push(data);
+    currentStepIndex = steps.length - 1;
+
+    renderStepList();
+    showCurrentStep();
+
+    showMessage("New page added!");
 };
 
-function getStoragePath(url) {
-    try {
-        const parsed = new URL(url);
-        const marker = "/storage/v1/object/public/";
-        const position = parsed.pathname.indexOf(marker);
+window.deleteCurrentStep = async function () {
+    const step = steps[currentStepIndex];
 
-        if (position < 0) return null;
+    if (!step) return;
 
-        return decodeURIComponent(
-            parsed.pathname.substring(position + marker.length)
-                .split("/")
-                .slice(1)
-                .join("/")
-        );
-    } catch {
-        return null;
+    if (!confirm("Delete this page permanently?")) return;
+
+    const { error } = await supabase
+        .from("birthday_steps")
+        .delete()
+        .eq("id", step.id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
     }
+
+    steps.splice(currentStepIndex, 1);
+
+    if (currentStepIndex >= steps.length) {
+        currentStepIndex = Math.max(0, steps.length - 1);
+    }
+
+    renderStepList();
+    showCurrentStep();
+
+    showMessage("Page deleted.");
+};
+
+window.moveStep = async function (direction) {
+    const newIndex = currentStepIndex + direction;
+
+    if (newIndex < 0 || newIndex >= steps.length) return;
+
+    await saveCurrentStep(false);
+
+    const current = steps[currentStepIndex];
+    const target = steps[newIndex];
+
+    const oldOrder = current.display_order;
+    current.display_order = target.display_order;
+    target.display_order = oldOrder;
+
+    const updates = [
+        supabase.from("birthday_steps")
+            .update({ display_order: current.display_order })
+            .eq("id", current.id),
+
+        supabase.from("birthday_steps")
+            .update({ display_order: target.display_order })
+            .eq("id", target.id)
+    ];
+
+    const results = await Promise.all(updates);
+    const failed = results.find(result => result.error);
+
+    if (failed) {
+        showMessage(failed.error.message, true);
+        await loadSteps(selectedBirthdayId);
+        return;
+    }
+
+    steps.sort((a, b) => a.display_order - b.display_order);
+    currentStepIndex = newIndex;
+
+    renderStepList();
+    showCurrentStep();
+
+    showMessage("Page order updated.");
+};
+
+window.previewCurrentStep = function () {
+    const step = steps[currentStepIndex];
+
+    if (!step) return;
+
+    const win = window.open("", "_blank");
+
+    if (!win) {
+        showMessage("Please allow pop-ups to preview.", true);
+        return;
+    }
+
+    const background = step.background_type === "image"
+        ? `background-image:url("${step.background_url}")`
+        : "background:linear-gradient(135deg,#21133d,#683c91)";
+
+    const media = step.background_type === "video" && step.background_url
+        ? `<video autoplay muted loop playsinline src="${step.background_url}" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1"></video>`
+        : "";
+
+    const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Page Preview</title>
+    <style>
+    *{box-sizing:border-box}
+    body{
+        margin:0;
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        font-family:Arial,sans-serif;
+        color:white;
+        padding:25px;
+        ${background};
+        background-size:cover;
+        background-position:center;
+    }
+    .box{
+        max-width:550px;
+        width:100%;
+        padding:35px 22px;
+        border-radius:25px;
+        background:rgba(20,10,35,.65);
+        backdrop-filter:blur(12px);
+        border:1px solid rgba(255,255,255,.3);
+        box-shadow:0 20px 60px #0005;
+    }
+    h1{font-size:clamp(28px,7vw,48px)}
+    p{font-size:18px;line-height:1.6}
+    button{
+        padding:14px 25px;
+        border:0;
+        border-radius:30px;
+        background:#ff78bd;
+        color:white;
+        font-weight:bold;
+        font-size:16px
+    }
+    </style>
+    </head>
+    <body>
+    ${media}
+    <div class="box">
+        <h1>${escapeHTML(step.title)}</h1>
+        <h3>${escapeHTML(step.subtitle)}</h3>
+        <p>${escapeHTML(step.body)}</p>
+        <button>${escapeHTML(step.button_text)}</button>
+    </div>
+    </body>
+    </html>`;
+
+    win.document.write(html);
+    win.document.close();
+};
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
 }
 
 window.openMedia = async function (id, slug) {
     selectedBirthdayId = id;
     editingId = id;
+    selectedSlug = slug;
 
     $("mediaArea").style.display = "block";
     $("mediaArea").scrollIntoView({ behavior: "smooth" });
@@ -399,23 +926,19 @@ window.uploadPhotos = async function () {
         return;
     }
 
-    for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-            showMessage("Only image files are allowed.", true);
-            return;
-        }
-    }
-
     $("photoUploadButton").disabled = true;
 
     for (const file of files) {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        if (!file.type.startsWith("image/")) {
+            showMessage("Only image files are allowed.", true);
+            $("photoUploadButton").disabled = false;
+            return;
+        }
+
         const path =
-            selectedBirthdayId +
-            "/" +
-            crypto.randomUUID() +
-            "-" +
-            safeName;
+            selectedBirthdayId + "/" +
+            crypto.randomUUID() + "-" +
+            file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
         const { error: uploadError } = await supabase.storage
             .from("birthday-photos")
@@ -450,7 +973,7 @@ window.uploadPhotos = async function () {
     $("photoFiles").value = "";
     $("photoUploadButton").disabled = false;
 
-    showMessage("Photos uploaded successfully! ❤️");
+    showMessage("Photos uploaded successfully!");
     await loadMedia(selectedBirthdayId);
 };
 
@@ -462,24 +985,17 @@ window.uploadMusic = async function () {
 
     const file = $("musicFile").files[0];
 
-    if (!file) {
-        showMessage("Please select an audio file.", true);
-        return;
-    }
-
-    if (!file.type.startsWith("audio/")) {
+    if (!file || !file.type.startsWith("audio/")) {
         showMessage("Please select a valid audio file.", true);
         return;
     }
 
-    $("musicUploadButton").disabled = true;
-
     const path =
-        selectedBirthdayId +
-        "/" +
-        crypto.randomUUID() +
-        "-" +
+        selectedBirthdayId + "/" +
+        crypto.randomUUID() + "-" +
         file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    $("musicUploadButton").disabled = true;
 
     const { error: uploadError } = await supabase.storage
         .from("birthday-music")
@@ -512,8 +1028,7 @@ window.uploadMusic = async function () {
                 .remove(oldPaths);
         }
 
-        await supabase
-            .from("birthday_media")
+        await supabase.from("birthday_media")
             .delete()
             .in("id", oldMusic.map(item => item.id));
     }
@@ -536,9 +1051,28 @@ window.uploadMusic = async function () {
 
     $("musicFile").value = "";
 
-    showMessage("Background music uploaded! 🎵");
+    showMessage("Background music uploaded!");
     await loadMedia(selectedBirthdayId);
 };
+
+function getStoragePath(url) {
+    try {
+        const parsed = new URL(url);
+        const marker = "/storage/v1/object/public/";
+        const position = parsed.pathname.indexOf(marker);
+
+        if (position < 0) return null;
+
+        return decodeURIComponent(
+            parsed.pathname.substring(position + marker.length)
+                .split("/")
+                .slice(1)
+                .join("/")
+        );
+    } catch {
+        return null;
+    }
+}
 
 async function loadMedia(id) {
     $("mediaArea").style.display = "block";
@@ -558,7 +1092,7 @@ async function loadMedia(id) {
     const list = $("mediaList");
     list.innerHTML = "";
 
-    if (!data.length) {
+    if (!data || !data.length) {
         list.innerHTML = "<p>No photos or music uploaded yet.</p>";
         return;
     }
@@ -569,7 +1103,6 @@ async function loadMedia(id) {
 
         const name = document.createElement("p");
         name.textContent = item.file_name || item.media_type;
-
         box.appendChild(name);
 
         if (item.media_type === "photo") {
@@ -630,6 +1163,24 @@ async function deleteMedia(item) {
     await loadMedia(selectedBirthdayId);
 }
 
+window.deleteBirthday = async function (id) {
+    if (!confirm("Delete this birthday and its database records?")) return;
+
+    const { error } = await supabase
+        .from("birthdays")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    resetForm();
+    await loadBirthdays();
+    showMessage("Birthday deleted.");
+};
+
 checkLogin();
 </script>
 
@@ -640,18 +1191,18 @@ checkLogin();
 
 body {
     margin: 0;
-    padding: 20px;
+    padding: 15px;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #160d2e, #38205c, #17132e);
+    background: linear-gradient(135deg,#160d2e,#38205c,#17132e);
     color: white;
 }
 
 .container {
-    max-width: 850px;
+    max-width: 950px;
     margin: auto;
 }
 
-h1, h2 {
+h1,h2,h3 {
     color: #ffd5ec;
 }
 
@@ -663,20 +1214,20 @@ h1, h2 {
     margin: 18px 0;
 }
 
-input, textarea, select {
+input,textarea,select {
     display: block;
     width: 100%;
     padding: 13px;
     margin: 10px 0 16px;
     border: 1px solid #c8a8e8;
     border-radius: 9px;
-    background: #fff;
+    background: white;
     color: #222;
     font-size: 15px;
 }
 
 textarea {
-    min-height: 110px;
+    min-height: 90px;
     resize: vertical;
 }
 
@@ -687,10 +1238,10 @@ label {
 
 button {
     border: 0;
-    padding: 12px 17px;
+    padding: 12px 16px;
     margin: 5px 3px;
     border-radius: 9px;
-    background: linear-gradient(90deg, #ff72b6, #9c69ff);
+    background: linear-gradient(90deg,#ff72b6,#9c69ff);
     color: white;
     font-weight: bold;
     cursor: pointer;
@@ -704,7 +1255,7 @@ button:disabled {
     background: #d93659;
 }
 
-.birthdayCard, .mediaCard {
+.birthdayCard,.mediaCard,.stepListItem {
     background: rgba(255,255,255,.1);
     padding: 15px;
     border-radius: 12px;
@@ -720,6 +1271,8 @@ button:disabled {
     display: block;
     width: 100%;
     max-width: 230px;
+    max-height: 230px;
+    object-fit: contain;
     border-radius: 10px;
     margin: 10px 0;
 }
@@ -734,11 +1287,11 @@ button:disabled {
     margin: 70px auto;
 }
 
-#dashboard, #mediaArea, #shareArea {
+#dashboard,#mediaArea,#shareArea,#stepArea {
     display: none;
 }
 
-#status {
+#status,#stepStatus {
     font-weight: bold;
     margin: 12px 0;
     overflow-wrap: anywhere;
@@ -748,6 +1301,95 @@ button:disabled {
     color: #e4d5f5;
     font-size: 13px;
     line-height: 1.5;
+}
+
+.stepLayout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 15px;
+}
+
+.stepListItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.stepListItem span {
+    overflow-wrap: anywhere;
+}
+
+.activeStep {
+    border: 2px solid #ff91cb;
+    background: rgba(255,114,182,.2);
+}
+
+.stepEditor {
+    background: rgba(255,255,255,.06);
+    padding: 15px;
+    border-radius: 14px;
+}
+
+#backgroundPreview {
+    min-height: 90px;
+    padding: 10px;
+    border: 1px dashed #d8a7ff;
+    border-radius: 12px;
+    margin: 10px 0;
+    color: #e8d5fa;
+}
+
+#backgroundPreview img,
+#backgroundPreview video {
+    width: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.editorButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.editorButtons button {
+    flex: 1;
+    min-width: 105px;
+}
+
+.checkRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.checkRow input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+@media(max-width:650px) {
+    body {
+        padding: 9px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .stepLayout {
+        grid-template-columns: 1fr;
+    }
+
+    .stepListItem {
+        font-size: 14px;
+    }
 }
 </style>
 </head>
@@ -760,12 +1402,10 @@ button:disabled {
     <h1>❤️ Birthday Admin</h1>
 
     <label>Email</label>
-    <input type="email" id="email"
-           placeholder="Admin email">
+    <input type="email" id="email" placeholder="Admin email">
 
     <label>Password</label>
-    <input type="password" id="password"
-           placeholder="Admin password">
+    <input type="password" id="password" placeholder="Admin password">
 
     <button onclick="login()">Login</button>
 
@@ -775,7 +1415,6 @@ button:disabled {
 <section id="dashboard">
 
     <h1>🎂 Birthday Admin Panel</h1>
-
     <button onclick="logout()">Logout</button>
 
     <div class="panel">
@@ -784,14 +1423,10 @@ button:disabled {
         <form id="birthdayForm" onsubmit="return false;">
 
             <label>Birthday Person Name</label>
-            <input id="person_name"
-                   placeholder="Enter name"
-                   required>
+            <input id="person_name" placeholder="Enter name" required>
 
             <label>Birthday Date</label>
-            <input type="date"
-                   id="birthday_date"
-                   required>
+            <input type="date" id="birthday_date" required>
 
             <label>Recipient / Relationship</label>
             <select id="recipient_type">
@@ -820,18 +1455,15 @@ button:disabled {
 
             <label>Special Message</label>
             <textarea id="message"
-                      placeholder="Write your special message..."></textarea>
+                placeholder="Write your special message..."></textarea>
 
-            <button id="saveButton"
-                    onclick="saveBirthday()">
+            <button id="saveButton" onclick="saveBirthday()">
                 Create Birthday
             </button>
 
-            <button type="button"
-                    onclick="resetForm()">
+            <button type="button" onclick="resetForm()">
                 New Birthday / Clear
             </button>
-
         </form>
 
         <div id="shareArea">
@@ -847,36 +1479,187 @@ button:disabled {
         <h2>📸 Photos & Music</h2>
 
         <p class="smallNote">
-            आधी Birthday तयार करा किंवा खालील यादीतून Birthday निवडा.
+            आधी Birthday निवडा. त्यानंतर फोटो आणि संगीत अपलोड करा.
         </p>
 
         <div id="mediaArea">
 
-            <h3>Upload Photos (Maximum 15)</h3>
-            <input type="file"
-                   id="photoFiles"
-                   accept="image/*"
-                   multiple>
+            <h3>Upload Photos (Maximum 15 at a time)</h3>
 
-            <button id="photoUploadButton"
-                    onclick="uploadPhotos()">
+            <input type="file" id="photoFiles"
+                accept="image/*" multiple>
+
+            <button id="photoUploadButton" onclick="uploadPhotos()">
                 Upload Photos
             </button>
 
             <hr>
 
             <h3>🎵 Background Music</h3>
-            <input type="file"
-                   id="musicFile"
-                   accept="audio/*">
 
-            <button id="musicUploadButton"
-                    onclick="uploadMusic()">
+            <input type="file" id="musicFile" accept="audio/*">
+
+            <button id="musicUploadButton" onclick="uploadMusic()">
                 Upload Music
             </button>
 
             <div id="mediaList"></div>
+        </div>
+    </div>
 
+    <div class="panel" id="stepArea">
+
+        <h2>🎨 Experience Page Editor</h2>
+
+        <p class="smallNote">
+            एकावेळी एक पेज संपादित करा. बदल जतन करून पुढील पेजवर जा.
+        </p>
+
+        <div id="stepStatus"></div>
+
+        <div class="stepLayout">
+
+            <div>
+                <h3>📄 Pages</h3>
+                <div id="stepList"></div>
+
+                <button onclick="addCustomStep()">
+                    + Add New Page
+                </button>
+            </div>
+
+            <div class="stepEditor" id="editorFields">
+
+                <h3 id="stepCounter">Page Editor</h3>
+
+                <label>Page Key</label>
+                <input id="stepKey" placeholder="page-key">
+
+                <label>Page Type</label>
+                <select id="stepType" onchange="stepTypeChanged()">
+                    <option value="welcome">Welcome</option>
+                    <option value="reveal">Birthday Reveal</option>
+                    <option value="cake">Cake</option>
+                    <option value="balloons">Balloons</option>
+                    <option value="gallery">Photo Gallery</option>
+                    <option value="gift">Gift</option>
+                    <option value="letter">Letter</option>
+                    <option value="final">Final Celebration</option>
+                    <option value="custom">Custom Page</option>
+                </select>
+
+                <p class="smallNote" id="stepTypeNote"></p>
+
+                <label>Heading / Title</label>
+                <input id="stepTitle" placeholder="Enter heading">
+
+                <label>Subtitle</label>
+                <input id="stepSubtitle" placeholder="Enter subtitle">
+
+                <label>Description / Message</label>
+                <textarea id="stepBody"
+                    placeholder="Enter page message"></textarea>
+
+                <label>Button Text</label>
+                <input id="stepButton" placeholder="Continue">
+
+                <hr>
+
+                <h3>🖼️ Page Background</h3>
+
+                <label>Background Type</label>
+                <select id="backgroundType">
+                    <option value="gradient">Automatic Gradient</option>
+                    <option value="image">Photo Background</option>
+                    <option value="video">Video Background</option>
+                </select>
+
+                <label>Upload Background Photo / Video</label>
+                <input type="file" id="backgroundFile"
+                    accept="image/*,video/*">
+
+                <button id="backgroundUploadButton"
+                    onclick="uploadStepBackground()">
+                    Upload Background
+                </button>
+
+                <label>Background URL</label>
+                <input id="backgroundUrl"
+                    placeholder="Uploaded file URL">
+
+                <div id="backgroundPreview">
+                    No background uploaded.
+                </div>
+
+                <hr>
+
+                <h3>✨ Gallery Design</h3>
+
+                <label>Photo Frame Style</label>
+                <select id="frameStyle">
+                    <option value="automatic">Automatic Variety</option>
+                    <option value="polaroid">Polaroid Memory</option>
+                    <option value="film">Film Frame</option>
+                    <option value="glass">Glass Frame</option>
+                    <option value="floral">Floral Frame</option>
+                    <option value="cinematic">Cinematic Frame</option>
+                </select>
+
+                <label>Photo Animation</label>
+                <select id="animationStyle">
+                    <option value="automatic">Automatic Variety</option>
+                    <option value="fade">Soft Fade</option>
+                    <option value="slide">Side Slide</option>
+                    <option value="zoom">Gentle Zoom</option>
+                    <option value="flip">3D Flip</option>
+                </select>
+
+                <label>Photo Size</label>
+                <select id="photoSize">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+
+                <div class="checkRow">
+                    <input type="checkbox" id="stepEnabled">
+                    <label for="stepEnabled">Enable This Page</label>
+                </div>
+
+                <div class="editorButtons">
+
+                    <button onclick="previousStep()">
+                        ← Previous
+                    </button>
+
+                    <button onclick="saveCurrentStep(false)">
+                        Save Page
+                    </button>
+
+                    <button onclick="nextStep()">
+                        Save & Next →
+                    </button>
+
+                    <button onclick="previewCurrentStep()">
+                        Preview
+                    </button>
+
+                    <button onclick="moveStep(-1)">
+                        Move Up ↑
+                    </button>
+
+                    <button onclick="moveStep(1)">
+                        Move Down ↓
+                    </button>
+
+                    <button class="deleteButton"
+                        onclick="deleteCurrentStep()">
+                        Delete Page
+                    </button>
+
+                </div>
+
+            </div>
         </div>
     </div>
 
