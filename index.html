@@ -693,6 +693,19 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
+<style id="wish-constellation-style">
+/* Wish constellation interaction */
+#wishStage{position:relative;width:min(100%,430px);height:260px;margin:28px auto 20px;border:1px solid #ffffff26;border-radius:28px;background:radial-gradient(ellipse at 50% 50%,#7c5aa333,transparent 65%),linear-gradient(145deg,#ffffff0b,#ffffff02);overflow:hidden;touch-action:pan-y}
+.wish-kicker{font-size:10px;letter-spacing:.28em;color:#f5d99a;margin-bottom:10px}
+.wish-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wishPath{fill:none;stroke:#f5d99a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ffd77a);transition:d .2s}
+.wish-star{position:absolute;z-index:2;transform:translate(-50%,-50%);width:48px;height:48px;border:1px solid #ffffff55;border-radius:50%;background:radial-gradient(circle,#fff5d9 0%,#e6a6ff 35%,#7254ad 75%);color:#fff;font-size:25px;box-shadow:0 0 22px #d9a4ff88;touch-action:none;cursor:grab}
+.wish-star.connected{background:radial-gradient(circle,#fff 0%,#ffe18c 45%,#d889ca 100%);box-shadow:0 0 30px #ffe18c;transform:translate(-50%,-50%) scale(1.16)}
+.wish-orbit{position:absolute;inset:0;display:grid;place-items:center;color:#fff4;letter-spacing:1.5em;pointer-events:none;font-size:28px}
+.wish-message{max-width:430px}
+#wishStage.complete{border-color:#f5d99a88;box-shadow:0 0 35px #f5d99a22}
+@media(max-width:600px){#wishStage{height:230px}.wish-star{width:44px;height:44px}}
+</style>
 </head>
 
 <body>
@@ -793,26 +806,21 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 <!-- PAGE 4 -->
 
 <section id="balloons" class="screen party-bg">
- <div class="content">
-  <h1>Pop The Balloons! 🎈</h1>
-  <p class="subtitle">प्रत्येक फुग्यात एक खास मेसेज लपलाय!</p>
-
-  <div class="game-balloons" id="gameBalloons">
-   <div class="game-balloon" style="background:#55bfff" onclick="popBalloon(this,0)"></div>
-   <div class="game-balloon" style="background:#ff75ae" onclick="popBalloon(this,1)"></div>
-   <div class="game-balloon" style="background:#b17aff" onclick="popBalloon(this,2)"></div>
-   <div class="game-balloon" style="background:#48d9bd" onclick="popBalloon(this,3)"></div>
+ <div class="content wish-content">
+  <div class="wish-kicker">A LITTLE MOMENT OF MAGIC</div>
+  <h1>✨ Connect The Wishes</h1>
+  <p class="subtitle">ताऱ्यांना एका रेषेत जोडून तुझ्यासाठी लपवलेली इच्छा उघड.</p>
+  <div class="wish-stage" id="wishStage" aria-label="Connect the four stars by dragging">
+   <svg class="wish-lines" viewBox="0 0 320 210" aria-hidden="true"><path id="wishPath" d="" /></svg>
+   <button class="wish-star" type="button" data-star="0" style="left:15%;top:68%">✦</button>
+   <button class="wish-star" type="button" data-star="1" style="left:38%;top:25%">✦</button>
+   <button class="wish-star" type="button" data-star="2" style="left:65%;top:64%">✦</button>
+   <button class="wish-star" type="button" data-star="3" style="left:86%;top:20%">✦</button>
+   <div class="wish-orbit">✧　✧　✧</div>
   </div>
-
-  <div class="message-bubble" id="balloonMessage">
-   🎁 फुगा फोड आणि मेसेज वाच!
-  </div>
-
-  <p class="subtitle" id="balloonCount">0 / 4 फुगे फोडले</p>
-
-  <button class="primary-btn" id="balloonNext" style="display:none" onclick="go('gallery')">
-   आठवणी पाहूया 📸
-  </button>
+  <div class="message-bubble wish-message" id="balloonMessage">ताऱ्यांवरून बोट फिरवून त्यांना जोड ✨</div>
+  <p class="subtitle" id="balloonCount">0 / 4 wishes connected</p>
+  <button class="primary-btn" id="balloonNext" style="display:none" type="button" onclick="go('gallery')">Discover Your Memories →</button>
  </div>
 </section>
 
@@ -1271,47 +1279,45 @@ function blowCandle(){
 
 /* BALLOON GAME */
 
-let poppedCount=0;
-
-const hiddenMessages=[
- "तुझं हसू माझ्यासाठी खूप खास आहे! ❤️",
- "तू नेहमी अशीच आनंदी राहा! 🌸",
- "तुझी प्रत्येक इच्छा पूर्ण होवो! ✨",
- "तू आहेस म्हणून प्रत्येक क्षण सुंदर आहे! 💗"
-];
-
-function popBalloon(element,index){
-
- if(element.classList.contains("popped")) return;
-
- element.classList.add("popped");
-
- poppedCount++;
-
- document.getElementById("balloonMessage").textContent =
-  hiddenMessages[index];
-
- document.getElementById("balloonCount").textContent =
-  poppedCount+" / 4 फुगे फोडले";
-
- if(typeof confetti!=="undefined"){
-
-  confetti({
-   particleCount:25,
-   spread:60,
-   origin:{y:.65}
+/* DRAG-TO-CONNECT WISH CONSTELLATION — replaces repetitive tap game */
+(()=>{
+ const stage=document.getElementById('wishStage');if(!stage)return;
+ const stars=[...stage.querySelectorAll('.wish-star')],path=document.getElementById('wishPath');
+ let connected=[],dragging=false;
+ const messages=['तुझं हसू नेहमी असंच चमकत राहो ❤️','तुझ्या स्वप्नांना सुंदर दिशा मिळो 🌸','आनंदाचे क्षण तुझ्या आयुष्यात भरभरून येवोत ✨','तू जिथे जाशील तिथे प्रेम पसरू दे 💗'];
+ const point=el=>({x:parseFloat(el.style.left)/100*320,y:parseFloat(el.style.top)/100*210});
+ function draw(){
+  const pts=connected.map(n=>point(stars[n]));
+  path.setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' '));
+  stars.forEach((el,i)=>el.classList.toggle('connected',connected.includes(i)));
+  document.getElementById('balloonCount').textContent=connected.length+' / 4 wishes connected';
+ }
+ function finish(){
+  dragging=false;
+  if(connected.length===4){
+   document.getElementById('balloonMessage').textContent='तुझ्यासाठी चार सुंदर इच्छा पूर्ण झाल्या! ✨';
+   document.getElementById('balloonNext').style.display='inline-flex';
+   stage.classList.add('complete');
+   if(typeof confetti!=='undefined')confetti({particleCount:90,spread:80,origin:{y:.65}});
+  }
+ }
+ stars.forEach((el,i)=>{
+  el.addEventListener('pointerdown',e=>{
+   if(connected.length===0&&i!==0)return;
+   if(connected.includes(i)||i!==connected.length)return;
+   dragging=true;el.setPointerCapture(e.pointerId);connected.push(i);draw();
   });
- }
-
- if(poppedCount===4){
-
-  document.getElementById("balloonMessage").textContent =
-   "वा! सगळे Surprise Messages मिळाले! ❤️";
-
-  document.getElementById("balloonNext").style.display =
-   "inline-block";
- }
-}
+  el.addEventListener('pointerenter',()=>{
+   if(!dragging||connected.includes(i)||i!==connected.length)return;
+   connected.push(i);draw();
+  });
+  el.addEventListener('pointerup',finish);
+  el.addEventListener('pointercancel',finish);
+ });
+ stage.addEventListener('pointerup',finish);
+ stage.addEventListener('pointercancel',finish);
+ draw();
+})();
 
 
 /* GIFT */
@@ -1420,111 +1426,96 @@ loadData();
 .screen.admin-custom-screen .admin-step-video{width:min(90vw,520px);max-height:38vh;object-fit:cover;border-radius:18px}
 </style>
 <script id="admin-step-renderer">
-(()=> {
+(()=>{
  const standard=['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
- let configured=[], enabled=[], customIds=[];
- const byId=id=>document.getElementById(id);
- const text=(id,value)=>{const el=byId(id);if(el&&value!==undefined&&value!==null&&String(value).trim())el.textContent=value};
- function setBackground(el,step){
+ let enabled=[];
+ const $=id=>document.getElementById(id);
+ const put=(el,selector,value)=>{const n=el.querySelector(selector);if(n&&value!=null&&String(value).trim())n.textContent=value};
+ function background(el,step){
   if(!el)return;
-  const type=step.background_type||'gradient',url=step.background_url||'';
-  const settings=step.settings||{};
-  const baseColor=settings.background_color||'#24133d';
-  el.querySelectorAll(':scope > .admin-step-background').forEach(n=>n.remove());
-  el.style.backgroundColor=baseColor;
+  const old=el.querySelectorAll(':scope > .admin-step-background');old.forEach(x=>x.remove());
+  const settings=step.settings||{},url=step.background_url||'',type=step.background_type||'gradient';
+  el.style.backgroundColor=settings.background_color||'#211431';
+  el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition='';
   if(type==='image'&&url){
-   el.style.backgroundImage='linear-gradient(#08071955,#08071988),url("'+url.replace(/["\\]/g,'')+'")';
+   el.style.backgroundImage='linear-gradient(#09081744,#09081777),url("'+url.replace(/["\\]/g,'')+'")';
    el.style.backgroundSize='cover';el.style.backgroundPosition='center';
   }else if(type==='video'&&url){
-   el.style.backgroundImage='none';
    const v=document.createElement('video');v.className='admin-step-background';v.src=url;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
    Object.assign(v.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',zIndex:'0',pointerEvents:'none'});
-   el.prepend(v);
-   const shade=document.createElement('div');shade.className='admin-step-background';Object.assign(shade.style,{position:'absolute',inset:'0',background:'#09081766',zIndex:'1',pointerEvents:'none'});el.prepend(shade);
-  }else{
-   el.style.backgroundImage='';
-   el.style.backgroundSize='';el.style.backgroundPosition='';
+   const shade=document.createElement('div');shade.className='admin-step-background';Object.assign(shade.style,{position:'absolute',inset:'0',background:'#09081766',zIndex:'1',pointerEvents:'none'});
+   el.prepend(v);el.prepend(shade);
   }
-  const color=settings.text_color||'#ffffff';
-  el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small').forEach(node=>node.style.color=color);
-  el.querySelectorAll('.admin-step-body').forEach(node=>node.style.color=color);
+  const color=settings.text_color||'#fff';
+  el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small,.content button').forEach(n=>n.style.color=color);
+  el.querySelectorAll('.admin-step-body').forEach(n=>n.style.color=color);
  }
- function applyStep(step){
-  const key=step.step_key;
-  const type=step.step_type||key;
-  let el=byId(key)||byId(type);
-  if(!el && standard.includes(key))el=byId(key);
+ function apply(step){
+  const key=step.step_key, type=step.step_type||key;
+  const el=$(standard.includes(key)?key:type);
   if(!el)return;
   if(key==='welcome'){
-   text('.','');
-   const title=el.querySelector('.welcome-title');
-   if(title&&step.title)title.textContent=step.title;
-   const sub=el.querySelector('.small-gold');if(sub&&step.subtitle)sub.textContent=step.subtitle;
-   const btn=el.querySelector('.primary-btn');if(btn&&step.button_text)btn.textContent=step.button_text;
+   put(el,'.welcome-title',step.title);put(el,'.small-gold',step.subtitle);put(el,'.primary-btn',step.button_text);
   }else{
-   const heading=el.querySelector('h1');
-   if(heading&&step.title)heading.textContent=step.title;
-   const sub=el.querySelector('.subtitle');
-   if(sub&&step.subtitle)sub.textContent=step.subtitle;
+   put(el,'h1',step.title);put(el,'.subtitle',step.subtitle);
    let body=el.querySelector('.admin-step-body');
-   if(step.body){
-    if(!body){body=document.createElement('p');body.className='admin-step-body';const content=el.querySelector('.content');if(content)content.appendChild(body);}
-    body.textContent=step.body;
-   }
-   if(step.button_text){
-    const buttons=el.querySelectorAll('.primary-btn');
-    if(buttons.length)buttons[buttons.length-1].textContent=step.button_text;
-   }
+   if(step.body){if(!body){body=document.createElement('p');body.className='admin-step-body';el.querySelector('.content')?.append(body);}if(body)body.textContent=step.body;}
+   if(step.button_text){const bs=el.querySelectorAll('.primary-btn');if(bs.length)bs[bs.length-1].textContent=step.button_text;}
   }
-  setBackground(el,step);
+  background(el,step);
  }
  function createCustom(step,index){
-  const id='custom-step-'+index;
-  let el=byId(id);if(el)el.remove();
+  const id='custom-step-'+step.id;
+  let el=$(id);if(el)el.remove();
   el=document.createElement('section');el.id=id;el.className='screen admin-custom-screen';
-  const content=document.createElement('div');content.className='content';
+  const c=document.createElement('div');c.className='content';
   const h=document.createElement('h1');h.textContent=step.title||'A Special Surprise';
   const sub=document.createElement('p');sub.className='subtitle';sub.textContent=step.subtitle||'';
   const body=document.createElement('p');body.className='admin-step-body';body.textContent=step.body||'';
-  content.append(h,sub,body);
-  const btn=document.createElement('button');btn.className='primary-btn';btn.textContent=step.button_text||'पुढे चला';btn.onclick=()=>goNextFrom(id);content.append(btn);
-  el.append(content);document.body.append(el);setBackground(el,step);return id;
+  const btn=document.createElement('button');btn.className='primary-btn';btn.type='button';btn.textContent=step.button_text||'Continue';btn.addEventListener('click',()=>window.go(id));
+  c.append(h,sub,body,btn);el.append(c);document.body.append(el);background(el,step);return id;
  }
- function activeId(){return document.querySelector('.screen.active')?.id||'welcome'}
- function goNextFrom(id){
-  const i=enabled.findIndex(x=>x.id===id);if(i>=0&&enabled[i+1])go(enabled[i+1].id);
+ function active(){return document.querySelector('.screen.active')?.id||''}
+ function show(id){
+  const target=$(id);if(!target)return false;
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  target.classList.add('active');
+  if(id==='gallery'||id==='final')try{celebrate()}catch(e){}
+  return true;
  }
- // Keep the website's original go() and turnLights() interactions intact.
- async function loadAdminSteps(birthdayId){
-  const {data:rows,error}=await db.from('birthday_steps').select('*').eq('birthday_id',birthdayId).order('display_order',{ascending:true});
-  if(error){console.warn('Page settings could not load:',error.message);return;}
-  configured=(rows||[]).filter(s=>s.is_enabled!==false);
-  if(!configured.length)return;
-  const standardSteps=configured.filter(s=>standard.includes(s.step_key)||standard.includes(s.step_type));
-  const customSteps=configured.filter(s=>!standard.includes(s.step_key)&&!standard.includes(s.step_type));
-  const used=new Set();
-  enabled=[];
-  standardSteps.forEach(s=>{
-   const key=standard.includes(s.step_key)?s.step_key:s.step_type;
-   if(used.has(key))return;used.add(key);
-   s._screenId=key;applyStep(s);enabled.push({id:key,order:Number(s.display_order)||0});
-  });
-  customIds=[];
-  customSteps.forEach((s,i)=>{
-   const id=createCustom(s,i);s._screenId=id;customIds.push(id);enabled.push({id,order:Number(s.display_order)||0});
+ window.go=function(requestedId){
+  if(!enabled.length)return show(requestedId);
+  const current=active(),index=enabled.findIndex(x=>x.id===current);
+  // All Continue actions advance through the exact Admin-configured order.
+  if(index<0)return show(enabled[0].id);
+  const next=enabled[index+1];
+  if(next)return show(next.id);
+  if(requestedId==='final'||current===enabled[enabled.length-1].id)return show(current);
+  return false;
+ };
+ async function load(id){
+  const {data:rows,error}=await db.from('birthday_steps').select('*').eq('birthday_id',id).order('display_order',{ascending:true});
+  if(error){console.error('Admin page settings:',error.message);return;}
+  const activeRows=(rows||[]).filter(x=>x.is_enabled!==false);
+  if(!activeRows.length)return;
+  const seen=new Set();enabled=[];
+  activeRows.forEach((step,index)=>{
+   let screenId;
+   if(standard.includes(step.step_key)||standard.includes(step.step_type)){
+    screenId=standard.includes(step.step_key)?step.step_key:step.step_type;
+    if(seen.has(screenId))return;seen.add(screenId);apply(step);
+   }else screenId=createCustom(step,index);
+   enabled.push({id:screenId,order:Number(step.display_order)||index+1});
   });
   enabled.sort((a,b)=>a.order-b.order);
-  if(!enabled.length)return;
-  // Make sure only the first enabled page is initially shown.
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const first=byId(enabled[0].id);if(first)first.classList.add('active');
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  if(enabled[0])$(enabled[0].id)?.classList.add('active');
  }
- // Wait for birthday record load to finish, then fetch its page configuration.
- let attempts=0;
+ let tries=0;
  const timer=setInterval(async()=>{
-  attempts++;
-  if(data&&data.id){clearInterval(timer);await loadAdminSteps(data.id);}
-  else if(attempts>40)clearInterval(timer);
+  tries++;
+  if(window.data&&data.id){clearInterval(timer);await load(data.id);}
+  else if(tries>60)clearInterval(timer);
  },250);
 })();
 </script>
