@@ -1,0 +1,108 @@
+name: Mobile and Supabase Runtime Tests
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run mobile browser and Supabase checks
+        env:
+          SITE_URL: https://rushikeshraut002137.github.io/birthday-surprise/
+          SUPABASE_URL: https://jlzefkjplfpntctaikfg.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H
+        run: |
+          cat > mobile-test.cjs <<'EOF'
+          const { chromium, devices } = require('playwright');
+          const assert = require('node:assert/strict');
+
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const errors = [];
+            try {
+              const context = await browser.newContext({ ...devices['Pixel 7'] });
+              const page = await context.newPage();
+              page.on('pageerror', error => errors.push(error.message));
+
+              const site = process.env.SITE_URL + '?runtime-check=' + Date.now();
+              const response = await page.goto(site, { waitUntil: 'networkidle', timeout: 60000 });
+              assert(response && response.ok(), 'GitHub Pages did not return HTTP 200');
+              await page.locator('#welcome.active').waitFor({ state: 'visible', timeout: 15000 });
+              await page.locator('.cinematic-launch').waitFor({ state: 'visible' });
+
+              const viewport = await page.evaluate(() => ({
+                width: innerWidth,
+                documentWidth: document.documentElement.scrollWidth,
+                height: innerHeight
+              }));
+              assert(viewport.documentWidth <= viewport.width + 1, 'Horizontal overflow on Pixel 7 viewport');
+              console.log('PASS: Pixel 7 page load and responsive width', viewport);
+
+              await page.locator('.cinematic-launch').click();
+              await page.locator('#reveal.active').waitFor({ state: 'visible', timeout: 10000 });
+              console.log('PASS: Surprise unlock button navigates to reveal screen');
+
+              const restUrl = process.env.SUPABASE_URL +
+                '/rest/v1/birthdays?select=id,slug,recipient_type,occasion&slug=not.is.null&limit=1';
+              const dbResponse = await fetch(restUrl, {
+                headers: {
+                  apikey: process.env.SUPABASE_ANON_KEY,
+                  Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY
+                }
+              });
+              assert(dbResponse.ok, 'Supabase REST returned HTTP ' + dbResponse.status + ': ' + await dbResponse.text());
+              const rows = await dbResponse.json();
+              assert(Array.isArray(rows), 'Supabase response is not an array');
+              console.log('PASS: Supabase public read/RLS; sample records:', rows.length);
+
+              if (rows.length && rows[0].slug) {
+                const experience = await context.newPage();
+                experience.on('pageerror', error => errors.push(error.message));
+                const expResponse = await experience.goto(
+                  process.env.SITE_URL + '?slug=' + encodeURIComponent(rows[0].slug) + '&runtime-check=' + Date.now(),
+                  { waitUntil: 'networkidle', timeout: 60000 }
+                );
+                assert(expResponse && expResponse.ok(), 'Personalized page did not return HTTP 200');
+                await experience.waitForTimeout(1200);
+                const result = await experience.evaluate(() => ({
+                  name: document.querySelector('#personName')?.textContent,
+                  recipient: document.body.dataset.recipient,
+                  occasion: document.body.dataset.occasion,
+                  accent: getComputedStyle(document.documentElement).getPropertyValue('--experience-accent').trim()
+                }));
+                assert(result.name, 'Birthday name did not populate from Supabase');
+                assert(result.accent, 'Recipient palette was not applied');
+                console.log('PASS: Birthday record rendered and recipient theme applied', result);
+              } else {
+                console.log('INFO: Supabase connected, but there is no public birthday row to test rendering.');
+              }
+
+              assert.equal(errors.length, 0, 'Uncaught browser errors: ' + errors.join(' | '));
+              console.log('PASS: No uncaught browser JavaScript errors');
+              await context.close();
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          EOF
+          node mobile-test.cjs
