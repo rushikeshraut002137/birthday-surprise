@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -630,6 +630,67 @@ h1{
  .welcome-title{font-size:36px}
  .sleepy-teddy{font-size:75px}
  .photo-card img{height:125px}
+}
+</style>
+<style id="visual-refinement-2026">
+/* 2026 visual refinement: midnight plum, soft rose and champagne */
+:root{
+ --ink:#100d20;--plum:#251638;--rose:#f58bbd;--rose-light:#ffd8e9;
+ --lilac:#bda5ff;--champagne:#f5d99a;--glass:rgba(24,15,43,.64);
+ --line:rgba(255,255,255,.2);
+}
+body{font-family:'DM Sans','Poppins',sans-serif;background:#100d20}
+.screen{isolation:isolate;overscroll-behavior:contain}
+.screen:not(#welcome){background-color:#171128}
+.screen:not(#welcome) .content{
+ padding:clamp(22px,4vw,38px);
+ padding-bottom:clamp(72px,9vw,88px);
+ border:1px solid var(--line);
+ border-radius:28px;
+ background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035)),var(--glass);
+ box-shadow:0 22px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance}
+.subtitle{font-size:clamp(14px,2.2vw,17px);line-height:1.85;color:#f8eaf4}
+.primary-btn{
+ min-height:50px;padding:14px 27px;border:1px solid rgba(255,255,255,.28);
+ background:linear-gradient(115deg,#ed79b3 0%,#a27bf0 55%,#7b72d8 100%);
+ box-shadow:0 12px 30px rgba(205,93,170,.25),inset 0 1px rgba(255,255,255,.3);
+ letter-spacing:.015em;transition:transform .25s ease,box-shadow .25s ease,filter .25s ease;
+}
+.primary-btn:hover{transform:translateY(-3px);filter:saturate(1.12);box-shadow:0 16px 38px rgba(205,93,170,.4),inset 0 1px rgba(255,255,255,.35)}
+.primary-btn:focus-visible,#languageSwitch:focus-visible,button:focus-visible{outline:3px solid var(--champagne);outline-offset:4px}
+#languageSwitch{
+ top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+ padding:10px 17px;border:1px solid rgba(255,255,255,.42);
+ background:rgba(20,14,37,.78);color:#fff;border-radius:999px;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ box-shadow:0 8px 28px #0005;letter-spacing:.02em;
+}
+.gallery-cards{gap:clamp(12px,3vw,22px);margin:24px auto}
+.photo-card{
+ width:clamp(118px,34%,168px);padding:8px 8px 12px;
+ border:1px solid #fff;border-radius:8px;
+ background:linear-gradient(145deg,#fff,#fff4f8);
+ box-shadow:0 15px 32px #0006,0 0 0 3px rgba(255,220,235,.15);
+ transition:transform .35s ease,box-shadow .35s ease;
+}
+.photo-card.current{transform:translateY(-5px) rotate(0) scale(1.035);box-shadow:0 20px 42px #0008,0 0 0 4px rgba(245,217,154,.65)}
+.photo-card img{height:clamp(112px,27vw,148px);object-fit:cover}
+.photo-card small{font-family:'DM Sans',sans-serif;color:#46324b;font-size:12px;letter-spacing:.01em}
+#photoViewer{padding:22px;backdrop-filter:blur(12px)}
+#largePhoto{max-width:min(88vw,620px);max-height:78vh;object-fit:contain;border:8px solid #fff;border-radius:12px;box-shadow:0 25px 70px #0009}
+.music-panel{border:1px solid rgba(255,255,255,.25);background:rgba(20,13,37,.82);backdrop-filter:blur(16px)}
+@media(max-width:600px){
+ .screen{padding:16px}
+ .screen:not(#welcome) .content{border-radius:22px;padding:20px 16px 78px}
+ .primary-btn{max-width:100%;font-size:15px}
+ .balloon-row{gap:10px}
+ .photo-card{width:clamp(112px,42%,155px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
