@@ -1069,22 +1069,29 @@ const recipientMessages = {
 function applyExperienceTheme(record){
  const recipient=String(record.recipient_type||'other').toLowerCase();
  const occasion=String(record.occasion||'birthday').toLowerCase();
+ // Curated palettes are intentionally grouped by relationship and occasion.
+ // A stable slug hash selects a different approved visual variation per creation.
  const palettes={
-  couple:['#ff6fba','#a84be8','#21102f','#ffe0ef'],
-  child:['#ffb84d','#38c9d6','#102c48','#fff1b8'],
-  student:['#65b8ff','#8068ee','#101e3d','#e2edff'],
-  mother:['#ef91bd','#b67ad9','#32172e','#ffe6f0'],
-  father:['#72b9d0','#5475bd','#102333','#e3f5ff'],
-  sister:['#ff8fbd','#9b76ef','#271333','#ffe4f1'],
-  brother:['#64c9c2','#547bd8','#102b35','#e1fffb'],
-  friend:['#ffb15e','#e56f9f','#351b28','#fff0d8'],
-  family:['#e7b75e','#65bda6','#1b2e2c','#fff3d2'],
-  other:['#c49aff','#6d75df','#17152f','#f1eaff']
+  couple:[['#ff6fba','#a84be8','#21102f','#ffe0ef'],['#f18aa9','#8759c7','#25152f','#ffe6ed'],['#e8a1c8','#7655a8','#20162f','#fce8ff']],
+  child:[['#ffb84d','#38c9d6','#102c48','#fff1b8'],['#ff8d72','#54c9a8','#17334a','#fff0cf'],['#f5c45d','#69a9ee','#172c50','#fff5ce']],
+  student:[['#65b8ff','#8068ee','#101e3d','#e2edff'],['#4fc4c8','#647ee7','#102b3d','#e4ffff'],['#8c9cff','#4d9bd0','#172343','#edf0ff']],
+  mother:[['#ef91bd','#b67ad9','#32172e','#ffe6f0'],['#e9a3a0','#b87cbb','#35202f','#fff0e9'],['#d99acb','#9673c9','#291a38','#ffeafa']],
+  father:[['#72b9d0','#5475bd','#102333','#e3f5ff'],['#65b6a7','#477e9e','#102d32','#e4fff7'],['#7eacd9','#6475ae','#17263c','#e9f3ff']],
+  sister:[['#ff8fbd','#9b76ef','#271333','#ffe4f1'],['#ee9acb','#a477d0','#2e1b3d','#ffebf8'],['#f1a1a8','#9570d4','#2b1b39','#fff0eb']],
+  brother:[['#64c9c2','#547bd8','#102b35','#e1fffb'],['#69b6d4','#5c78b9','#13263b','#e5f6ff'],['#72c7a2','#4d83a8','#142e35','#e6fff0']],
+  friend:[['#ffb15e','#e56f9f','#351b28','#fff0d8'],['#f08a68','#b66ac5','#321b35','#fff0e7'],['#e9b05e','#d87591','#35202a','#fff4db']],
+  family:[['#e7b75e','#65bda6','#1b2e2c','#fff3d2'],['#d7a96b','#68a9a0','#1c2d36','#fff2dc'],['#e4bd79','#78a98b','#202f2b','#fff6df']],
+  other:[['#c49aff','#6d75df','#17152f','#f1eaff'],['#86a6e8','#9b75c8','#1b1b39','#eaf0ff'],['#d18ec2','#7d78c9','#25182f','#ffebfa']]
  };
- let p=palettes[recipient]||palettes.other;
- if(occasion.includes('anniversary'))p=['#f08ab5','#9d55c7','#2b102b','#ffe1ef'];
- else if(occasion.includes('congrat')||occasion.includes('graduat'))p=['#e9bd62','#4f9b91','#142b2c','#fff1c8'];
- else if(occasion.includes('wedding'))p=['#e8c58a','#d68ab0','#2b1b2a','#fff0dc'];
+ const hash=String(record.slug||record.person_name||'birthday').split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
+ let group=palettes[recipient]||palettes.other;
+ let category='birthday';
+ if(occasion.includes('anniversary')){category='romantic';group=palettes.couple;}
+ else if(occasion.includes('congrat')||occasion.includes('graduat')||occasion==='achievement'){category='achievement';group=palettes.student;}
+ else if(occasion.includes('mother')){category='mother';group=palettes.mother;}
+ else if(occasion.includes('father')){category='father';group=palettes.father;}
+ else if(occasion.includes('wedding')){category='wedding';group=[['#e8c58a','#d68ab0','#2b1b2a','#fff0dc'],['#f0d5a1','#bd8da9','#2d2233','#fff7e8']];}
+ const p=group[hash%group.length];
  const root=document.documentElement;
  root.style.setProperty('--experience-accent',p[0]);
  root.style.setProperty('--experience-secondary',p[1]);
@@ -1092,6 +1099,8 @@ function applyExperienceTheme(record){
  root.style.setProperty('--experience-glow',p[3]);
  document.body.dataset.recipient=recipient;
  document.body.dataset.occasion=occasion;
+ document.body.dataset.sceneVariant=String(hash%group.length+1);
+ document.body.dataset.sceneCategory=category;
  document.querySelectorAll('.party-bg').forEach(el=>{
   el.style.background='linear-gradient(140deg,var(--experience-deep),var(--experience-secondary),#101326)';
  });
