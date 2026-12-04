@@ -609,17 +609,16 @@ window.saveCurrentStep = async function (goNext = false) {
         .select()
         .single();
 
-    if (error) {
-        showMessage(error.message, true);
-        $("stepStatus").innerText = error.message;
-        return;
+    if (error || !data) {
+        const message = error?.message || "Save failed. The database returned no updated page.";
+        showMessage(message, true);
+        $("stepStatus").innerText = message;
+        return false;
     }
 
     steps[currentStepIndex] = data;
-
     showMessage("Page saved successfully!");
-    $("stepStatus").innerText = "Changes saved.";
-
+    $("stepStatus").innerText = "Changes saved."; 
     renderStepList();
 
     if (goNext) {
@@ -630,6 +629,7 @@ window.saveCurrentStep = async function (goNext = false) {
             showMessage("All pages completed!");
         }
     }
+    return true;
 };
 
 window.nextStep = async function () {
@@ -637,7 +637,8 @@ window.nextStep = async function () {
 };
 
 window.previousStep = async function () {
-    await saveCurrentStep(false);
+    const saved = await saveCurrentStep(false);
+    if (!saved) return;
 
     if (currentStepIndex > 0) {
         currentStepIndex--;
@@ -847,11 +848,14 @@ window.previewCurrentStep = function () {
         justify-content:center;
         text-align:center;
         font-family:Arial,sans-serif;
-        color:white;
+        color:${escapeHTML(step.settings?.text_color || "#ffffff")};
         padding:25px;
         ${background};
+        background-color:${escapeHTML(step.settings?.background_color || "#24133d")};
         background-size:cover;
         background-position:center;
+        position:relative;
+        isolation:isolate;
     }
     .box{
         max-width:550px;
