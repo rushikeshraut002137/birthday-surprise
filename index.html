@@ -774,7 +774,7 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
   <p class="small-gold">A little secret is waiting...</p>
   <h1 class="welcome-title">Tonight, the stars<br>have a surprise for you.</h1>
   <p class="cinematic-note">Take a breath. Make a wish. Let the magic begin.</p>
-  <button class="primary-btn cinematic-launch" onclick="turnLights()"><span>UNLOCK YOUR SURPRISE</span><b>↗</b></button>
+  <button class="primary-btn cinematic-launch" id="unlockSurpriseButton" type="button" aria-label="Unlock your birthday surprise" onclick="turnLights()"><span>UNLOCK YOUR SURPRISE</span><b aria-hidden="true">↗</b></button>
   <p class="cinematic-footnote">MADE WITH ✦ AND A LITTLE BIT OF MAGIC</p>
  </div>
 </section>
@@ -1292,23 +1292,25 @@ function go(id){
 
 /* FIRST PAGE INTERACTION */
 
+let welcomeUnlocking=false;
 function turnLights(){
-
- // User interaction वर Music सुरू करण्याचा प्रयत्न
+ if(welcomeUnlocking)return;
+ welcomeUnlocking=true;
+ const button=document.getElementById("unlockSurpriseButton");
+ if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
+ // Start music directly from the user's tap (browser autoplay policy).
  startMusic();
-
+ const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const flash=document.getElementById("flash");
-
- flash.classList.remove("go");
-
- void flash.offsetWidth;
-
- flash.classList.add("go");
-
- setTimeout(()=>{
+ if(!reduceMotion){
+  flash.classList.remove("go");
+  void flash.offsetWidth;
+  flash.classList.add("go");
+ }
+ window.setTimeout(()=>{
   go("reveal");
   celebrate();
- },550);
+ },reduceMotion?80:520);
 }
 
 
@@ -1660,11 +1662,12 @@ loadData();
  let width=0,height=0,particles=[],raf=0;
  const pointer={x:-1000,y:-1000};
  function resize(){
-  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  // Cap canvas resolution and particle count to keep mid-range phones smooth.
+  const dpr=Math.min(window.devicePixelRatio||1,1.35);
   width=canvas.clientWidth;height=canvas.clientHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(95,Math.max(35,Math.round(width*height/14500)));
+  const count=Math.min(72,Math.max(28,Math.round(width*height/19000)));
   particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.5+.35,a:Math.random()*.55+.18,speed:Math.random()*.22+.06,phase:Math.random()*6.28,hue:Math.random()>.72?285:42}));
  }
  function draw(){
