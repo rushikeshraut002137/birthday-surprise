@@ -822,7 +822,17 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 @media(max-width:520px){#cakeArt{height:200px}#cakeArt .cake-bottom{height:100px}#cakeArt .cake-top{bottom:94px}#cakeArt .candle{bottom:148px}#cakeArt .flame{bottom:195px}#gallery .photo-card{width:min(65vw,230px)}#giftBox{transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){.screen.active .content,#giftBox:not(.open){animation:none!important}}
 </style>
-</head>
+<style id="admin-page-scene-settings">
+.screen[data-scene-style="cinematic"] .content{box-shadow:0 28px 90px #0007,inset 0 1px #ffffff35}
+.screen.scene-dreamy{filter:saturate(.9)}
+.screen.scene-elegant .content{border-radius:8px!important;border-color:#f5d99a66!important}
+.screen.scene-playful .content{border-radius:34px!important}
+.screen.scene-subtle .content,.screen.scene-subtle .content *{animation-duration:1.2s!important}
+.screen.scene-energetic .content{--scene-motion:1}
+.screen{--page-accent:var(--experience-accent,#f58bbd)}
+.screen .reveal-name,.screen .big-name{ text-shadow:0 0 22px var(--page-accent),0 0 52px color-mix(in srgb,var(--page-accent) 50%,transparent)}
+@media(prefers-reduced-motion:reduce){.screen.scene-energetic .content *{animation:none!important}}
+</style></head>
 
 <body>
 
@@ -1608,6 +1618,16 @@ loadData();
    el.prepend(v);el.prepend(shade);
   }
   const color=settings.text_color||'#fff';
+  const style=settings.scene_style||'automatic';
+  const intensity=settings.motion_level||'balanced';
+  if(settings.accent_color&&settings.accent_color!=='#f58bbd')el.style.setProperty('--page-accent',settings.accent_color);
+  el.dataset.sceneStyle=style;
+  el.dataset.motionLevel=intensity;
+  el.classList.toggle('scene-subtle',intensity==='subtle');
+  el.classList.toggle('scene-energetic',intensity==='energetic');
+  el.classList.toggle('scene-dreamy',style==='dreamy');
+  el.classList.toggle('scene-elegant',style==='elegant');
+  el.classList.toggle('scene-playful',style==='playful');
   // Apply page text colour without overwriting button contrast/gradient.
   el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small').forEach(n=>n.style.color=color);
   el.querySelectorAll('.content').forEach(n=>{n.style.position='relative';n.style.zIndex='2';});
