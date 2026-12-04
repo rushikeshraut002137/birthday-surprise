@@ -1310,8 +1310,29 @@ button:disabled {
 
 .stepLayout {
     display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 15px;
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+}
+.pagePicker {
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.05);
+    border-radius: 14px;
+    padding: 12px;
+}
+.pagePicker summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 5px;
+}
+.pagePicker[open] summary { margin-bottom: 12px; }
+.pagePicker > button { margin-top: 12px; width: 100%; }
+#stepCounter {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 10px 0;
+    background: #211333;
+    border-radius: 8px;
 }
 
 .stepListItem {
@@ -1389,7 +1410,11 @@ button:disabled {
     }
 
     .stepLayout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    .stepEditor {
+        padding: 12px;
     }
 
     .stepListItem {
@@ -1523,15 +1548,6 @@ button:disabled {
         <div id="stepStatus"></div>
 
         <div class="stepLayout">
-
-            <div>
-                <h3>📄 Pages</h3>
-                <div id="stepList"></div>
-
-                <button onclick="addCustomStep()">
-                    + Add New Page
-                </button>
-            </div>
 
             <div class="stepEditor" id="editorFields">
 
@@ -1673,6 +1689,13 @@ button:disabled {
                 </div>
 
             </div>
+
+            <details class="pagePicker">
+                <summary>📄 पेज निवडा / दुसरे पेज उघडा</summary>
+                <p class="smallNote">सध्या एकच पेज एडिट होत आहे. दुसरे पेज निवडण्यासाठी ही यादी उघडा.</p>
+                <div id="stepList"></div>
+                <button onclick="addCustomStep()">+ Add New Page</button>
+            </details>
         </div>
     </div>
 
