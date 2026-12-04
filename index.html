@@ -1522,7 +1522,8 @@ loadData();
    el.prepend(v);el.prepend(shade);
   }
   const color=settings.text_color||'#fff';
-  el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small,.content button').forEach(n=>n.style.color=color);
+  // Apply page text colour without overwriting button contrast/gradient.
+  el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small').forEach(n=>n.style.color=color);
   el.querySelectorAll('.content').forEach(n=>{n.style.position='relative';n.style.zIndex='2';});
   el.querySelectorAll('.admin-step-body').forEach(n=>n.style.color=color);
  }
@@ -1531,7 +1532,11 @@ loadData();
   const el=$(standard.includes(key)?key:type);
   if(!el)return;
   if(key==='welcome'){
-   put(el,'.welcome-title',step.title);put(el,'.small-gold',step.subtitle);put(el,'.primary-btn',step.button_text);
+   put(el,'.welcome-title',step.title);put(el,'.small-gold',step.subtitle);
+   // Keep the button's arrow/icon markup intact when Admin changes its label.
+   const label=el.querySelector('.primary-btn span');
+   if(label&&step.button_text)label.textContent=step.button_text;
+   else if(step.button_text)put(el,'.primary-btn',step.button_text);
   }else{
    put(el,'h1',step.title);put(el,'.subtitle',step.subtitle);
    let body=el.querySelector('.admin-step-body');
