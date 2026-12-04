@@ -706,6 +706,42 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 #wishStage.complete{border-color:#f5d99a88;box-shadow:0 0 35px #f5d99a22}
 @media(max-width:600px){#wishStage{height:230px}.wish-star{width:44px;height:44px}}
 </style>
+<style id="cinematic-opening-2026">
+#cinematicParticles{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cinematic-welcome{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#49305f 0%,#21152f 33%,#100d20 72%,#080713 100%)!important}
+.cinematic-welcome .stars{opacity:.48}
+.cinematic-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 20%,rgba(3,2,12,.32) 72%,rgba(3,2,12,.82) 120%)}
+.cinematic-portal{position:absolute;z-index:1;left:50%;top:48%;width:min(78vw,510px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #f8dba866;box-shadow:0 0 25px #e9a8ff22,inset 0 0 45px #b77bff19,0 0 110px #a77bff22;animation:portalBreathe 6s ease-in-out infinite}
+.cinematic-portal:before,.cinematic-portal:after{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid #e9c8ff44;transform:rotateX(68deg) rotate(-25deg);box-shadow:0 0 20px #f1c8ff22}
+.cinematic-portal:after{inset:13%;transform:rotateX(68deg) rotate(38deg);border-color:#f6d99a66}
+.cinematic-portal span{position:absolute;inset:19%;border-radius:50%;background:radial-gradient(circle,#f6d99a12 0%,#dba9ff08 45%,transparent 72%);box-shadow:0 0 75px #c58aff20}
+.cinematic-orbit{position:absolute;z-index:1;left:50%;top:48%;width:min(92vw,650px);aspect-ratio:1;border:1px solid #ffffff12;border-radius:50%;transform:translate(-50%,-50%) rotate(-22deg) scaleY(.34);pointer-events:none}
+.orbit-two{width:min(105vw,760px);transform:translate(-50%,-50%) rotate(32deg) scaleY(.28);border-color:#f5d99a22}
+.cinematic-scanline{position:absolute;z-index:1;inset:-100% 0 auto;height:55%;pointer-events:none;background:linear-gradient(180deg,transparent,#eacbff08,transparent);animation:scanDrift 12s linear infinite}
+.cinematic-content{z-index:3;width:min(92%,650px);padding:26px 12px 34px}
+.cinematic-eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;color:#e8d8fa;font-size:10px;letter-spacing:.28em;font-weight:700}
+.cinematic-eyebrow span{width:24px;height:1px;background:linear-gradient(90deg,transparent,#f5d99a)}
+.cinematic-eyebrow span:last-child{transform:rotate(180deg)}
+.cinematic-emblem{position:relative;width:104px;height:104px;margin:27px auto 12px;border:1px solid #f5d99a77;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#f5d99a18,transparent 68%);box-shadow:0 0 35px #f5d99a22,inset 0 0 22px #f5d99a13;animation:emblemFloat 5s ease-in-out infinite}
+.cinematic-emblem:before,.cinematic-emblem:after{content:"";position:absolute;inset:-9px;border:1px solid #d5b2ff55;border-radius:50%;transform:rotateX(65deg)}
+.cinematic-emblem:after{inset:-17px;transform:rotateY(65deg);border-color:#f5d99a44}
+.cinematic-emblem b{font-size:38px;color:#ffe5aa;text-shadow:0 0 24px #f5d99a}
+.cinematic-emblem i{position:absolute;top:8px;right:10px;color:#fff0bf;font-style:normal;font-size:17px}
+.cinematic-emblem strong{position:absolute;bottom:7px;left:12px;color:#f6a8d2;font-size:17px}
+.cinematic-welcome .small-gold{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#f5d99a;margin-top:17px;text-shadow:0 0 18px #f5d99a55}
+.cinematic-welcome .welcome-title{font-family:'Playfair Display',serif;font-size:clamp(35px,8vw,66px);font-weight:600;line-height:1.13;letter-spacing:-.045em;color:#fff4fa;text-shadow:0 8px 35px #d9a6ff30;margin:17px 0 12px;animation:cinematicRise 1.2s both}
+.cinematic-note{font-size:13px;letter-spacing:.06em;color:#d9cce8;line-height:1.8}
+.cinematic-launch{display:flex;align-items:center;justify-content:center;gap:22px;min-width:min(290px,90%);margin:30px auto 0;padding:16px 23px;border:1px solid #f5d99a99;background:linear-gradient(110deg,#f0c987,#d99acb 54%,#9a83e9);color:#21142f;box-shadow:0 0 28px #d8a0db44,0 12px 40px #0005;animation:launchGlow 3s ease-in-out infinite}
+.cinematic-launch span{font-size:11px;letter-spacing:.16em;font-weight:800}.cinematic-launch b{font-size:20px}
+.cinematic-footnote{margin-top:25px;color:#a99bbd;font-size:8px;letter-spacing:.28em}
+@keyframes portalBreathe{0%,100%{opacity:.62;scale:.96}50%{opacity:1;scale:1.035}}
+@keyframes emblemFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes cinematicRise{from{opacity:0;transform:translateY(22px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes launchGlow{0%,100%{box-shadow:0 0 20px #d8a0db33,0 12px 40px #0005}50%{box-shadow:0 0 38px #f5d99a66,0 12px 40px #0005}}
+@keyframes scanDrift{to{transform:translateY(280vh)}}
+@media(max-width:480px){.cinematic-emblem{width:86px;height:86px}.cinematic-welcome .welcome-title{font-size:clamp(34px,9vw,46px)}.cinematic-eyebrow{font-size:8px;letter-spacing:.2em}.cinematic-footnote{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.cinematic-portal,.cinematic-emblem,.cinematic-welcome .welcome-title,.cinematic-launch,.cinematic-scanline{animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -726,30 +762,19 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 
 <!-- PAGE 1 -->
 
-<section id="welcome" class="screen active">
- <div class="stars" id="stars"></div>
- <div class="shooting" style="top:20%;right:5%"></div>
-
- <div class="heart-float" style="left:15%;animation-delay:0s">♥</div>
- <div class="heart-float" style="left:75%;animation-delay:3s">♥</div>
- <div class="heart-float" style="left:50%;animation-delay:5s">♥</div>
-
- <div class="welcome-content">
-  <span class="sparkle" style="top:25%;left:15%">✨</span>
-  <span class="sparkle" style="top:48%;right:12%">✨</span>
-
-  <span class="sleepy-teddy">🧸</span>
-
-  <p class="small-gold">Shhh... कोणीतरी खास वाट बघतंय</p>
-
-  <h1 class="welcome-title">
-   खोली तयार आहे...<br>
-   पण दिवे बंद आहेत
-  </h1>
-
-  <button class="primary-btn" onclick="turnLights()">
-   💡 दिवे लावा
-  </button>
+<section id="welcome" class="screen active cinematic-welcome">
+ <canvas id="cinematicParticles" aria-hidden="true"></canvas><div class="stars" id="stars"></div>
+ <div class="shooting" style="top:20%;right:5%"></div><div class="cinematic-vignette"></div>
+ <div class="cinematic-orbit orbit-one"></div><div class="cinematic-orbit orbit-two"></div>
+ <div class="cinematic-portal"><span></span></div><div class="cinematic-scanline"></div>
+ <div class="cinematic-content welcome-content">
+  <p class="cinematic-eyebrow"><span></span> A MOMENT MADE JUST FOR YOU <span></span></p>
+  <div class="cinematic-emblem" aria-hidden="true"><b>✦</b><i>✧</i><strong>♡</strong></div>
+  <p class="small-gold">A little secret is waiting...</p>
+  <h1 class="welcome-title">Tonight, the stars<br>have a surprise for you.</h1>
+  <p class="cinematic-note">Take a breath. Make a wish. Let the magic begin.</p>
+  <button class="primary-btn cinematic-launch" onclick="turnLights()"><span>UNLOCK YOUR SURPRISE</span><b>↗</b></button>
+  <p class="cinematic-footnote">MADE WITH ✦ AND A LITTLE BIT OF MAGIC</p>
  </div>
 </section>
 
@@ -1574,5 +1599,42 @@ loadData();
 })();
 </script>
 
+<script id="cinematic-particle-engine">
+(()=> {
+ const canvas=document.getElementById('cinematicParticles');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let width=0,height=0,particles=[],raf=0;
+ const pointer={x:-1000,y:-1000};
+ function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  width=canvas.clientWidth;height=canvas.clientHeight;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(95,Math.max(35,Math.round(width*height/14500)));
+  particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.5+.35,a:Math.random()*.55+.18,speed:Math.random()*.22+.06,phase:Math.random()*6.28,hue:Math.random()>.72?285:42}));
+ }
+ function draw(){
+  ctx.clearRect(0,0,width,height);const t=performance.now()*.00035;
+  for(const p of particles){
+   if(!reduce){p.y-=p.speed;if(p.y<-5){p.y=height+5;p.x=Math.random()*width;}}
+   const pulse=reduce?1:.65+Math.sin(t+p.phase)*.35;
+   const dx=p.x-pointer.x,dy=p.y-pointer.y,dist=Math.hypot(dx,dy);
+   if(dist<100&&!reduce){p.x+=dx/(dist||1)*.45;p.y+=dy/(dist||1)*.45;}
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+   ctx.fillStyle=p.hue===42?'rgba(255,222,166,'+(p.a*pulse)+')':'rgba(220,190,255,'+(p.a*pulse)+')';
+   ctx.shadowBlur=8;ctx.shadowColor=ctx.fillStyle;ctx.fill();
+  }
+  ctx.shadowBlur=0;if(!reduce)raf=requestAnimationFrame(draw);
+ }
+ resize();draw();
+ window.addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();if(!reduce)draw();},{passive:true});
+ canvas.parentElement.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;},{passive:true});
+ canvas.parentElement.addEventListener('pointerleave',()=>{pointer.x=pointer.y=-1000;},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduce)draw();});
+})();
+</script>
 </body>
  </html>
