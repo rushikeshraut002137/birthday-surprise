@@ -521,6 +521,9 @@ function showCurrentStep() {
     $("frameStyle").value = settings.frame_style || "automatic";
     $("animationStyle").value = settings.animation_style || "automatic";
     $("photoSize").value = settings.photo_size || "medium";
+    $("sceneStyle").value = settings.scene_style || "automatic";
+    $("motionLevel").value = settings.motion_level || "balanced";
+    $("stepAccentColor").value = settings.accent_color || "#f58bbd";
 
     showBackgroundPreview(step.background_type, step.background_url);
     updateStepTypeNote(step.step_type);
@@ -590,6 +593,9 @@ window.saveCurrentStep = async function (goNext = false) {
         frame_style: $("frameStyle").value,
         animation_style: $("animationStyle").value,
         photo_size: $("photoSize").value,
+        scene_style: $("sceneStyle").value,
+        motion_level: $("motionLevel").value,
+        accent_color: $("stepAccentColor").value,
         text_color: $("stepTextColor").value,
         background_color: $("stepBackgroundColor").value
     };
@@ -1616,6 +1622,26 @@ textarea{line-height:1.65}
                     <option value="medium" selected>Medium</option>
                     <option value="large">Large</option>
                 </select>
+
+                <hr>
+                <h3>🎬 Page Experience Controls</h3>
+                <label>Visual Style</label>
+                <select id="sceneStyle">
+                    <option value="automatic">Auto – Recipient & Occasion</option>
+                    <option value="cinematic">Cinematic</option>
+                    <option value="dreamy">Dreamy</option>
+                    <option value="elegant">Elegant</option>
+                    <option value="playful">Playful</option>
+                </select>
+                <label>Animation Intensity</label>
+                <select id="motionLevel">
+                    <option value="subtle">Subtle</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="energetic">Energetic</option>
+                </select>
+                <label>Page Accent Color (optional)</label>
+                <input type="color" id="stepAccentColor" value="#f58bbd">
+                <p class="smallNote">हे पर्याय फक्त निवडलेल्या पेजसाठी लागू होतील. Auto निवडल्यास Recipient आणि Occasion नुसार Theme वापरली जाईल.</p>
 
                 <div class="checkRow">
                     <input type="checkbox" id="stepEnabled">
