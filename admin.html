@@ -952,83 +952,54 @@ window.uploadPhotos = async function () {
     }
 };
 window.uploadMusic = async function () {
-    if (!selectedBirthdayId) {
-        showMessage("Please select a birthday first.", true);
-        return;
-    }
-
+    if (!selectedBirthdayId) { showMessage("Please select a birthday first.", true); return; }
     const file = $("musicFile").files[0];
+    if (!file || !file.type.startsWith("audio/")) { showMessage("Please select a valid audio file.", true); return; }
 
-    if (!file || !file.type.startsWith("audio/")) {
-        showMessage("Please select a valid audio file.", true);
-        return;
-    }
+    const button = $("musicUploadButton");
+    button.disabled = true;
+    const bucket = "birthday-music";
+    const path = selectedBirthdayId + "/" + crypto.randomUUID() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    let uploaded = false;
+    try {
+        const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file);
+        if (uploadError) throw uploadError;
+        uploaded = true;
+        const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(path);
+        if (!urlData?.publicUrl) throw new Error("Music uploaded but its public URL could not be created.");
 
-    const path =
-        selectedBirthdayId + "/" +
-        crypto.randomUUID() + "-" +
-        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { data: newRow, error: dbError } = await supabase.from("birthday_media").insert([{
+            birthday_id: selectedBirthdayId, media_type: "music",
+            file_url: urlData.publicUrl, file_name: file.name
+        }]).select("id").single();
+        if (dbError) throw dbError;
 
-    $("musicUploadButton").disabled = true;
-
-    const { error: uploadError } = await supabase.storage
-        .from("birthday-music")
-        .upload(path, file);
-
-    if (uploadError) {
-        showMessage(uploadError.message, true);
-        $("musicUploadButton").disabled = false;
-        return;
-    }
-
-    const { data: urlData } = supabase.storage
-        .from("birthday-music")
-        .getPublicUrl(path);
-
-    const { data: oldMusic } = await supabase
-        .from("birthday_media")
-        .select("id,file_url")
-        .eq("birthday_id", selectedBirthdayId)
-        .eq("media_type", "music");
-
-    if (oldMusic && oldMusic.length) {
-        const oldPaths = oldMusic
-            .map(item => getStoragePath(item.file_url))
-            .filter(Boolean);
-
-        if (oldPaths.length) {
-            await supabase.storage
-                .from("birthday-music")
-                .remove(oldPaths);
+        // Keep the old track until the new database row has been saved successfully.
+        const { data: oldMusic, error: oldError } = await supabase.from("birthday_media")
+            .select("id,file_url").eq("birthday_id", selectedBirthdayId)
+            .eq("media_type", "music").neq("id", newRow.id);
+        if (oldError) {
+            showMessage("New music saved. Old music cleanup needs attention: " + oldError.message, true);
+        } else if (oldMusic?.length) {
+            const oldPaths = oldMusic.map(item => getStoragePath(item.file_url)).filter(Boolean);
+            if (oldPaths.length) {
+                const { error: removeError } = await supabase.storage.from(bucket).remove(oldPaths);
+                if (removeError) showMessage("New music saved, but old storage files could not be removed: " + removeError.message, true);
+            }
+            const { error: deleteError } = await supabase.from("birthday_media").delete().in("id", oldMusic.map(item => item.id));
+            if (deleteError) showMessage("New music saved, but old database rows could not be removed: " + deleteError.message, true);
         }
 
-        await supabase.from("birthday_media")
-            .delete()
-            .in("id", oldMusic.map(item => item.id));
+        $("musicFile").value = "";
+        showMessage("Background music uploaded successfully.");
+        await loadMedia(selectedBirthdayId);
+    } catch (error) {
+        if (uploaded) await supabase.storage.from(bucket).remove([path]);
+        showMessage(error?.message || "Music upload failed. Please try again.", true);
+    } finally {
+        button.disabled = false;
     }
-
-    const { error: dbError } = await supabase
-        .from("birthday_media")
-        .insert([{
-            birthday_id: selectedBirthdayId,
-            media_type: "music",
-            file_url: urlData.publicUrl,
-            file_name: file.name
-        }]);
-
-    $("musicUploadButton").disabled = false;
-
-    if (dbError) {
-        showMessage(dbError.message, true);
-        return;
-    }
-
-    $("musicFile").value = "";
-
-    showMessage("Background music uploaded!");
-    await loadMedia(selectedBirthdayId);
 };
-
 function getStoragePath(url) {
     try {
         const parsed = new URL(url);
