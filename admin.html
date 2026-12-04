@@ -648,7 +648,12 @@ window.previousStep = async function () {
 
 window.uploadStepBackground = async function () {
     const file = $("backgroundFile").files[0];
+    const step = steps[currentStepIndex];
 
+    if (!selectedBirthdayId || !step) {
+        showMessage("Select a birthday and page before uploading.", true);
+        return;
+    }
     if (!file) {
         showMessage("Please select an image or video.", true);
         return;
@@ -656,50 +661,39 @@ window.uploadStepBackground = async function () {
 
     const isImage = file.type.startsWith("image/");
     const isVideo = file.type.startsWith("video/");
-
     if (!isImage && !isVideo) {
-        showMessage("Only images and videos are allowed.", true);
+        showMessage("Only image and video files are allowed.", true);
         return;
     }
 
     const bucket = isVideo ? "birthday-videos" : "birthday-photos";
-    const path =
-        selectedBirthdayId + "/backgrounds/" +
-        crypto.randomUUID() + "-" +
-        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-    $("backgroundUploadButton").disabled = true;
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = selectedBirthdayId + "/backgrounds/" + crypto.randomUUID() + "-" + safeName;
+    const button = $("backgroundUploadButton");
+    button.disabled = true;
     showMessage("Uploading background...");
 
-    const { error } = await supabase.storage
-        .from(bucket)
-        .upload(path, file);
+    try {
+        const { data: uploaded, error } = await supabase.storage.from(bucket).upload(path, file);
+        if (error) throw error;
 
-    if (error) {
-        $("backgroundUploadButton").disabled = false;
-        showMessage(error.message, true);
-        return;
+        const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(path);
+        if (!publicData?.publicUrl) throw new Error("Upload completed, but a public URL could not be created.");
+
+        const type = isVideo ? "video" : "image";
+        $("backgroundType").value = type;
+        $("backgroundUrl").value = publicData.publicUrl;
+        step.background_type = type;
+        step.background_url = publicData.publicUrl;
+        showBackgroundPreview(type, publicData.publicUrl);
+        $("backgroundFile").value = "";
+        showMessage("Background uploaded. Press Save Page to store it in the page settings.");
+    } catch (error) {
+        showMessage(error?.message || "Background upload failed. Please try again.", true);
+    } finally {
+        button.disabled = false;
     }
-
-    const { data } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(path);
-
-    $("backgroundType").value = isVideo ? "video" : "image";
-    $("backgroundUrl").value = data.publicUrl;
-
-    const step = steps[currentStepIndex];
-    step.background_type = isVideo ? "video" : "image";
-    step.background_url = data.publicUrl;
-
-    showBackgroundPreview(step.background_type, data.publicUrl);
-
-    $("backgroundFile").value = "";
-    $("backgroundUploadButton").disabled = false;
-
-    showMessage("Background uploaded! Save this page to keep the changes.");
 };
-
 window.addCustomStep = async function () {
     if (!selectedBirthdayId) {
         showMessage("Select a birthday first.", true);
