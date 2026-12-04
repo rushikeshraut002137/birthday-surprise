@@ -1301,19 +1301,22 @@ function blowCandle(){
    if(typeof confetti!=='undefined')confetti({particleCount:90,spread:80,origin:{y:.65}});
   }
  }
- stars.forEach((el,i)=>{
-  el.addEventListener('pointerdown',e=>{
-   if(connected.length===0&&i!==0)return;
-   if(connected.includes(i)||i!==connected.length)return;
-   dragging=true;el.setPointerCapture(e.pointerId);connected.push(i);draw();
-  });
-  el.addEventListener('pointerenter',()=>{
-   if(!dragging||connected.includes(i)||i!==connected.length)return;
-   connected.push(i);draw();
-  });
-  el.addEventListener('pointerup',finish);
-  el.addEventListener('pointercancel',finish);
+ function connectAt(x,y){
+  const hit=document.elementFromPoint(x,y)?.closest('.wish-star');
+  if(!hit||!stage.contains(hit))return;
+  const i=Number(hit.dataset.star);
+  if(connected.includes(i)||i!==connected.length)return;
+  connected.push(i);draw();
+ }
+ stage.addEventListener('pointerdown',e=>{
+  const hit=e.target.closest('.wish-star');if(!hit)return;
+  const i=Number(hit.dataset.star);
+  if(i!==0||connected.length!==0)return;
+  dragging=true;
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+  connectAt(e.clientX,e.clientY);
  });
+ stage.addEventListener('pointermove',e=>{if(dragging)connectAt(e.clientX,e.clientY)});
  stage.addEventListener('pointerup',finish);
  stage.addEventListener('pointercancel',finish);
  draw();
