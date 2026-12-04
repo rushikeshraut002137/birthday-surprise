@@ -1367,20 +1367,26 @@ loadData();
  function setBackground(el,step){
   if(!el)return;
   const type=step.background_type||'gradient',url=step.background_url||'';
+  const settings=step.settings||{};
+  const baseColor=settings.background_color||'#24133d';
   el.querySelectorAll(':scope > .admin-step-background').forEach(n=>n.remove());
+  el.style.backgroundColor=baseColor;
   if(type==='image'&&url){
    el.style.backgroundImage='linear-gradient(#08071955,#08071988),url("'+url.replace(/["\\]/g,'')+'")';
    el.style.backgroundSize='cover';el.style.backgroundPosition='center';
   }else if(type==='video'&&url){
    el.style.backgroundImage='none';
    const v=document.createElement('video');v.className='admin-step-background';v.src=url;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
-   Object.assign(v.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',zIndex:'0'});
+   Object.assign(v.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',zIndex:'0',pointerEvents:'none'});
    el.prepend(v);
-   const shade=document.createElement('div');shade.className='admin-step-background';Object.assign(shade.style,{position:'absolute',inset:'0',background:'#09081788',zIndex:'1',pointerEvents:'none'});el.prepend(shade);
+   const shade=document.createElement('div');shade.className='admin-step-background';Object.assign(shade.style,{position:'absolute',inset:'0',background:'#09081766',zIndex:'1',pointerEvents:'none'});el.prepend(shade);
   }else{
    el.style.backgroundImage='';
    el.style.backgroundSize='';el.style.backgroundPosition='';
   }
+  const color=settings.text_color||'#ffffff';
+  el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small').forEach(node=>node.style.color=color);
+  el.querySelectorAll('.admin-step-body').forEach(node=>node.style.color=color);
  }
  function applyStep(step){
   const key=step.step_key;
@@ -1420,8 +1426,6 @@ loadData();
   const sub=document.createElement('p');sub.className='subtitle';sub.textContent=step.subtitle||'';
   const body=document.createElement('p');body.className='admin-step-body';body.textContent=step.body||'';
   content.append(h,sub,body);
-  if(step.background_type==='image'&&step.background_url){const img=document.createElement('img');img.className='admin-step-media';img.src=step.background_url;img.alt='';content.append(img);}
-  if(step.background_type==='video'&&step.background_url){const v=document.createElement('video');v.className='admin-step-video';v.src=step.background_url;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;content.append(v);}
   const btn=document.createElement('button');btn.className='primary-btn';btn.textContent=step.button_text||'पुढे चला';btn.onclick=()=>goNextFrom(id);content.append(btn);
   el.append(content);document.body.append(el);setBackground(el,step);return id;
  }
@@ -1429,20 +1433,7 @@ loadData();
  function goNextFrom(id){
   const i=enabled.findIndex(x=>x.id===id);if(i>=0&&enabled[i+1])go(enabled[i+1].id);
  }
- window.go=function(id){
-  let target=enabled.find(x=>x.id===id);
-  if(!target){const current=enabled.findIndex(x=>x.id===activeId());target=enabled[current+1]||enabled[0];}
-  if(!target)return;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const el=byId(target.id);if(el)el.classList.add('active');
-  if(target.id==='gallery')celebrate();
-  if(target.id==='final')celebrate();
- };
- window.turnLights=function(){
-  startMusic();
-  const flash=byId('flash');flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go');
-  setTimeout(()=>goNextFrom('welcome'),550);
- };
+ // Keep the website's original go() and turnLights() interactions intact.
  async function loadAdminSteps(birthdayId){
   const {data:rows,error}=await db.from('birthday_steps').select('*').eq('birthday_id',birthdayId).order('display_order',{ascending:true});
   if(error){console.warn('Page settings could not load:',error.message);return;}
