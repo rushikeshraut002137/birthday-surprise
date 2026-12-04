@@ -1008,7 +1008,7 @@ async function loadData(){
    data.birthday_date ? formatDate(data.birthday_date) : "";
 
   // आता फोटो आणि Music लोड करा
-  await loadBirthdayMedia(record.id);
+  await loadBirthdayMedia(record.id, data.music_mode);
 
  }catch(error){
 
@@ -1024,7 +1024,7 @@ async function loadData(){
 
 /* LOAD PHOTOS AND MUSIC FROM SUPABASE */
 
-async function loadBirthdayMedia(birthdayId){
+async function loadBirthdayMedia(birthdayId, musicMode = "auto"){
 
  try{
 
@@ -1048,9 +1048,13 @@ async function loadBirthdayMedia(birthdayId){
 
   displayPhotos(photos);
 
-  if(music){
+  const audio = document.getElementById("birthdayMusic");
+  if(music && musicMode !== "off"){
    setupMusic(music.file_url);
   }else{
+   audio.pause();
+   audio.removeAttribute("src");
+   audio.load();
    document.getElementById("musicPanel").classList.remove("show");
   }
 
