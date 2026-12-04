@@ -1487,14 +1487,16 @@ loadData();
   return true;
  }
  window.go=function(requestedId){
+  // Without Admin step records, preserve the original page navigation.
   if(!enabled.length)return show(requestedId);
-  const current=active(),index=enabled.findIndex(x=>x.id===current);
-  // All Continue actions advance through the exact Admin-configured order.
-  if(index<0)return show(enabled[0].id);
-  const next=enabled[index+1];
+  const current=active();
+  const currentIndex=enabled.findIndex(x=>x.id===current);
+  // Every Continue action advances to the next enabled page in Admin order.
+  if(currentIndex<0)return show(enabled[0].id);
+  const next=enabled[currentIndex+1];
   if(next)return show(next.id);
-  if(requestedId==='final'||current===enabled[enabled.length-1].id)return show(current);
-  return false;
+  // Stay on the final enabled page; never jump to a disabled page.
+  return show(current);
  };
  async function load(id){
   const {data:rows,error}=await db.from('birthday_steps').select('*').eq('birthday_id',id).order('display_order',{ascending:true});
@@ -1517,8 +1519,9 @@ loadData();
  let tries=0;
  const timer=setInterval(async()=>{
   tries++;
-  if(window.data&&data.id){clearInterval(timer);await load(data.id);}
-  else if(tries>60)clearInterval(timer);
+  // data is declared with top-level let, so read the lexical binding directly.
+  if(data && data.id){clearInterval(timer);await load(data.id);}
+  else if(tries>120)clearInterval(timer);
  },250);
 })();
 </script>
