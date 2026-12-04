@@ -1883,5 +1883,57 @@ window.addEventListener('load',()=>{
   window.blowCandle=function(){originalBlow();flame.visible=false;candle.visible=false};
  }catch(error){console.warn('3D cake fallback active:',error)}
 });
+</script><script id="handsfree-flow-dec-2026">
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let timers=new Map();
+ const schedule=(key,fn,ms)=>{clearTimeout(timers.get(key));timers.set(key,setTimeout(()=>{timers.delete(key);fn()},reduced?Math.min(ms,1800):ms))};
+ const active=id=>document.getElementById(id)?.classList.contains('active');
+ const safeGo=id=>{if(typeof window.go==='function')window.go(id)};
+ const oldBlow=window.blowCandle;
+ if(typeof oldBlow==='function')window.blowCandle=function(){
+  if(document.getElementById('cakeArt')?.classList.contains('blown'))return;
+  oldBlow();
+  schedule('cake',()=>{if(active('cake'))safeGo('balloons')},4800);
+ };
+ const oldGift=window.openGift;
+ if(typeof oldGift==='function')window.openGift=function(){
+  if(document.getElementById('giftBox')?.classList.contains('open'))return;
+  oldGift();
+  schedule('gift',()=>{if(active('gift'))safeGo('letter')},4600);
+ };
+ // A completed constellation automatically flows onward after the wish is shown.
+ const wishMessage=document.getElementById('balloonMessage');
+ if(wishMessage)new MutationObserver(()=>{
+  if(wishMessage.textContent.includes('四')||wishMessage.textContent.toLowerCase().includes('wishes'))schedule('wish',()=>{if(active('balloons'))safeGo('gallery')},4200);
+ }).observe(wishMessage,{childList:true,characterData:true,subtree:true});
+ // Gallery is a hands-free memory slideshow; users can still use the small previous/next controls.
+ let galleryTimer=null,galleryIndex=0,galleryCount=0;
+ const galleryObserver=new MutationObserver(()=>{
+  const cards=[...document.querySelectorAll('#photoGallery .photo-card')];
+  if(!cards.length){galleryCount=0;return}
+  if(cards.length!==galleryCount){galleryCount=cards.length;galleryIndex=0}
+ });
+ galleryObserver.observe(document.getElementById('photoGallery')||document.body,{childList:true,subtree:true});
+ const originalDisplay=window.displayPhotos;
+ if(typeof originalDisplay==='function')window.displayPhotos=function(photos){
+  originalDisplay(photos);
+  clearInterval(galleryTimer);galleryIndex=0;galleryCount=(photos||[]).filter(p=>p&&p.file_url).length;
+  if(galleryCount>1)galleryTimer=setInterval(()=>{
+   if(!active('gallery'))return;
+   galleryIndex++;
+   if(galleryIndex>=galleryCount){clearInterval(galleryTimer);schedule('gallery',()=>{if(active('gallery'))safeGo('gift')},1600);return}
+   document.querySelector('#memoryControls button:last-of-type')?.click();
+  },reduced?2600:4200);
+  else if(galleryCount===1)schedule('gallery',()=>{if(active('gallery'))safeGo('gift')},9000);
+ };
+ const gallery=document.getElementById('photoGallery');
+ if(gallery)new MutationObserver(()=>{
+  if(gallery.querySelector('.gallery-empty'))schedule('empty-gallery',()=>{if(active('gallery'))safeGo('gift')},7000);
+ }).observe(gallery,{childList:true,subtree:true});
+ // Give the letter a deliberate reading pause, then move to the finale.
+ const originalGo=window.go;
+ window.go=function(id){if(id!=='gallery')clearInterval(galleryTimer);const result=originalGo(id);if(id==='letter')schedule('letter',()=>{if(active('letter'))safeGo('final')},18000);return result};
+})();
 </script></body>
  </html>
