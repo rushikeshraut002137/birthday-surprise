@@ -1305,5 +1305,50 @@ loadData();
 
 </script>
 
+
+<style id="memory-carousel-style">
+#gallery .gallery-cards{display:flex;justify-content:center;align-items:center;min-height:250px;margin:18px auto}
+#gallery .photo-card{display:none;width:min(58vw,230px);padding:9px 9px 13px;border:5px solid #fff;border-radius:14px;background:#fff;box-shadow:0 12px 35px #0008,0 0 0 4px #ffd98a}
+#gallery .photo-card.current{display:block;animation:memoryPop .45s ease both}
+#gallery .photo-card img{width:100%;height:clamp(135px,28vh,220px);object-fit:cover;border-radius:5px}
+#gallery .photo-card small{display:block;color:#68445b;padding-top:7px}
+@keyframes memoryPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+.memory-controls{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px auto}
+.memory-controls button{padding:10px 17px;border-radius:30px;background:#ffffff22;color:white;border:1px solid #ffffff88}
+.memory-count{min-width:55px;text-align:center;color:#ffe4f2}
+</style>
+<script id="memory-carousel-script">
+(()=>{
+ let items=[],active=0;
+ const show=(n)=>{
+  if(!items.length)return;
+  active=(n+items.length)%items.length;
+  document.querySelectorAll('#photoGallery .photo-card').forEach((el,i)=>el.classList.toggle('current',i===active));
+  const count=document.getElementById('memoryCount');
+  if(count)count.textContent=(active+1)+' / '+items.length;
+ };
+ window.displayPhotos=function(photos){
+  items=(photos||[]).filter(p=>p&&p.file_url);active=0;
+  const gallery=document.getElementById('photoGallery');
+  gallery.innerHTML='';
+  if(!items.length){showEmptyGallery();const old=document.getElementById('memoryControls');if(old)old.remove();return}
+  items.forEach((photo,i)=>{
+   const card=document.createElement('div');card.className='photo-card'+(i===0?' current':'');
+   const img=document.createElement('img');img.src=photo.file_url;img.alt=photo.file_name||('Memory '+(i+1));img.loading='lazy';
+   img.onerror=()=>{card.style.display='none'};
+   const caption=document.createElement('small');caption.textContent=photo.file_name||('Memory '+(i+1)+' ❤️');
+   card.append(img,caption);gallery.append(card);
+  });
+  let controls=document.getElementById('memoryControls');
+  if(!controls){controls=document.createElement('div');controls.id='memoryControls';controls.className='memory-controls';gallery.after(controls)}
+  controls.innerHTML='';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='‹ मागे';prev.onclick=()=>show(active-1);
+  const count=document.createElement('span');count.id='memoryCount';count.className='memory-count';
+  const next=document.createElement('button');next.type='button';next.textContent='पुढे ›';next.onclick=()=>show(active+1);
+  controls.append(prev,count,next);show(0);
+ };
+})();
+</script>
+
 </body>
  </html>
