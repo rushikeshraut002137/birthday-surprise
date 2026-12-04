@@ -1468,5 +1468,48 @@ loadData();
 })();
 </script>
 
+
+<style id="language-switch-style">
+#languageSwitch{position:fixed;top:14px;right:14px;z-index:99999;padding:9px 14px;border-radius:24px;background:#ffffffea;color:#24133d;font-weight:700;box-shadow:0 4px 16px #0005;font-size:13px}
+</style>
+<button id="languageSwitch" type="button" aria-label="Switch language">मराठी</button>
+<script id="bilingual-language-switch">
+(()=>{
+ const translations={"Shhh... कोणीतरी खास वाट बघतंय":"Shhh... Someone special is waiting","खोली तयार आहे...<br>\n   पण दिवे बंद आहेत":"The room is ready...<br>\n   but the lights are still off","💡 दिवे लावा":"💡 Turn On The Lights","✨ आजचा दिवस खूप खास आहे ✨":"✨ Today is a very special day ✨","🎂 चला, केक कापूया":"🎂 Let's Cut the Cake","डोळे बंद कर... मनात एक इच्छा माग!":"Close your eyes... Make a wish!","मेणबत्ती विझवण्यासाठी खाली क्लिक कर ❤️":"Tap below to blow out the candle ❤️","पुढे चला 💗":"Continue 💗","प्रत्येक फुग्यात एक खास मेसेज लपलाय!":"A special message is hidden in every balloon!","🎁 फुगा फोड आणि मेसेज वाच!":"🎁 Pop a balloon and read the message!","0 / 4 फुगे फोडले":"0 / 4 balloons popped","आठवणी पाहूया 📸":"Let's See Memories 📸","आपल्या सुंदर आठवणींसाठी एक खास जागा...":"A special place for our beautiful memories...","📸 आठवणी लोड होत आहेत...":"📸 Loading memories...","🎁 पुढचं Surprise":"🎁 Next Surprise","या गिफ्टमध्ये तुझ्यासाठी एक खास सरप्राइज आहे...":"A special surprise is waiting for you in this gift...","तू खूप खास आहेस! ❤️":"You Are So Special! ❤️","💌 एक पत्र तुझ्यासाठी":"💌 A Letter For You","💗 शेवटचं Surprise":"💗 The Final Surprise","तुझं हसू असंच कायम राहो...<br>\n   तुझ्या आयुष्यात आनंदाचे रंग भरले जावोत! 💗":"May your smile shine forever...<br>\n   May your life be filled with happiness! 💗","तुझ्या आयुष्यात प्रेम, आनंद आणि सुंदर क्षण नेहमी राहोत! ❤️":"May your life always be filled with love, joy and beautiful moments! ❤️","तू माझ्या आयुष्यातील सर्वात सुंदर गोष्टींपैकी एक आहेस. तुझं हसू असंच कायम राहो. तुझ्या प्रत्येक स्वप्नाला यश मिळो. Happy Birthday! ❤️":"You are one of the most beautiful parts of my life. Keep smiling always. May every dream of yours come true. Happy Birthday! ❤️","तुझं बालपण आनंदाने आणि हसण्याने भरलेलं असो! 🌈":"May your childhood be filled with joy and laughter! 🌈","तू नेहमी आनंदी राहा, खूप शिक आणि मोठी स्वप्न पाहा. तुझं आयुष्य सुंदर होवो!":"Stay happy, keep learning, and dream big. May your life be beautiful!","तुझ्या प्रत्येक प्रयत्नाला यश मिळो! 🌟":"May you succeed in every effort! 🌟","तुझ्या मेहनतीला यश मिळो. नवीन गोष्टी शिकत राहा आणि तुझी स्वप्न पूर्ण कर!":"May your hard work bring success. Keep learning new things and achieve your dreams!","आई, तुझ्यासाठी खूप सारा प्रेम आणि आदर! ❤️":"Mom, sending you lots of love and respect! ❤️","आई, तुझं प्रेम आणि आशीर्वाद हीच माझी ताकद आहे. तू नेहमी आनंदी आणि निरोगी राहा.":"Mom, your love and blessings are my strength. Stay happy and healthy always.","बाबा, तुमच्यासाठी मनापासून शुभेच्छा! ❤️":"Dad, heartfelt wishes for you! ❤️","तुमचं मार्गदर्शन आणि प्रेम नेहमी माझ्यासाठी महत्त्वाचं आहे. तुम्ही कायम आनंदी राहा.":"Your guidance and love mean so much to me. Stay happy always.","मैत्रीचे सुंदर क्षण असेच कायम राहोत! 🎉":"May our beautiful moments of friendship last forever! 🎉","तुझ्यासारखा मित्र मिळणं ही खास गोष्ट आहे. तुझ्या आयुष्यात आनंद आणि यश भरभरून येवो!":"Having a friend like you is special. May your life be full of happiness and success!","आपल्या कुटुंबात आनंद आणि प्रेम कायम राहो! ❤️":"May happiness and love always fill our family! ❤️","तुमचं आयुष्य आनंदाने, प्रेमाने आणि सुंदर आठवणींनी भरलेलं असो!":"May your life be filled with joy, love, and beautiful memories!","तुमच्यासाठी मनापासून शुभेच्छा! ✨":"Heartfelt wishes to you! ✨","तुमच्या आयुष्यात आनंद, समाधान आणि यश नेहमी राहो!":"May your life always have happiness, contentment, and success!","तुमचं Surprise तयार होत आहे...":"Your surprise is being prepared...","💗 अजून फोटो उपलब्ध नाहीत.":"💗 No photos available yet.","तुझ्या सगळ्या इच्छा पूर्ण होवोत! ❤️":"May all your wishes come true! ❤️","तुझं हसू माझ्यासाठी खूप खास आहे! ❤️":"Your smile means so much to me! ❤️","तू नेहमी अशीच आनंदी राहा! 🌸":"May you always stay this happy! 🌸","तुझी प्रत्येक इच्छा पूर्ण होवो! ✨":"May every wish of yours come true! ✨","तू आहेस म्हणून प्रत्येक क्षण सुंदर आहे! 💗":"Every moment is beautiful because you are here! 💗","वा! सगळे Surprise Messages मिळाले! ❤️":"Wow! You found all the surprise messages! ❤️","तुझ्यासाठी एक खास Surprise! 💗":"A special surprise for you! 💗","Surprise Link Copy झाली! ❤️":"Surprise link copied! ❤️","‹ मागे":"‹ Previous","पुढे ›":"Next ›","पुढे चला":"Continue"};
+ const reverse=Object.fromEntries(Object.entries(translations).map(([mr,en])=>[en,mr]));
+ let language=localStorage.getItem('surprise-language')||'en';
+ const walk=(root,fn)=>{
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(fn);
+ };
+ function applyLanguage(){
+  const dict=language==='en'?translations:reverse;
+  walk(document.body,node=>{
+   const raw=node.nodeValue;
+   const trimmed=raw.trim();
+   if(dict[trimmed]){
+    const start=raw.indexOf(trimmed),end=start+trimmed.length;
+    node.nodeValue=raw.slice(0,start)+dict[trimmed]+raw.slice(end);
+   }
+  });
+  document.documentElement.lang=language==='en'?'en':'mr';
+  const b=document.getElementById('languageSwitch');
+  if(b)b.textContent=language==='en'?'मराठी':'English';
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  const b=document.getElementById('languageSwitch');
+  if(b)b.addEventListener('click',()=>{
+   language=language==='en'?'mr':'en';
+   localStorage.setItem('surprise-language',language);
+   applyLanguage();
+  });
+  applyLanguage();
+  const observer=new MutationObserver(()=>applyLanguage());
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ });
+})();
+</script>
+
 </body>
  </html>
