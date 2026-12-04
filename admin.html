@@ -912,74 +912,45 @@ window.openMedia = async function (id, slug) {
 };
 
 window.uploadPhotos = async function () {
-    if (!selectedBirthdayId) {
-        showMessage("Please select a birthday first.", true);
-        return;
-    }
-
+    if (!selectedBirthdayId) { showMessage("Please select a birthday first.", true); return; }
     const files = Array.from($("photoFiles").files);
+    if (!files.length) { showMessage("Please select photos.", true); return; }
+    if (files.length > 15) { showMessage("Maximum 15 photos at a time.", true); return; }
+    if (files.some(file => !file.type.startsWith("image/"))) { showMessage("Only image files are allowed.", true); return; }
 
-    if (!files.length) {
-        showMessage("Please select photos.", true);
-        return;
-    }
-
-    if (files.length > 15) {
-        showMessage("Maximum 15 photos at a time.", true);
-        return;
-    }
-
-    $("photoUploadButton").disabled = true;
-
-    for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-            showMessage("Only image files are allowed.", true);
-            $("photoUploadButton").disabled = false;
-            return;
-        }
-
-        const path =
-            selectedBirthdayId + "/" +
-            crypto.randomUUID() + "-" +
-            file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-        const { error: uploadError } = await supabase.storage
-            .from("birthday-photos")
-            .upload(path, file);
-
-        if (uploadError) {
-            showMessage(uploadError.message, true);
-            $("photoUploadButton").disabled = false;
-            return;
-        }
-
-        const { data: urlData } = supabase.storage
-            .from("birthday-photos")
-            .getPublicUrl(path);
-
-        const { error: dbError } = await supabase
-            .from("birthday_media")
-            .insert([{
-                birthday_id: selectedBirthdayId,
-                media_type: "photo",
-                file_url: urlData.publicUrl,
-                file_name: file.name
+    const button = $("photoUploadButton");
+    button.disabled = true;
+    let uploadedCount = 0;
+    try {
+        for (const file of files) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const path = selectedBirthdayId + "/" + crypto.randomUUID() + "-" + safeName;
+            const { error: uploadError } = await supabase.storage.from("birthday-photos").upload(path, file);
+            if (uploadError) throw uploadError;
+            const { data: urlData } = supabase.storage.from("birthday-photos").getPublicUrl(path);
+            if (!urlData?.publicUrl) {
+                await supabase.storage.from("birthday-photos").remove([path]);
+                throw new Error("Photo uploaded but its public URL could not be created.");
+            }
+            const { error: dbError } = await supabase.from("birthday_media").insert([{
+                birthday_id: selectedBirthdayId, media_type: "photo",
+                file_url: urlData.publicUrl, file_name: file.name
             }]);
-
-        if (dbError) {
-            showMessage(dbError.message, true);
-            $("photoUploadButton").disabled = false;
-            return;
+            if (dbError) {
+                await supabase.storage.from("birthday-photos").remove([path]);
+                throw dbError;
+            }
+            uploadedCount++;
         }
+        $("photoFiles").value = "";
+        showMessage(uploadedCount + " photo(s) uploaded successfully.");
+        await loadMedia(selectedBirthdayId);
+    } catch (error) {
+        showMessage((uploadedCount ? uploadedCount + " photo(s) uploaded. " : "") + (error?.message || "Photo upload failed."), true);
+    } finally {
+        button.disabled = false;
     }
-
-    $("photoFiles").value = "";
-    $("photoUploadButton").disabled = false;
-
-    showMessage("Photos uploaded successfully!");
-    await loadMedia(selectedBirthdayId);
 };
-
 window.uploadMusic = async function () {
     if (!selectedBirthdayId) {
         showMessage("Please select a birthday first.", true);
