@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -695,7 +695,7 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 </style>
 <style id="wish-constellation-style">
 /* Wish constellation interaction */
-#wishStage{position:relative;width:min(100%,430px);height:260px;margin:28px auto 20px;border:1px solid #ffffff26;border-radius:28px;background:radial-gradient(ellipse at 50% 50%,#7c5aa333,transparent 65%),linear-gradient(145deg,#ffffff0b,#ffffff02);overflow:hidden;touch-action:pan-y}
+#wishStage{position:relative;width:min(100%,430px);height:260px;margin:28px auto 20px;border:1px solid #ffffff26;border-radius:28px;background:radial-gradient(ellipse at 50% 50%,#7c5aa333,transparent 65%),linear-gradient(145deg,#ffffff0b,#ffffff02);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .wish-kicker{font-size:10px;letter-spacing:.28em;color:#f5d99a;margin-bottom:10px}
 .wish-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #wishPath{fill:none;stroke:#f5d99a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ffd77a);transition:d .2s}
@@ -811,7 +811,7 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
   <h1>✨ Connect The Wishes</h1>
   <p class="subtitle">ताऱ्यांना एका रेषेत जोडून तुझ्यासाठी लपवलेली इच्छा उघड.</p>
   <div class="wish-stage" id="wishStage" aria-label="Connect the four stars by dragging">
-   <svg class="wish-lines" viewBox="0 0 320 210" aria-hidden="true"><path id="wishPath" d="" /></svg>
+   <svg class="wish-lines" viewBox="0 0 320 210" preserveAspectRatio="none" aria-hidden="true"><path id="wishPath" d="" /></svg>
    <button class="wish-star" type="button" data-star="0" style="left:15%;top:68%">✦</button>
    <button class="wish-star" type="button" data-star="1" style="left:38%;top:25%">✦</button>
    <button class="wish-star" type="button" data-star="2" style="left:65%;top:64%">✦</button>
@@ -1306,7 +1306,11 @@ function blowCandle(){
   if(!hit||!stage.contains(hit))return;
   const i=Number(hit.dataset.star);
   if(connected.includes(i)||i!==connected.length)return;
-  connected.push(i);draw();
+  connected.push(i);
+  draw();
+  const message=document.getElementById('balloonMessage');
+  if(connected.length<4)message.textContent=messages[connected.length-1];
+  else finish();
  }
  stage.addEventListener('pointerdown',e=>{
   const hit=e.target.closest('.wish-star');if(!hit)return;
@@ -1405,6 +1409,7 @@ loadData();
   items.forEach((photo,i)=>{
    const card=document.createElement('div');card.className='photo-card'+(i===0?' current':'');
    const img=document.createElement('img');img.src=photo.file_url;img.alt=photo.file_name||('Memory '+(i+1));img.loading='lazy';
+   img.addEventListener('click',()=>{if(typeof openPhotoViewer==='function')openPhotoViewer(photo.file_url);});
    img.onerror=()=>{card.style.display='none'};
    const caption=document.createElement('small');caption.textContent=photo.file_name||('Memory '+(i+1)+' ❤️');
    card.append(img,caption);gallery.append(card);
@@ -1451,6 +1456,7 @@ loadData();
   }
   const color=settings.text_color||'#fff';
   el.querySelectorAll('.content,.content h1,.content h2,.content p,.content span,.content small,.content button').forEach(n=>n.style.color=color);
+  el.querySelectorAll('.content').forEach(n=>{n.style.position='relative';n.style.zIndex='2';});
   el.querySelectorAll('.admin-step-body').forEach(n=>n.style.color=color);
  }
  function apply(step){
