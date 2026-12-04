@@ -70,8 +70,9 @@ jobs:
                   Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY
                 }
               });
-              assert(dbResponse.ok, 'Supabase REST returned HTTP ' + dbResponse.status + ': ' + await dbResponse.text());
-              const rows = await dbResponse.json();
+              const responseText = await dbResponse.text();
+              assert(dbResponse.ok, 'Supabase REST returned HTTP ' + dbResponse.status + ': ' + responseText);
+              const rows = JSON.parse(responseText);
               assert(Array.isArray(rows), 'Supabase response is not an array');
               console.log('PASS: Supabase public read/RLS; sample records:', rows.length);
 
