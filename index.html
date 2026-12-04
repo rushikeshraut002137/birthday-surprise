@@ -7,6 +7,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
@@ -989,6 +990,42 @@ const recipientMessages = {
 };
 
 
+/* EXPERIENCE PERSONALIZATION: recipient + occasion */
+function applyExperienceTheme(record){
+ const recipient=String(record.recipient_type||'other').toLowerCase();
+ const occasion=String(record.occasion||'birthday').toLowerCase();
+ const palettes={
+  couple:['#ff6fba','#a84be8','#21102f','#ffe0ef'],
+  child:['#ffb84d','#38c9d6','#102c48','#fff1b8'],
+  student:['#65b8ff','#8068ee','#101e3d','#e2edff'],
+  mother:['#ef91bd','#b67ad9','#32172e','#ffe6f0'],
+  father:['#72b9d0','#5475bd','#102333','#e3f5ff'],
+  sister:['#ff8fbd','#9b76ef','#271333','#ffe4f1'],
+  brother:['#64c9c2','#547bd8','#102b35','#e1fffb'],
+  friend:['#ffb15e','#e56f9f','#351b28','#fff0d8'],
+  family:['#e7b75e','#65bda6','#1b2e2c','#fff3d2'],
+  other:['#c49aff','#6d75df','#17152f','#f1eaff']
+ };
+ let p=palettes[recipient]||palettes.other;
+ if(occasion.includes('anniversary'))p=['#f08ab5','#9d55c7','#2b102b','#ffe1ef'];
+ else if(occasion.includes('congrat')||occasion.includes('graduat'))p=['#e9bd62','#4f9b91','#142b2c','#fff1c8'];
+ else if(occasion.includes('wedding'))p=['#e8c58a','#d68ab0','#2b1b2a','#fff0dc'];
+ const root=document.documentElement;
+ root.style.setProperty('--experience-accent',p[0]);
+ root.style.setProperty('--experience-secondary',p[1]);
+ root.style.setProperty('--experience-deep',p[2]);
+ root.style.setProperty('--experience-glow',p[3]);
+ document.body.dataset.recipient=recipient;
+ document.body.dataset.occasion=occasion;
+ document.querySelectorAll('.party-bg').forEach(el=>{
+  el.style.background='linear-gradient(140deg,var(--experience-deep),var(--experience-secondary),#101326)';
+ });
+ document.querySelectorAll('.primary-btn:not(.cinematic-launch)').forEach(btn=>{
+  btn.style.background='linear-gradient(120deg,var(--experience-accent),var(--experience-secondary))';
+  btn.style.boxShadow='0 0 24px var(--experience-accent)';
+ });
+}
+
 /* LOAD BIRTHDAY AND MEDIA */
 
 async function loadData(){
@@ -1013,6 +1050,7 @@ async function loadData(){
   if(error) throw error;
 
   data = {...data,...record};
+  applyExperienceTheme(data);
 
   const name = data.person_name || "Special Person";
   const recipient = recipientMessages[data.recipient_type] || recipientMessages.other;
@@ -1518,6 +1556,14 @@ loadData();
   const target=$(id);if(!target)return false;
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
   target.classList.add('active');
+  // GSAP page entrance with reduced-motion and offline fallback.
+  if(window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const items=target.id==='welcome'
+    ?[...target.querySelectorAll('.cinematic-eyebrow,.cinematic-emblem,.small-gold,.welcome-title,.cinematic-note,.cinematic-launch,.cinematic-footnote')]
+    :[...target.querySelectorAll('.content > *')];
+   if(items.length)gsap.fromTo(items,{autoAlpha:0,y:24,scale:.985},{autoAlpha:1,y:0,scale:1,duration:.72,stagger:.075,ease:'power3.out',clearProps:'transform'});
+   if(target.id==='welcome')gsap.fromTo('.cinematic-portal',{scale:.86,autoAlpha:.35},{scale:1,autoAlpha:1,duration:1.25,ease:'power2.out'});
+  }
   if(id==='gallery'||id==='final')try{celebrate()}catch(e){}
   return true;
  }
