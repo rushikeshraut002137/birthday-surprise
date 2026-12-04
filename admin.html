@@ -511,6 +511,9 @@ function showCurrentStep() {
 
     const settings = step.settings || {};
 
+    $("stepTextColor").value = settings.text_color || "#ffffff";
+    $("stepBackgroundColor").value = settings.background_color || "#24133d";
+
     $("frameStyle").value = settings.frame_style || "automatic";
     $("animationStyle").value = settings.animation_style || "automatic";
     $("photoSize").value = settings.photo_size || "medium";
@@ -582,7 +585,9 @@ window.saveCurrentStep = async function (goNext = false) {
         ...(step.settings || {}),
         frame_style: $("frameStyle").value,
         animation_style: $("animationStyle").value,
-        photo_size: $("photoSize").value
+        photo_size: $("photoSize").value,
+        text_color: $("stepTextColor").value,
+        background_color: $("stepBackgroundColor").value
     };
 
     const { data, error } = await supabase
@@ -1564,6 +1569,14 @@ button:disabled {
                 <input id="stepButton" placeholder="Continue">
 
                 <hr>
+
+                <h3>🎨 Page Colors</h3>
+
+                <label>Text Color</label>
+                <input type="color" id="stepTextColor" value="#ffffff">
+
+                <label>Background Color (used when no photo/video is selected)</label>
+                <input type="color" id="stepBackgroundColor" value="#24133d">
 
                 <h3>🖼️ Page Background</h3>
 
