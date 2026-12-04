@@ -1421,6 +1421,27 @@ button:disabled {
         font-size: 14px;
     }
 }
+
+/* 2026 admin visual refinement */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+:root{--admin-bg:#100d20;--admin-panel:rgba(255,255,255,.075);--admin-line:rgba(255,255,255,.17);--admin-rose:#ef8dbb;--admin-lilac:#a993f5;--admin-gold:#f5d99a}
+body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse at 12% 0%,#54305d 0%,transparent 36%),radial-gradient(ellipse at 100% 30%,#292d63 0%,transparent 35%),linear-gradient(145deg,#100d20,#1b1530 58%,#11182b);background-attachment:fixed}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.02em;color:#ffe1ee}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));border:1px solid var(--admin-line);border-radius:22px;box-shadow:0 18px 55px rgba(0,0,0,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{border-radius:999px;background:linear-gradient(115deg,#ed83b8,#a18af0);box-shadow:0 8px 22px rgba(176,104,190,.2);transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+button:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 28px rgba(176,104,190,.32)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--admin-gold);outline-offset:3px}
+input,textarea,select{border:1px solid #d9c8ed;border-radius:12px;font-family:'DM Sans',Arial,sans-serif;min-height:46px}
+textarea{line-height:1.65}
+.stepEditor,.birthdayCard,.mediaCard,.stepListItem{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.055);border-radius:16px}
+.pagePicker{border-color:var(--admin-line);background:rgba(255,255,255,.055);border-radius:16px}
+#stepCounter{background:#211632;border:1px solid var(--admin-line);backdrop-filter:blur(10px)}
+.activeStep{border:2px solid var(--admin-rose);background:rgba(239,141,187,.14)}
+#backgroundPreview{background:rgba(255,255,255,.045);border-color:#c5a9f5}
+.editorButtons button{min-height:44px}
+.deleteButton{background:linear-gradient(110deg,#c83f67,#a72c55)}
+@media(max-width:650px){body{background-attachment:scroll}.panel{border-radius:18px}.editorButtons button{min-width:calc(50% - 8px)}}
+
 </style>
 </head>
 
