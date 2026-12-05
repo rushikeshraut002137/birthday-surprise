@@ -1246,12 +1246,21 @@ async function loadData(){
   applyExperienceTheme(data);
   if(String(data.theme_mode||'').toLowerCase()==='premium'){
    const premiumPalettes={
-    royal:['#e9c477','#8d6337','#100d12','#fff3d6'],
-    dreamy:['#a9b9ff','#8c75c9','#11152a','#f4f1ff'],
-    neon:['#4df4e8','#a34dff','#080d19','#edffff'],
-    romantic:['#f08caf','#a64d79','#1d101d','#fff0f5'],
-    luxury:['#d7bd82','#8c7449','#090909','#fff7e7'],
-    floral:['#e8a8c1','#759c79','#17201b','#fff4f5']
+    lovestory:['#f2a3bd','#9d536e','#21121d','#fff0f5'],
+    zola:['#d9dce7','#b89a62','#15161c','#fff9e9'],
+    wednesday:['#c8b5df','#74638b','#100e15','#f5efff'],
+    minted:['#e9b9a6','#8c9b82','#1c1b1a','#fff3e9'],
+    theaisle:['#e6c98c','#8c6b4d','#19120f','#fff4df'],
+    rileygrey:['#c6b6a4','#81786f','#171615','#f8f1e8'],
+    withjoy:['#f0b6a4','#a66d66','#211513','#fff1e9'],
+    classicwedding:['#dfc18a','#8c754f','#17130e','#fff7e8'],
+    onelove:['#f49bb4','#ad526f','#1e101b','#fff0f6'],
+    castella:['#a9c8bb','#647e73','#111a18','#effaf4'],
+    luxe:['#e7c77f','#98784a','#0c0c0d','#fff6df'],
+    minimalist:['#c9c4b9','#817b70','#171717','#f7f5ef'],
+    everly:['#e9b7a9','#9d7167','#211715','#fff1e8'],
+    kudoboard:['#a9d6c5','#648f80','#101d1a','#effff8'],
+    storybook:['#d9b1ed','#86659d','#171124','#fbf2ff']
    };
    const premiumPalette=premiumPalettes[String(data.theme||'royal').toLowerCase()]||premiumPalettes.royal;
    const root=document.documentElement;
