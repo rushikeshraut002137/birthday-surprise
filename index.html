@@ -1843,13 +1843,14 @@ loadData();
  if(blow){blow.addEventListener('keydown',e=>{if(e.key==='Enter')blowCandle()})}
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-<script id="three-cake-scene" defer>
+<script type="module" id="three-cake-scene">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+window.THREE=THREE;
 window.addEventListener('load',()=>{
  const host=document.getElementById('cakeArt');
  if(!host||!window.THREE||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  try{
-  const T=window.THREE,scene=new T.Scene();
+  const T=THREE,scene=new T.Scene();
   const camera=new T.PerspectiveCamera(34,1,.1,100);
   camera.position.set(0,2.5,7.8);camera.lookAt(0,1.1,0);
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
@@ -1905,10 +1906,24 @@ window.addEventListener('load',()=>{
   schedule('gift',()=>{if(active('gift'))safeGo('letter')},4600);
  };
  // A completed constellation automatically flows onward after the wish is shown.
- const wishMessage=document.getElementById('balloonMessage');
- if(wishMessage)new MutationObserver(()=>{
-  if(wishMessage.textContent.includes('四')||wishMessage.textContent.toLowerCase().includes('wishes'))schedule('wish',()=>{if(active('balloons'))safeGo('gallery')},4200);
- }).observe(wishMessage,{childList:true,characterData:true,subtree:true});
+ const wishStage=document.getElementById('wishStage');
+ const wishNext=document.getElementById('balloonNext');
+ if(wishStage&&wishNext){
+  const wishObserver=new MutationObserver(()=>{
+   if(wishStage.classList.contains('complete')&&wishNext.style.display!=='none'){
+    wishObserver.disconnect();
+    schedule('wish',()=>{if(active('balloons'))safeGo('gallery')},4200);
+   }
+  });
+  wishObserver.observe(wishStage,{attributes:true,attributeFilter:['class']});
+  const nextObserver=new MutationObserver(()=>{
+   if(wishStage.classList.contains('complete')&&wishNext.style.display!=='none'){
+    nextObserver.disconnect();
+    schedule('wish',()=>{if(active('balloons'))safeGo('gallery')},4200);
+   }
+  });
+  nextObserver.observe(wishNext,{attributes:true,attributeFilter:['style']});
+ }
  // Gallery is a hands-free memory slideshow; users can still use the small previous/next controls.
  let galleryTimer=null,galleryIndex=0,galleryCount=0;
  const galleryObserver=new MutationObserver(()=>{
