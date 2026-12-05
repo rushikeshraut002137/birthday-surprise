@@ -48,7 +48,9 @@ jobs:
             const source = fs.readFileSync(file, 'utf8');
             if (!source.includes('<html')) throw new Error(file + ' does not look like HTML');
           }
-          console.log('PASS: 8 public screens, all Studio tabs, editor navigation, save guards, gallery multi-upload and music controls.');
+          const layoutMarkers = ['premium-eight-unique-layouts-v1','#reveal .reveal-content','#cake .cake-experience','#balloons .wish-content','#gallery .gallery-cards','#gift .gift-experience','#letter .letter','#final>.content'];
+          for (const marker of layoutMarkers) if (!index.includes(marker)) throw new Error('Missing distinct Premium page layout marker: ' + marker);
+          console.log('PASS: 8 public screens, 8 distinct Premium layout markers, Studio tabs, editor navigation, gallery multi-upload and music controls.');
           NODE
 
   mobile-browser:
@@ -81,10 +83,25 @@ jobs:
               const response = await page.goto('https://rushikeshraut002137.github.io/birthday-surprise/?mobile-smoke=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 60000 });
               if (!response || !response.ok()) throw new Error('Deployed website did not return HTTP 200');
               await page.locator('#welcome.active').waitFor({ state: 'visible', timeout: 15000 });
-              const size = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth }));
+              const size = await page.evaluate(() => {
+                document.body.dataset.experienceMode = 'premium';
+                const ids = ['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
+                const results = [];
+                for (const id of ids) {
+                  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+                  const screen = document.getElementById(id);
+                  screen.classList.add('active');
+                  const box = screen.getBoundingClientRect();
+                  results.push({ id, display: getComputedStyle(screen).display, width: Math.round(box.width), height: Math.round(box.height) });
+                }
+                return { width: innerWidth, documentWidth: document.documentElement.scrollWidth, results };
+              });
               if (size.documentWidth > size.width + 1) throw new Error('Horizontal overflow on mobile: ' + JSON.stringify(size));
+              for (const result of size.results) {
+                if (result.display === 'none' || result.width < 300 || result.height < 300) throw new Error('Screen layout not visible on mobile: ' + JSON.stringify(result));
+              }
               if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-              console.log('PASS: deployed site loads on Pixel 7 viewport without horizontal overflow or uncaught errors', size);
+              console.log('PASS: deployed site loads on Pixel 7; all 8 Premium screens become visible without horizontal overflow or uncaught JS errors', size);
               await context.close();
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exit(1); });
