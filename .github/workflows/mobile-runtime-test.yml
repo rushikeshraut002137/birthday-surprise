@@ -113,6 +113,20 @@ jobs:
               await page.locator('#gallery.active').waitFor({state:'visible',timeout:10000});
               console.log('PASS: Touch-style wish constellation completion and Gallery transition');
 
+              // Complete the remaining public experience without skipping any screen.
+              await page.locator('#gallery button.primary-btn').click();
+              await page.locator('#gift.active').waitFor({state:'visible',timeout:10000});
+              await page.locator('#openGiftBtn').tap();
+              await page.locator('#giftMessage.show').waitFor({state:'visible',timeout:5000});
+              await page.locator('#giftNext').tap();
+              await page.locator('#letter.active').waitFor({state:'visible',timeout:10000});
+              const letterText = await page.locator('#letterText').textContent();
+              assert(letterText && letterText.trim().length>0,'Letter content is empty');
+              await page.locator('#letter button.primary-btn').tap();
+              await page.locator('#final.active').waitFor({state:'visible',timeout:10000});
+              assert(await page.locator('#finalName').isVisible(),'Final recipient name is not visible');
+              console.log('PASS: Gallery → Gift opening → Letter → Final celebration');
+
               const restUrl = process.env.SUPABASE_URL +
                 '/rest/v1/birthdays?select=id,slug,recipient_type,occasion&slug=not.is.null&limit=1';
               const dbResponse = await fetch(restUrl, { headers: {
