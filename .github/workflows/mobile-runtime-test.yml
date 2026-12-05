@@ -39,7 +39,10 @@ jobs:
           if (!studio.includes('id="pageNavigationPanel"')) throw new Error('Missing page navigation panel');
           if (!studio.includes("const saved=await savePage();if(saved===true&&index<7)")) throw new Error('Save & next must stop when save fails');
           if (!studio.includes("(tab.dataset.target==='musicPanel'||tab.dataset.target==='publishPanel')&&!selected")) throw new Error('Media and publish tabs must require a selected celebration');
-          if (!studio.includes('id="galleryFiles" type="file" accept="image/*" multiple')) throw new Error('Multi-photo upload input missing');
+          if (!/id="galleryFiles"[^>]*type="file"[^>]*accept="image\/\*"[^>]*multiple/.test(studio)) throw new Error('Multi-photo upload input missing');
+          for (const marker of ['data-subtab="background"','data-subtab="style"','data-subtab="media"','data-bg-preset="aurora"','window.studioSubtab=','window.chooseBgPreset=']) if (!studio.includes(marker)) throw new Error('Missing Premium Studio editor feature: ' + marker);
+          if (!index.includes('async function loadPremiumPageSettings') || !index.includes('await loadPremiumPageSettings(record.id)')) throw new Error('Public site does not load saved per-page Premium settings');
+          if (!index.includes('premium-page-media') || !index.includes('data-entrance-effect')) throw new Error('Per-page background and motion runtime missing');
           if (!studio.includes('id="musicFile" type="file" accept="audio/*"')) throw new Error('Music upload input missing');
           for (const file of ['index.html','admin.html','premium-admin.html']) {
             const source = fs.readFileSync(file, 'utf8');
