@@ -877,7 +877,46 @@ body[data-experience-mode="premium"] .screen .admin-step-background{filter:satur
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .screen .content,body[data-experience-mode="premium"] .primary-btn:before{animation:none!important}}
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .primary-btn{transition:none}}
 </style>
-</head>
+<style id="premium-cake-gift-scenes">
+/* New scene art is CSS-rendered: no paid 3D assets, models or API calls. */
+.cake-experience,.gift-experience{width:min(94vw,780px);position:relative;z-index:2;padding:clamp(18px,4vw,42px);text-align:center}
+.scene-eyebrow{font-size:10px;letter-spacing:.24em;color:#e5ce9d;margin:0 auto 18px}.scene-eyebrow span{padding:0 9px;color:#eacb83}
+.cake-scene{height:clamp(245px,42vh,380px);position:relative;display:grid;place-items:center;perspective:1000px;margin:0 auto 4px;isolation:isolate}
+.cake-halo{position:absolute;width:min(68vw,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e5b96726 0,transparent 68%);filter:blur(9px);animation:haloBreath 4s ease-in-out infinite}
+.cake-3d{position:relative;width:230px;height:190px;transform-style:preserve-3d;transform:rotateX(9deg) rotateY(-12deg);animation:cakeFloat 5s ease-in-out infinite}
+.cake-tier{position:absolute;left:24px;width:182px;border-radius:50% / 18%;background:linear-gradient(90deg,#7d3154,#ed9cb7 20%,#f8d9d1 47%,#d46f99 78%,#692744);box-shadow:inset 0 -13px 0 #71304f66,0 17px 25px #0007}
+.cake-tier-bottom{height:76px;top:92px}.cake-tier-top{height:68px;top:48px;left:43px;width:144px;background:linear-gradient(90deg,#8b4263,#f7c5d2 25%,#fff0e4 52%,#dc91ae 80%,#71334f)}
+.cake-tier i{position:absolute;top:5px;width:10px;height:10px;border-radius:50%;background:#ffe5a4;box-shadow:0 0 12px #ffdf9a}
+.cake-tier i:nth-child(1){left:18%}.cake-tier i:nth-child(2){left:38%}.cake-tier i:nth-child(3){left:58%}.cake-tier i:nth-child(4){left:78%}.cake-tier i:nth-child(5){left:90%;top:34px}
+.cake-drip{position:absolute;top:105px;left:43px;width:144px;height:22px;border-radius:50%;background:#fff0e4;box-shadow:0 8px 0 #fff0e4}
+.cake-candle{position:absolute;z-index:4;left:111px;top:4px;width:12px;height:57px;border-radius:5px;background:repeating-linear-gradient(135deg,#fff2da 0 7px,#d79baf 7px 13px);box-shadow:0 0 12px #fff6}
+.cake-flame{position:absolute;left:-3px;top:-25px;width:18px;height:25px;border-radius:55% 55% 55% 0;transform:rotate(-45deg);background:radial-gradient(ellipse at 65% 70%,#fff8bc 0 16%,#ffc65c 35%,#ff7b37 72%,transparent 74%);filter:drop-shadow(0 0 9px #ffb04c);animation:flameDance .65s ease-in-out infinite alternate}
+.cake-platter{position:absolute;top:160px;left:4px;width:222px;height:32px;border-radius:50%;background:linear-gradient(#fff2d7,#a77b65 42%,#3d2730 75%);box-shadow:0 16px 25px #0007}
+.cake-spark{position:absolute;color:#f3d99f;text-shadow:0 0 14px #f3d99f;animation:sparkFloat 3s ease-in-out infinite}.cake-spark-a{left:16%;top:25%}.cake-spark-b{right:17%;top:60%;animation-delay:1.2s}
+#cakeArt.blown .cake-flame{opacity:0;transform:translateY(-24px) scale(.2);transition:.4s}#cakeArt.blown .cake-3d{animation:none;transform:rotateX(8deg) rotateY(0)}
+.gift-stage{height:clamp(245px,42vh,360px);display:grid;place-items:center;position:relative;perspective:1000px;isolation:isolate}
+.gift-rays{position:absolute;width:280px;height:280px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#e4c37b12 0 4deg,transparent 4deg 15deg);mask-image:radial-gradient(circle,black,transparent 70%);animation:rayRotate 38s linear infinite}
+.gift-shadow{position:absolute;top:72%;width:200px;height:24px;border-radius:50%;background:#0008;filter:blur(12px)}
+.gift-3d{position:relative;width:160px;height:150px;transform-style:preserve-3d;transform:rotateY(-17deg) rotateX(4deg);animation:giftHover 4s ease-in-out infinite}
+.gift-body{position:absolute;bottom:0;width:160px;height:112px;border-radius:5px 5px 13px 13px;background:linear-gradient(90deg,#722c4b,#c65b7c 22%,#efabc0 48%,#b3486e 78%,#672541);box-shadow:inset -12px -10px 25px #47162c66,0 20px 35px #0007}
+.gift-band{position:absolute;left:68px;top:0;height:100%;width:24px;background:linear-gradient(90deg,#b38a4e,#f8e0a2,#b38a4e)}
+.gift-bow{position:absolute;top:-43px;left:40px;width:80px;height:60px;font-family:Georgia,serif;font-size:76px;line-height:48px;color:#f5d999;text-shadow:0 4px 8px #0008}
+.gift-top{position:absolute;top:28px;left:-8px;width:176px;height:30px;border-radius:7px;background:linear-gradient(90deg,#8c3b5a,#f2b5c9 50%,#853451);box-shadow:0 6px 12px #0007;transform-origin:10% 90%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.gift-top-band{position:absolute;left:76px;top:0;width:24px;height:100%;background:linear-gradient(90deg,#b38a4e,#f8e0a2,#b38a4e)}
+.gift-glints{position:absolute;top:14%;color:#f2dba5;letter-spacing:1em;animation:sparkFloat 3.5s ease-in-out infinite}
+#giftBox.open .gift-top{transform:translate(-20px,-85px) rotate(-28deg)}#giftBox.open .gift-3d{animation:none}
+#giftBox.open .gift-rays{animation-duration:8s;opacity:1}
+#giftMessage{max-width:560px;margin:10px auto 0;opacity:0;transform:translateY(15px);transition:.65s ease}
+#giftMessage.show{opacity:1;transform:none}
+@keyframes cakeFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes flameDance{to{transform:rotate(-37deg) scale(.92,1.08)}}
+@keyframes haloBreath{50%{transform:scale(1.12);opacity:.6}}
+@keyframes sparkFloat{50%{translate:0 -13px;opacity:.55}}
+@keyframes giftHover{50%{translate:0 -11px;rotate:0 1 0 4deg}}
+@keyframes rayRotate{to{transform:rotate(360deg)}}
+@media(max-width:520px){.cake-3d{transform:scale(.86) rotateX(9deg) rotateY(-12deg)}.gift-3d{transform:scale(.9) rotateY(-17deg)}.cake-scene,.gift-stage{height:260px}}
+@media(prefers-reduced-motion:reduce){.cake-halo,.cake-3d,.cake-flame,.cake-spark,.gift-rays,.gift-3d,.gift-glints{animation:none!important}}
+</style></head>
 
 <body>
 
@@ -936,26 +975,22 @@ body[data-experience-mode="premium"] .screen .admin-step-background{filter:satur
 <!-- PAGE 3 -->
 
 <section id="cake" class="screen party-bg">
- <div class="content">
-  <h1>Make A Wish! 🎂</h1>
-  <p class="subtitle">डोळे बंद कर... मनात एक इच्छा माग!</p>
-
-  <div class="cake" id="cakeArt">
-   <div class="cake-bottom"></div>
-   <div class="cake-top"></div>
-   <div class="candle"></div>
-   <div class="flame"></div>
+ <div class="cake-experience content">
+  <div class="scene-eyebrow">A MOMENT MADE FOR YOU <span>✦</span> 03 / 08</div>
+  <h1>Make A Wish</h1>
+  <p class="subtitle">Close your eyes. Make one beautiful wish.</p>
+  <div class="cake-scene" id="cakeArt" role="img" aria-label="A three-dimensional celebration cake with a candle">
+   <div class="cake-halo"></div><div class="cake-spark cake-spark-a">✦</div><div class="cake-spark cake-spark-b">✧</div>
+   <div class="cake-3d">
+    <div class="cake-tier cake-tier-bottom"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cake-tier cake-tier-top"><i></i><i></i><i></i><i></i></div>
+    <div class="cake-drip"></div><div class="cake-candle"><span class="cake-flame"></span></div>
+    <div class="cake-platter"></div>
+   </div>
   </div>
-
-  <p id="cakeMessage" class="subtitle">मेणबत्ती विझवण्यासाठी खाली क्लिक कर ❤️</p>
-
-  <button class="primary-btn" id="blowBtn" onclick="blowCandle()">
-   🌬️ Make A Wish
-  </button>
-
-  <button class="primary-btn" id="cakeNext" style="display:none" onclick="go('balloons')">
-   पुढे चला 💗
-  </button>
+  <p id="cakeMessage" class="subtitle">Make your wish, then gently blow out the candle. ✨</p>
+  <button class="primary-btn" id="blowBtn" onclick="blowCandle()">Blow the candle <span aria-hidden="true">✧</span></button>
+  <button class="primary-btn" id="cakeNext" style="display:none" onclick="go('balloons')">Let the wishes begin <span aria-hidden="true">→</span></button>
  </div>
 </section>
 
@@ -1000,28 +1035,17 @@ body[data-experience-mode="premium"] .screen .admin-step-background{filter:satur
 <!-- PAGE 6 -->
 
 <section id="gift" class="screen party-bg">
- <div class="content">
-  <h1>A Special Gift For You! 🎁</h1>
-  <p class="subtitle">या गिफ्टमध्ये तुझ्यासाठी एक खास सरप्राइज आहे...</p>
-
-  <div class="gift" id="giftBox">
-   <div class="gift-lid"></div>
-   <div class="gift-box"></div>
-   <div class="gift-ribbon">🎀</div>
+ <div class="gift-experience content">
+  <div class="scene-eyebrow">A LITTLE SOMETHING FOR YOU <span>✦</span> 06 / 08</div>
+  <h1>A Gift From The Heart</h1><p class="subtitle">Some surprises are wrapped with love.</p>
+  <div class="gift-stage" id="giftBox">
+   <div class="gift-rays"></div><div class="gift-shadow"></div>
+   <div class="gift-3d"><div class="gift-body"><span class="gift-band"></span><span class="gift-bow">∞</span></div><div class="gift-top"><span class="gift-top-band"></span></div></div>
+   <div class="gift-glints" aria-hidden="true">✦　✧　✦</div>
   </div>
-
-  <button class="primary-btn" id="openGiftBtn" onclick="openGift()">
-   🎁 Open Your Gift
-  </button>
-
-  <div class="gift-message" id="giftMessage">
-   <h2>तू खूप खास आहेस! ❤️</h2>
-   <p id="giftText"></p>
-  </div>
-
-  <button class="primary-btn" id="giftNext" style="display:none" onclick="go('letter')">
-   💌 एक पत्र तुझ्यासाठी
-  </button>
+  <button class="primary-btn" id="openGiftBtn" onclick="openGift()">Unwrap your surprise <span>✧</span></button>
+  <div class="gift-message" id="giftMessage"><h2>A little love, just for you</h2><p id="giftText"></p></div>
+  <button class="primary-btn" id="giftNext" style="display:none" onclick="go('letter')">Open your letter <span>→</span></button>
  </div>
 </section>
 
