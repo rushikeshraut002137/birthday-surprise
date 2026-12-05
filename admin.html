@@ -20,6 +20,7 @@ let selectedBirthdayId = null;
 let selectedSlug = null;
 let steps = [];
 let currentStepIndex = 0;
+let photoUploadQueue = [];
 
 const $ = id => document.getElementById(id);
 
@@ -891,8 +892,8 @@ window.openMedia = async function (id, slug) {
 
 window.uploadPhotos = async function () {
     if (!selectedBirthdayId) { showMessage("Please select a birthday first.", true); return; }
-    const files = Array.from($("photoFiles").files);
-    if (!files.length) { showMessage("Please select photos.", true); return; }
+    const files = [...photoUploadQueue];
+    if (!files.length) { showMessage("Choose photos or tap Add More Photos first.", true); return; }
     if (files.length > 15) { showMessage("Maximum 15 photos at a time.", true); return; }
     if (files.some(file => !file.type.startsWith("image/"))) { showMessage("Only image files are allowed.", true); return; }
 
@@ -921,6 +922,8 @@ window.uploadPhotos = async function () {
             uploadedCount++;
         }
         $("photoFiles").value = "";
+        photoUploadQueue = [];
+        $("photoFileCount").innerText = "Queue cleared. Choose photos or add another batch.";
         showMessage(uploadedCount + " photo(s) uploaded successfully.");
         await loadMedia(selectedBirthdayId);
     } catch (error) {
@@ -1103,6 +1106,19 @@ window.deleteBirthday = async function (id) {
     await loadBirthdays();
     showMessage("Birthday deleted.");
 };
+
+$("photoFiles").addEventListener("change", () => {
+    const incoming = Array.from($("photoFiles").files || []);
+    const known = new Set(photoUploadQueue.map(file => file.name + "|" + file.size + "|" + file.lastModified));
+    for (const file of incoming) {
+        const key = file.name + "|" + file.size + "|" + file.lastModified;
+        if (!known.has(key)) { photoUploadQueue.push(file); known.add(key); }
+    }
+    $("photoFileCount").innerText = photoUploadQueue.length
+        ? photoUploadQueue.length + " photo(s) ready. Tap Choose Photos again to add another batch; Upload Photos sends them all together."
+        : "No photos selected yet.";
+    $("photoFiles").value = "";
+});
 
 checkLogin();
 </script>
