@@ -1453,6 +1453,7 @@ function celebrate(){
 function blowCandle(){
 
  const cake=document.getElementById("cakeArt");
+ if(!cake||cake.classList.contains("blown"))return;
 
  cake.classList.add("blown");
 
@@ -1871,6 +1872,13 @@ loadData();
  if(gift){gift.setAttribute('role','button');gift.setAttribute('tabindex','0');gift.setAttribute('aria-label','Open the surprise gift');gift.addEventListener('click',()=>{if(!gift.classList.contains('open'))openGift()});gift.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!gift.classList.contains('open')){e.preventDefault();openGift()}})}
  const blow=document.getElementById('blowBtn');
  if(blow){blow.addEventListener('keydown',e=>{if(e.key==='Enter')blowCandle()})}
+ const cake=document.getElementById('cakeArt');
+ if(cake){
+  cake.setAttribute('role','button');cake.setAttribute('tabindex','0');
+  cake.setAttribute('aria-label','Tap the cake to make a wish and blow out the candle');
+  cake.addEventListener('click',()=>{if(!cake.classList.contains('blown')&&typeof window.blowCandle==='function')window.blowCandle()});
+  cake.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!cake.classList.contains('blown')){e.preventDefault();window.blowCandle()}});
+ }
 })();
 </script>
 <script type="module" id="three-cake-scene">
