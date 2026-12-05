@@ -1006,6 +1006,24 @@ body[data-experience-mode="premium"] .screen[data-font-family="playful"] .conten
 @keyframes premiumZoom{from{opacity:0;transform:scale(.88);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:none}}
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .screen .content{animation:none!important}}
 </style>
+
+<style id="premium-motion-library-v4">
+@keyframes pCinematic{0%{opacity:0;transform:translateY(24px) scale(.94);filter:blur(12px)}65%{opacity:1;filter:blur(0)}100%{transform:none}}
+@keyframes pFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes pBlurReveal{from{opacity:0;filter:blur(18px);transform:scale(1.04)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes pFlipIn{from{opacity:0;transform:perspective(900px) rotateX(18deg) translateY(24px)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0)}}
+@keyframes pSlideIn{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+body[data-experience-mode="premium"] .screen[data-entrance-effect="cinematic"] .content{animation:pCinematic .95s cubic-bezier(.2,.75,.2,1) both}
+body[data-experience-mode="premium"] .screen[data-entrance-effect="blur"] .content{animation:pBlurReveal 1.05s ease both}
+body[data-experience-mode="premium"] .screen[data-entrance-effect="flip"] .content{animation:pFlipIn .85s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 80%}
+body[data-experience-mode="premium"] .screen[data-entrance-effect="slide"] .content{animation:pSlideIn .7s cubic-bezier(.2,.8,.2,1) both}
+body[data-experience-mode="premium"] .screen[data-entrance-effect="float"] .content{animation:pFloat 4s ease-in-out infinite}
+body[data-experience-mode="premium"] .screen[data-button-style="pill"] .primary-btn{border-radius:999px}
+body[data-experience-mode="premium"] .screen[data-button-style="glass"] .primary-btn{background:#ffffff20;backdrop-filter:blur(18px);border:1px solid #ffffff70}
+body[data-experience-mode="premium"] .screen[data-button-style="solid"] .primary-btn{box-shadow:none;filter:saturate(1.2)}
+body[data-experience-mode="premium"] .screen[data-frame-style="glass"] .content{backdrop-filter:blur(20px);border:1px solid #ffffff55;background:#ffffff12}
+body[data-experience-mode="premium"] .screen[data-frame-style="minimal"] .content{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+</style>
 </head>
 
 <body>
@@ -1414,6 +1432,7 @@ async function loadPremiumPageSettings(birthdayId){
    screen.dataset.motionLevel=st.motion_level||'balanced';
    screen.dataset.entranceEffect=st.entrance_effect||'cinematic';
    screen.dataset.fontFamily=st.font_family||'editorial';
+   screen.dataset.buttonStyle=st.button_style||'glow';screen.dataset.frameStyle=st.frame_style||'cinematic';
    screen.style.setProperty('--experience-accent',st.accent_color||getComputedStyle(document.documentElement).getPropertyValue('--experience-accent'));
    screen.style.setProperty('--page-button-style',st.button_style||'glow');
    screen.style.setProperty('--page-frame-style',st.frame_style||'cinematic');
