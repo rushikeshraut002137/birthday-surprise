@@ -1473,7 +1473,8 @@ textarea{line-height:1.65}
             <h3>Upload Photos (Maximum 15 at a time)</h3>
 
             <input type="file" id="photoFiles"
-                accept="image/*" multiple>
+                accept="image/*" multiple="multiple">
+            <p class="smallNote" id="photoFileCount">Choose photos. If your phone only lets you pick one at a time, tap the picker again to add more; all queued photos upload together.</p>
 
             <button id="photoUploadButton" onclick="uploadPhotos()">
                 Upload Photos
