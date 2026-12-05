@@ -1644,7 +1644,11 @@ loadData();
    el.prepend(v);el.prepend(shade);
   }
   const color=settings.text_color||'#fff';
-  const style=settings.scene_style||'automatic';
+  const requestedStyle=settings.scene_style||'automatic';
+  const sceneOptions=(data&&['child','student'].includes(data.recipient_type))?['playful','cinematic','dreamy','elegant']:['cinematic','dreamy','elegant','playful'];
+  const sceneSeed=String((data&&data.slug)||'birthday')+'|'+step.step_key;
+  const sceneHash=sceneSeed.split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,11);
+  const style=requestedStyle==='automatic'?sceneOptions[sceneHash%sceneOptions.length]:requestedStyle;
   const intensity=settings.motion_level||'balanced';
   if(settings.accent_color&&settings.accent_color!=='#f58bbd')el.style.setProperty('--page-accent',settings.accent_color);
   el.dataset.sceneStyle=style;
