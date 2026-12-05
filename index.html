@@ -1136,6 +1136,48 @@ body[data-experience-mode="premium"] #final .primary-btn{margin-top:18px}
 }
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] #gallery .photo-card{transform:none!important}}
 </style>
+<style id="reference-inspired-art-direction-v1">
+/* Reference-led visual direction: a soft illustrated birthday world and a separate cinematic memory world. */
+body[data-experience-mode="premium"] .screen{isolation:isolate}
+body[data-experience-mode="premium"] .screen:before,
+body[data-experience-mode="premium"] .screen:after{content:"";position:absolute;pointer-events:none;z-index:0}
+body[data-experience-mode="premium"] .screen:before{inset:-12%;opacity:.62;filter:blur(1px);animation:refAtmosphereDrift 18s ease-in-out infinite alternate}
+body[data-experience-mode="premium"] .screen:after{width:clamp(130px,22vw,270px);height:clamp(130px,22vw,270px);right:-7%;top:7%;border-radius:50%;border:1px solid color-mix(in srgb,var(--experience-accent) 34%,transparent);box-shadow:0 0 45px color-mix(in srgb,var(--experience-accent) 18%,transparent),inset 0 0 45px color-mix(in srgb,var(--experience-accent) 10%,transparent);opacity:.45}
+@keyframes refAtmosphereDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1.2%,-1.2%,0) scale(1.035)}}
+/* Storybook: soft, cute, paper-like birthday world inspired by the pastel reference. */
+body[data-experience-mode="premium"][data-premium-theme="storybook"]{--experience-accent:#ee91b5;--experience-secondary:#b98acb;--experience-deep:#fff0f6;--experience-glow:#68445b;background:#fff0f6}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen{color:#68445b;background:radial-gradient(ellipse at 18% 18%,#fff 0 8%,transparent 30%),radial-gradient(ellipse at 86% 82%,#f7c8dc 0 8%,transparent 34%),linear-gradient(145deg,#fff7f7,#f6dce9 58%,#e9dafa)!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen:before{background:radial-gradient(circle at 12% 30%,#fff9 0 3px,transparent 4px),radial-gradient(circle at 84% 24%,#fff9 0 4px,transparent 5px),radial-gradient(circle at 72% 78%,#f4a7c777 0 6px,transparent 7px);background-size:150px 160px,190px 180px,230px 210px;opacity:.9}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen:after{border-color:#e9a8c8;box-shadow:0 0 35px #f3b7d466,inset 0 0 35px #fff9}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .content{background:linear-gradient(145deg,#fffdfb,#fff4f7)!important;border:1px solid #efc4d6!important;border-radius:30px!important;box-shadow:0 20px 55px #a45d7b22, inset 0 1px #fff!important;color:#68445b}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen h1,
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen h2,
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .big-name{color:#985477!important;text-shadow:0 3px 0 #fff,0 8px 24px #e9a8c866!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen p,
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .subtitle{color:#76576b!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .primary-btn,
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen button{background:linear-gradient(120deg,#f28db5,#c69be2)!important;color:#fff!important;border:1px solid #fff!important;box-shadow:0 9px 22px #d77ba644!important;text-transform:none;letter-spacing:.01em}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] #letter .letter{background:#fffaf0!important;border:1px solid #e7c9a6!important;box-shadow:0 15px 36px #8f637322!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] #gallery .photo-card{background:#fff!important;border:7px solid #fff!important;box-shadow:0 12px 28px #8f637333!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] #balloons{background:linear-gradient(160deg,#fff0f6,#e9dcfa)!important}
+/* Love Story: rose-garden glow, softer glass and warm romantic light. */
+body[data-experience-mode="premium"][data-premium-theme="lovestory"] .screen{background:radial-gradient(ellipse at 50% 12%,#7c385b 0,transparent 42%),linear-gradient(155deg,#1d101d,#3b1c35 58%,#100c19)!important}
+body[data-experience-mode="premium"][data-premium-theme="lovestory"] .screen:before{background:radial-gradient(ellipse at 20% 25%,#f5a6c333,transparent 34%),radial-gradient(ellipse at 80% 72%,#d67da833,transparent 38%)}
+body[data-experience-mode="premium"][data-premium-theme="lovestory"] .screen .content{border:1px solid #f4b5d766!important;border-radius:28px!important;background:linear-gradient(145deg,#4b2544dd,#211323e8)!important;box-shadow:0 22px 65px #08030a88,0 0 45px #e88db522!important;backdrop-filter:blur(16px)}
+body[data-experience-mode="premium"][data-premium-theme="lovestory"] .screen .primary-btn{background:linear-gradient(120deg,#ef8db8,#a96ac4)!important;border-radius:999px!important}
+/* Luxe: cinematic night, depth, spotlight and elegant editorial typography. */
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen{background:radial-gradient(ellipse at 50% 38%,#46334d 0,#171321 42%,#05060d 100%)!important}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen:before{background:radial-gradient(ellipse at 50% 48%,#e7c77f22,transparent 25%),linear-gradient(115deg,transparent 35%,#e7c77f0c 50%,transparent 65%);opacity:1}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen:after{width:min(58vw,600px);height:min(58vw,600px);top:50%;right:auto;left:50%;transform:translate(-50%,-50%);border-color:#e7c77f55;box-shadow:0 0 70px #e7c77f16,inset 0 0 90px #e7c77f12;opacity:.7}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen .content{background:linear-gradient(145deg,#171521b8,#080911b8)!important;border:1px solid #e7c77f55!important;border-radius:6px!important;box-shadow:0 28px 90px #000a,0 0 50px #e7c77f12!important;backdrop-filter:blur(10px)}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen h1{letter-spacing:.035em}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen .primary-btn{background:linear-gradient(115deg,#e7c77f,#98784a)!important;color:#17120b!important;border-radius:5px!important;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:600px){
+ body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .content{border-radius:24px!important}
+ body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen:after{width:84vw;height:84vw}
+}
+@media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .screen:before{animation:none!important}}
+</style>
 </head>
 
 <body>
