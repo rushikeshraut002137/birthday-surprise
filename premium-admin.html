@@ -145,17 +145,28 @@ async function reorderGallery(fromId,toId){const from=galleryItems.findIndex(x=>
 }
 window.uploadGalleryPhotos=async()=>{
  if(!selected)return say('Choose a celebration first.',true);
- const files=[...($('galleryFiles').files||[])];if(!files.length)return say('Select one or more gallery photos first.',true);
- if(files.some(f=>!f.type.startsWith('image/')))return say('Gallery accepts image files only. Background videos belong in the page background uploader.',true);
- if(files.some(f=>f.size>35*1024*1024))return say('Each photo must be under 35 MB.',true);
+ const files=[...($('galleryFiles').files||[])];
+ if(!files.length)return say('Select one or more photos. On Android, use multi-select in the picker or upload photos in separate batches.',true);
+ const invalid=files.filter(f=>!f.type.startsWith('image/'));if(invalid.length)return say('Gallery accepts image files only. Background videos use the page background uploader.',true);
+ const tooLarge=files.filter(f=>f.size>35*1024*1024);if(tooLarge.length)return say('Each photo must be under 35 MB: '+tooLarge.map(f=>f.name).join(', '),true);
  const existing=await db.from('birthday_media').select('id',{count:'exact',head:true}).eq('birthday_id',selected.id).eq('media_type','photo');
- if(existing.error)return say('Could not check gallery: '+existing.error.message,true);let order=existing.count||0;
- for(const f of files){const ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();const path='premium-gallery/'+selected.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;say('Uploading '+f.name+'…');
-  const up=await db.storage.from('birthday-photos').upload(path,f,{upsert:false,contentType:f.type});if(up.error)return say('Photo upload failed: '+up.error.message,true);
+ if(existing.error)return say('Could not check gallery: '+existing.error.message,true);
+ let order=existing.count||0,success=0;const failures=[];
+ for(let i=0;i<files.length;i++){
+  const f=files[i],ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();
+  const path='premium-gallery/'+selected.id+'/'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  say('Uploading photo '+(i+1)+' of '+files.length+': '+f.name);
+  const up=await db.storage.from('birthday-photos').upload(path,f,{upsert:false,contentType:f.type});
+  if(up.error){failures.push(f.name+': '+up.error.message);continue;}
   const url=db.storage.from('birthday-photos').getPublicUrl(up.data.path).data.publicUrl;
-  const ins=await db.from('birthday_media').insert({birthday_id:selected.id,media_type:'photo',file_url:url,file_name:f.name,display_order:++order});if(ins.error)return say('Photo uploaded but gallery record failed: '+ins.error.message,true);
+  const ins=await db.from('birthday_media').insert({birthday_id:selected.id,media_type:'photo',file_url:url,file_name:f.name,display_order:++order});
+  if(ins.error){failures.push(f.name+': uploaded but database record failed — '+ins.error.message);continue;}
+  success++;
  }
- $('galleryFiles').value='';await loadGalleryPhotos();say(files.length+' gallery photo(s) uploaded successfully.');
+ $('galleryFiles').value='';$('galleryFileCount').textContent='You can select multiple photos together, or upload another batch later.';
+ await loadGalleryPhotos();
+ if(failures.length)say(success+' of '+files.length+' photos saved. '+failures.join(' | '),true);
+ else say('All '+success+' gallery photos uploaded successfully.');
 };
 
 async function loadMusicSettings(){
