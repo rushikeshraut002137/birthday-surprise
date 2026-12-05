@@ -1262,7 +1262,7 @@ async function loadData(){
     kudoboard:['#a9d6c5','#648f80','#101d1a','#effff8'],
     storybook:['#d9b1ed','#86659d','#171124','#fbf2ff']
    };
-   const premiumPalette=premiumPalettes[String(data.theme||'royal').toLowerCase()]||premiumPalettes.royal;
+   const premiumPalette=premiumPalettes[String(data.theme||'luxe').toLowerCase()]||premiumPalettes.luxe;
    const root=document.documentElement;
    root.style.setProperty('--experience-accent',premiumPalette[0]);
    root.style.setProperty('--experience-secondary',premiumPalette[1]);
@@ -2287,6 +2287,21 @@ body[data-experience-mode="premium"][data-premium-theme="storybook"] .premium-au
 @keyframes premiumAtmosphere{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,-1.5%,0) scale(1.04)}}
 @keyframes premiumBubbles{from{transform:translateY(1%)}to{transform:translateY(-3%)}}
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .premium-auto-scene:before,body[data-experience-mode="premium"] .premium-auto-scene:after{animation:none!important}}
+</style>
+
+<style id="screen-visibility-safety-fix">
+/* Fail-safe: every active experience page must remain readable even if an animation library fails. */
+.screen.active{display:flex!important;opacity:1!important;visibility:visible!important;}
+.screen.active>.content,.screen.active>.reveal-content,.screen.active>.cinematic-content,
+.screen.active>.cake-experience,.screen.active>.gift-experience,
+.screen.active .content,.screen.active .reveal-content,.screen.active .cinematic-content{
+ visibility:visible!important;opacity:1!important;
+}
+.screen.active .content h1,.screen.active .content h2,.screen.active .content p,
+.screen.active .reveal-content h1,.screen.active .reveal-content p{visibility:visible!important;}
+.screen.active .admin-step-background{z-index:0!important;}
+.screen.active .content,.screen.active .reveal-content,.screen.active .cinematic-content{position:relative;z-index:2;}
+@media(max-width:520px){.screen.active{padding:16px 12px!important}.screen.active .content,.screen.active .reveal-content{max-height:100%;overflow-y:auto;overscroll-behavior:contain}}
 </style>
 </body>
  </html>
