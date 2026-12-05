@@ -1892,7 +1892,7 @@ loadData();
   });
   enabled.sort((a,b)=>a.order-b.order);
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
-  if(enabled[0])$(enabled[0].id)?.classList.add('active');
+  if(enabled[0])show(enabled[0].id);
  }
  let tries=0;
  const timer=setInterval(async()=>{
