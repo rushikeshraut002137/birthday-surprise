@@ -1753,7 +1753,7 @@ loadData();
    el.style.backgroundImage='linear-gradient('+imageShade+','+imageShade+'),url("'+url.replace(/["\\]/g,'')+'")';
    el.style.backgroundSize='cover';el.style.backgroundPosition='center';
   }else if(type==='video'&&url){
-   const v=document.createElement('video');v.className='admin-step-background';v.src=url;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
+   const v=document.createElement('video');v.className='admin-step-background';v.src=url;v.autoplay=false;v.muted=true;v.loop=true;v.playsInline=true;v.preload='metadata';
    Object.assign(v.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',zIndex:'0',pointerEvents:'none'});
    const overlay=settings.overlay_strength||'medium';
    const shadeColor=overlay==='light'?'#09081733':overlay==='strong'?'#05040bcc':'#09081777';
@@ -1831,7 +1831,7 @@ loadData();
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
   target.classList.add('active');
   // Run only the active page's uploaded background video to conserve mobile data and battery.
-  document.querySelectorAll('.admin-step-background video').forEach(video=>{
+  document.querySelectorAll('video.admin-step-background').forEach(video=>{
    if(target.contains(video)){const play=video.play();if(play&&play.catch)play.catch(()=>{});}
    else video.pause();
   });
