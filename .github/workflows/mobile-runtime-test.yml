@@ -124,7 +124,8 @@ jobs:
               assert(letterText && letterText.trim().length>0,'Letter content is empty');
               await page.locator('#letter button.primary-btn').tap();
               await page.locator('#final.active').waitFor({state:'visible',timeout:10000});
-              assert(await page.locator('#finalName').isVisible(),'Final recipient name is not visible');
+              await page.locator('#finalName').waitFor({state:'visible',timeout:5000});
+    assert(await page.locator('#finalName').isVisible(),'Final recipient name is not visible');
               console.log('PASS: Gallery → Gift opening → Letter → Final celebration');
 
               const restUrl = process.env.SUPABASE_URL +
