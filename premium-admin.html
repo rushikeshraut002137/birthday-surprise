@@ -75,7 +75,7 @@ let librarySelection='lovestory';
 function renderThemeLibrary(){
  const filter=$('themeFilter')?.value||'all';
  const items=themeLibrary.filter(item=>filter==='all'||item.group===filter);
- $('themeCards').innerHTML=items.map(item=>{const t=themes[item.id];return '<button type="button" class="theme-card '+(librarySelection===item.id?'active':'')+'" onclick="selectLibraryTheme(\\''+item.id+'\\')"><div class="theme-swatch" style="--sw1:'+t.bg+';--sw2:'+t.second+';--sw3:'+t.accent+'"></div><div class="theme-card-copy"><b>'+escape(t.label)+'</b><small>'+escape(item.group)+'</small></div></button>';}).join('');
+ $('themeCards').innerHTML=items.map(item=>{const t=themes[item.id];return '<button type="button" class="theme-card '+(librarySelection===item.id?'active':'')+'" onclick="selectLibraryTheme(\''+item.id+'\')"><div class="theme-swatch" style="--sw1:'+t.bg+';--sw2:'+t.second+';--sw3:'+t.accent+'"></div><div class="theme-card-copy"><b>'+escape(t.label)+'</b><small>'+escape(item.group)+'</small></div></button>';}).join('');
  const item=themeLibrary.find(x=>x.id===librarySelection)||themeLibrary[0],t=themes[item.id];
  $('selectedThemeLabel').textContent=t.label+' · '+item.group;$('themePreviewTitle').textContent=t.label;$('themePreviewDesc').textContent=item.desc;
  $('themePreview').style.setProperty('--theme-bg',t.bg);$('themePreview').style.setProperty('--theme-accent',t.accent);$('themePreview').style.setProperty('--theme-text',t.text);$('applyThemeBtn').disabled=false;
