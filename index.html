@@ -2028,5 +2028,37 @@ body[data-occasion="fathers_day"] #final .final-teddy{filter:drop-shadow(0 0 26p
   );
  };
 })();
-</script></body>
+</script><script id="occasion-music-cues">
+(()=>{
+ const cues={
+  birthday:{label:"Birthday celebration"},
+  anniversary:{label:"Anniversary"},
+  love_anniversary:{label:"Love anniversary"},
+  congratulations:{label:"Congratulations"},
+  achievement:{label:"Achievement"},
+  mothers_day:{label:"Mother's Day"},
+  fathers_day:{label:"Father's Day"},
+  wedding:{label:"Wedding"},
+  special_wishes:{label:"Special wishes"}
+ };
+ const applyCue=()=>{
+  const occasion=String((window.data&&data.occasion)||'birthday').toLowerCase();
+  const panel=document.getElementById('musicPanel');
+  if(!panel)return;
+  const cue=cues[occasion]||cues.birthday;
+  panel.dataset.occasion=occasion;
+  const icon=panel.querySelector('.music-icon');
+  if(icon)icon.textContent=occasion.includes('anniversary')||occasion==='wedding'?'♫':occasion.includes('congrat')||occasion==='achievement'?'✦':'♪';
+  const audio=document.getElementById('birthdayMusic');
+  if(audio)audio.setAttribute('aria-label',cue.label+' background music');
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyCue,{once:true});else applyCue();
+ const originalSetup=window.setupMusic;
+ if(typeof originalSetup==='function')window.setupMusic=function(url){originalSetup(url);applyCue()};
+})();
+</script>
+<style id="occasion-music-cues-style">
+.music-panel[data-occasion*="anniversary"],.music-panel[data-occasion="wedding"]{border-color:#f2bfd9;box-shadow:0 8px 30px #e48dbb33}
+.music-panel[data-occasion="achievement"],.music-panel[data-occasion="congratulations"]{border-color:#f5d99a;box-shadow:0 8px 30px #f5d99a33}
+</style></body>
  </html>
