@@ -60,7 +60,7 @@ window.openPage=async n=>{index=n;const row=current();if(!row)return;
  $('enabled').checked=row.is_enabled!==false;$('file').value='';
  document.querySelectorAll('.page-chip').forEach((b,i)=>b.classList.toggle('active',i===n));
  updatePreview();};
-function collect(){const old=current(),t=themes[theme];return {...old,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),body:$('body').value.trim(),button_text:$('buttonText').value.trim()||'Continue',background_type:$('bgType').value,background_url:$('bgUrl').value.trim(),is_enabled:$('enabled').checked,display_order:index+1,settings:{...(old.settings||{}),premium:true,theme_id:theme,text_color:$('textColor').value,background_color:$('bgColor').value,motion_level:$('motion').value,button_style:$('buttonStyle').value,frame_style:$('frame').value,scene_style:t.scene,accent_color:t.accent,secondary_color:t.second}};}
+function collect(){const old=current(),t=themes[theme];return {...old,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),body:$('body').value.trim(),button_text:$('buttonText').value.trim()||'Continue',background_type:$('bgType').value,background_url:$('bgUrl').value.trim(),is_enabled:$('enabled').checked,display_order:index+1,settings:{...(old.settings||{}),premium:true,premium_configured:true,theme_id:theme,text_color:$('textColor').value,background_color:$('bgColor').value,motion_level:$('motion').value,button_style:$('buttonStyle').value,frame_style:$('frame').value,scene_style:t.scene,accent_color:t.accent,secondary_color:t.second}};}
 window.savePage=async()=>{
  if(!selected)return say('Choose a celebration first.',true);
  const row=collect();const {data,error}=await db.from('birthday_steps').update({title:row.title,subtitle:row.subtitle,body:row.body,button_text:row.button_text,background_type:row.background_type,background_url:row.background_url,is_enabled:row.is_enabled,display_order:row.display_order,settings:row.settings,updated_at:new Date().toISOString()}).eq('id',row.id).select().single();
@@ -90,7 +90,7 @@ function updatePreview(){
  $('previewBtn').textContent=$('buttonText').value||'Continue';$('preview').dataset.button=$('buttonStyle').value;$('preview').style.borderColor=t.accent;
 }
 function renderProgress(){
- let done=0;pages.forEach((p,n)=>{const row=steps.find(x=>x.step_key===p[0]||x.step_type===p[0]);const ok=!!(row&&row.title&&row.button_text&&row.is_enabled!==false);if(ok)done++;const el=$('state-'+n);if(el)el.textContent=ok?'✓':'○';});
+ let done=0;pages.forEach((p,n)=>{const row=steps.find(x=>x.step_key===p[0]||x.step_type===p[0]);const ok=!!(row&&row.settings&&row.settings.premium_configured===true&&row.is_enabled!==false);if(ok)done++;const el=$('state-'+n);if(el)el.textContent=ok?'✓':'○';});
  $('progressText').textContent=done+' / 8 pages configured';$('progressFill').style.width=(done/8*100)+'%';
  $('ready').textContent=done===8?'All eight pages are configured. Review the preview, then publish.':(8-done)+' pages still need attention.';
 }
