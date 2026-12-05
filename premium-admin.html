@@ -47,7 +47,7 @@ window.createPremium=async()=>{
 };
 window.chooseCelebration=async()=>{
  selected=birthdays.find(b=>String(b.id)===$('celebration').value);if(!selected)return;
- theme=themes[selected.theme]?'selected':(selected.theme_mode==='premium'&&themes[selected.theme]?selected.theme:'royal');
+ theme=(selected.theme_mode==='premium'&&themes[selected.theme])?selected.theme:'royal';
  $('theme').value=theme;
  const {data,error}=await db.from('birthday_steps').select('*').eq('birthday_id',selected.id).order('display_order',{ascending:true});
  if(error){say('Page settings could not load: '+error.message,true);return;}
