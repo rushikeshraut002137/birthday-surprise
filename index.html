@@ -1491,16 +1491,18 @@ function blowCandle(){
    if(typeof confetti!=='undefined')confetti({particleCount:90,spread:80,origin:{y:.65}});
   }
  }
- function connectAt(x,y){
-  const hit=document.elementFromPoint(x,y)?.closest('.wish-star');
-  if(!hit||!stage.contains(hit))return;
-  const i=Number(hit.dataset.star);
+ function connectIndex(i){
   if(connected.includes(i)||i!==connected.length)return;
   connected.push(i);
   draw();
   const message=document.getElementById('balloonMessage');
   if(connected.length<4)message.textContent=messages[connected.length-1];
   else finish();
+ }
+ function connectAt(x,y){
+  const hit=document.elementFromPoint(x,y)?.closest('.wish-star');
+  if(!hit||!stage.contains(hit))return;
+  connectIndex(Number(hit.dataset.star));
  }
  stage.addEventListener('pointerdown',e=>{
   const hit=e.target.closest('.wish-star');if(!hit)return;
@@ -1516,12 +1518,7 @@ function blowCandle(){
  // Accessible tap fallback: users can connect the constellation one star at a time.
  // Drag-to-connect remains available; already connected stars are ignored.
  stars.forEach((star,index)=>{
-  star.addEventListener('click',()=>{
-   if(connected.includes(index)||index!==connected.length)return;
-   const rect=star.getBoundingClientRect();
-   connectAt(rect.left+rect.width/2,rect.top+rect.height/2);
-   if(connected.length===4)finish();
-  });
+  star.addEventListener('click',()=>connectIndex(index));
  });
  draw();
 })();
