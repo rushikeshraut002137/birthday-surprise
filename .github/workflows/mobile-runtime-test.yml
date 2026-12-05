@@ -106,16 +106,8 @@ jobs:
 
               const stage = page.locator('#wishStage');
               const stars = page.locator('#wishStage .wish-star');
-              const box = await stage.boundingBox();
-              const points = [];
-              for (let i=0;i<4;i++) {
-                const b = await stars.nth(i).boundingBox();
-                points.push({x:b.x+b.width/2,y:b.y+b.height/2});
-              }
-              await page.mouse.move(points[0].x,points[0].y);
-              await page.mouse.down();
-              for (let i=1;i<4;i++) await page.mouse.move(points[i].x,points[i].y,{steps:8});
-              await page.mouse.up();
+              // Exercise the mobile-friendly tap fallback (one star at a time).
+              for (let i=0;i<4;i++) await stars.nth(i).tap();
               await page.locator('#wishStage.complete').waitFor({state:'attached',timeout:5000});
               await page.locator('#balloonNext').waitFor({state:'visible',timeout:5000});
               await page.locator('#gallery.active').waitFor({state:'visible',timeout:10000});
