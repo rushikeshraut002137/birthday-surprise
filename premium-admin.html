@@ -87,7 +87,8 @@ window.applyLibraryTheme=async()=>{
  if(selected){const {error}=await db.from('birthdays').update({theme_mode:'premium',theme}).eq('id',selected.id);if(error)return say('Theme could not be applied: '+error.message,true);selected.theme=theme;selected.theme_mode='premium';}
  say(themes[theme].label+' theme selected. Save the page settings to apply it throughout the experience.');
 };
-$('themeFilter').addEventListener('change',renderThemeLibrary);\nwindow.chooseCelebration=async()=>{
+$('themeFilter').addEventListener('change',renderThemeLibrary);
+window.chooseCelebration=async()=>{
  selected=birthdays.find(b=>String(b.id)===$('celebration').value);if(!selected)return;
  theme=(selected.theme_mode==='premium'&&themes[selected.theme])?selected.theme:'lovestory';librarySelection=theme;renderThemeLibrary();
  $('theme').value=theme;
