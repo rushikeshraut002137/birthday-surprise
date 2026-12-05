@@ -1488,7 +1488,7 @@ textarea{line-height:1.65}
 
             <h3>Upload Photos (Maximum 15 at a time)</h3>
 
-            <input type="file" id="photoFiles" name="photos[]" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple aria-label="Select up to 15 photos" onchange="this.multiple=true">
+            <input type="file" id="photoFiles" name="photos[]" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple aria-label="Select up to 15 photos" onclick="this.multiple=true">
             <p class="smallNote" id="photoFileCount">Select up to 15 photos together. In the Android picker, tap the selection circles/checkmarks on each photo, then tap Done. If multi-select is unavailable in that picker, use Browse / Files and select multiple images.</p>
 
             <button id="photoUploadButton" onclick="uploadPhotos()">
