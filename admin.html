@@ -1112,10 +1112,10 @@ $("photoFiles").addEventListener("change", () => {
     const known = new Set(photoUploadQueue.map(file => file.name + "|" + file.size + "|" + file.lastModified));
     for (const file of incoming) {
         const key = file.name + "|" + file.size + "|" + file.lastModified;
-        if (!known.has(key)) { photoUploadQueue.push(file); known.add(key); }
+        if (!known.has(key) && photoUploadQueue.length < 15) { photoUploadQueue.push(file); known.add(key); }
     }
     $("photoFileCount").innerText = photoUploadQueue.length
-        ? photoUploadQueue.length + " photo(s) ready. Tap Choose Photos again to add another batch; Upload Photos sends them all together."
+        ? photoUploadQueue.length + " / 15 photos ready. You can select more until 15; Upload Photos sends them all together."
         : "No photos selected yet.";
     $("photoFiles").value = "";
 });
@@ -1488,9 +1488,8 @@ textarea{line-height:1.65}
 
             <h3>Upload Photos (Maximum 15 at a time)</h3>
 
-            <input type="file" id="photoFiles"
-                accept="image/*" multiple="multiple">
-            <p class="smallNote" id="photoFileCount">Choose photos. If your phone only lets you pick one at a time, tap the picker again to add more; all queued photos upload together.</p>
+            <input type="file" id="photoFiles" name="photos[]" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple aria-label="Select up to 15 photos" onchange="this.multiple=true">
+            <p class="smallNote" id="photoFileCount">Select up to 15 photos together. In the Android picker, tap the selection circles/checkmarks on each photo, then tap Done. If multi-select is unavailable in that picker, use Browse / Files and select multiple images.</p>
 
             <button id="photoUploadButton" onclick="uploadPhotos()">
                 Upload Photos
