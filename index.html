@@ -1974,14 +1974,16 @@ loadData();
  const pointer={x:-1000,y:-1000};
  function resize(){
   // Cap canvas resolution and particle count to keep mid-range phones smooth.
-  const dpr=Math.min(window.devicePixelRatio||1,1.35);
+  const dpr=Math.min(window.devicePixelRatio||1,1.1);
   width=canvas.clientWidth;height=canvas.clientHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(72,Math.max(28,Math.round(width*height/19000)));
+  const count=Math.min(38,Math.max(16,Math.round(width*height/32000)));
   particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.5+.35,a:Math.random()*.55+.18,speed:Math.random()*.22+.06,phase:Math.random()*6.28,hue:Math.random()>.72?285:42}));
  }
+ const isWelcomeActive=()=>!!document.getElementById('welcome')?.classList.contains('active');
  function draw(){
+  if(document.hidden||!isWelcomeActive()){raf=0;return;}
   ctx.clearRect(0,0,width,height);const t=performance.now()*.00035;
   for(const p of particles){
    if(!reduce){p.y-=p.speed;if(p.y<-5){p.y=height+5;p.x=Math.random()*width;}}
@@ -1990,15 +1992,17 @@ loadData();
    if(dist<100&&!reduce){p.x+=dx/(dist||1)*.45;p.y+=dy/(dist||1)*.45;}
    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
    ctx.fillStyle=p.hue===42?'rgba(255,222,166,'+(p.a*pulse)+')':'rgba(220,190,255,'+(p.a*pulse)+')';
-   ctx.shadowBlur=8;ctx.shadowColor=ctx.fillStyle;ctx.fill();
+   ctx.shadowBlur=3;ctx.shadowColor=ctx.fillStyle;ctx.fill();
   }
-  ctx.shadowBlur=0;if(!reduce)raf=requestAnimationFrame(draw);
+  ctx.shadowBlur=0;if(!reduce&&isWelcomeActive()&&!document.hidden)raf=requestAnimationFrame(draw);else raf=0;
  }
- resize();draw();
- window.addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();if(!reduce)draw();},{passive:true});
+ resize();if(isWelcomeActive())draw();
+ const welcome=document.getElementById('welcome');
+ if(welcome)new MutationObserver(()=>{if(isWelcomeActive()&&!document.hidden&&!raf&&!reduce)draw();else if(!isWelcomeActive()&&raf){cancelAnimationFrame(raf);raf=0;}}).observe(welcome,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=0;resize();if(!reduce&&isWelcomeActive()&&!document.hidden)draw();},{passive:true});
  canvas.parentElement.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;},{passive:true});
  canvas.parentElement.addEventListener('pointerleave',()=>{pointer.x=pointer.y=-1000;},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduce)draw();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!reduce&&isWelcomeActive()&&!raf)draw();});
 })();
 </script>
 
@@ -2077,10 +2081,14 @@ window.addEventListener('load',()=>{
   const flame=new T.Mesh(new T.SphereGeometry(.13,16,12),new T.MeshBasicMaterial({color:0xffa43a}));flame.scale.set(.72,1.5,.72);flame.position.y=2.68;cake.add(flame);
   const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};
   const observer=new ResizeObserver(resize);observer.observe(host);
-  let raf=0,visible=true;
-  const draw=()=>{if(!visible)return;cake.rotation.y=Math.sin(performance.now()*.00035)*.12;flame.scale.y=1.35+Math.sin(performance.now()*.008)*.16;renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
-  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible&&!raf)draw();else{cancelAnimationFrame(raf);raf=0}});
-  draw();
+  let raf=0;
+  const isCakeActive=()=>!document.hidden&&!!document.getElementById('cake')?.classList.contains('active');
+  const draw=()=>{if(!isCakeActive()){raf=0;return;}cake.rotation.y=Math.sin(performance.now()*.00035)*.12;flame.scale.y=1.35+Math.sin(performance.now()*.008)*.16;renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
+  const syncCakeRender=()=>{if(isCakeActive()&&!raf)draw();else if(!isCakeActive()&&raf){cancelAnimationFrame(raf);raf=0;}};
+  document.addEventListener('visibilitychange',syncCakeRender);
+  const cakeScreen=document.getElementById('cake');
+  if(cakeScreen)new MutationObserver(syncCakeRender).observe(cakeScreen,{attributes:true,attributeFilter:['class']});
+  syncCakeRender();
   host.addEventListener('animationend',e=>{if(e.target===host&&host.classList.contains('blown')){flame.visible=false;candle.visible=false}});
   const originalBlow=window.blowCandle;
   window.blowCandle=function(){originalBlow();flame.visible=false;candle.visible=false};
