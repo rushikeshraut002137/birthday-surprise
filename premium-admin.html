@@ -224,6 +224,7 @@ window.uploadBackground=async()=>{
 };
 function updatePreview(){
  const t=themes[$('theme').value]||themes.lovestory;
+ $('preview').dataset.theme=$('theme').value||theme;
  $('preview').style.setProperty('--p-accent',$('textColor').value||t.text);$('preview').style.setProperty('--p-bg',$('bgColor').value||t.bg);
  $('previewTitle').textContent=$('title').value||'Your special moment';$('previewSub').textContent=$('subtitle').value||'A little magic, made just for you';
  $('previewBtn').textContent=$('buttonText').value||'Continue';$('preview').dataset.button=$('buttonStyle').value;$('preview').style.borderColor=t.accent;
@@ -277,7 +278,19 @@ renderThemeLibrary();init();
 .preset-grid button{min-height:72px;border:1px solid #ffffff35;border-radius:12px;color:white;font-weight:700;background:var(--swatch);text-shadow:0 2px 8px #000;box-shadow:inset 0 -20px 30px #0003}
 .preset-grid button.selected{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:520px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-subtabs button{padding:9px 12px;font-size:12px}}
-</style></head><body><main class="shell">
+</style><style id="studio-global-theme-preview">
+#preview{--p-accent:#d9b1ed;--p-bg:#171124;position:relative;isolation:isolate;overflow:hidden;border-radius:28px;transition:background .35s,border-radius .35s,box-shadow .35s}
+#preview:before{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb,var(--p-accent) 55%,transparent);border-radius:inherit;pointer-events:none;z-index:0}
+#preview .preview-inner{position:relative;z-index:1;padding:28px}
+#preview h2{color:var(--p-accent);font-family:Georgia,serif;letter-spacing:.02em}
+#preview button{border:1px solid color-mix(in srgb,var(--p-accent) 70%,transparent);border-radius:999px;padding:12px 24px;background:linear-gradient(120deg,var(--p-accent),color-mix(in srgb,var(--p-accent) 40%,#302044));color:white;box-shadow:0 8px 26px color-mix(in srgb,var(--p-accent) 30%,transparent)}
+#preview[data-theme="wednesday"]{border-radius:8px!important;filter:contrast(1.08)}
+#preview[data-theme="storybook"]{border-radius:8px 28px 8px 28px!important}
+#preview[data-theme="minimalist"]{border-radius:4px!important;box-shadow:none!important}
+#preview[data-theme="kudoboard"]{border-radius:32px!important;border-style:dashed!important}
+#preview[data-theme="luxe"]{border-radius:4px!important;border-top:2px solid var(--p-accent)!important}
+</style>
+</head><body><main class="shell">
 <section id="login" class="panel" hidden><div class="badge">PRIVATE STUDIO</div><h1>Premium Admin</h1><p class="muted">Sign in with your existing admin account.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div><button class="btn" onclick="login()">Sign in</button><div id="notice" class="notice"></div></section>
 <section id="studio" hidden>
 <header class="brand"><div><small>CELEBRATION EXPERIENCE · CREATOR STUDIO</small><h1>Premium Studio</h1><p class="muted">One page at a time. Your eight-screen luxury experience.</p></div><div><span class="badge">PREMIUM</span> <button class="btn secondary" onclick="logout()">Sign out</button></div></header>
