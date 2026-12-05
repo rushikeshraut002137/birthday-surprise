@@ -81,12 +81,12 @@ function collect(){const old=current(),t=themes[theme];return {...old,title:$('t
 window.savePage=async()=>{
  if(!selected)return say('Choose a celebration first.',true);
  const row=collect();const {data,error}=await db.from('birthday_steps').update({title:row.title,subtitle:row.subtitle,body:row.body,button_text:row.button_text,background_type:row.background_type,background_url:row.background_url,is_enabled:row.is_enabled,display_order:row.display_order,settings:row.settings,updated_at:new Date().toISOString()}).eq('id',row.id).select().single();
- if(error)return say('Save failed: '+error.message,true);
+ if(error){say('Save failed: '+error.message,true);return false;}
  const themeSave=await db.from('birthdays').update({theme_mode:'premium',theme}).eq('id',selected.id);
- if(themeSave.error)return say('Page saved, but theme selection failed: '+themeSave.error.message,true);
+ if(themeSave.error){say('Page saved, but theme selection failed: '+themeSave.error.message,true);return false;}
  selected.theme=theme;selected.theme_mode='premium';
- steps=steps.map(x=>x.id===row.id?data:x);dirty.delete(index);renderProgress();say(pages[index][1]+' saved successfully.');};
-window.saveAndNext=async()=>{await savePage();if(index<7)await openPage(index+1);};
+ steps=steps.map(x=>x.id===row.id?data:x);dirty.delete(index);renderProgress();say(pages[index][1]+' saved successfully.');return true;};
+window.saveAndNext=async()=>{await savePage();if(!dirty.has(index)&&index<7)await openPage(index+1);};
 window.uploadBackground=async()=>{
  const f=$('file').files[0];if(!f||!selected)return say('Choose a video or image first.',true);
  const isVideo=f.type.startsWith('video/'),bucket=isVideo?'birthday-videos':'birthday-photos';
@@ -118,7 +118,18 @@ function renderProgress(){
  $('ready').textContent=done===8?'All eight pages are saved. Review the pages, then publish.':(8-done)+' pages still need to be saved. The public site will not be marked complete yet.';
 }
 ['title','subtitle','body','buttonText','bgUrl','bgType','textColor','bgColor','motion','buttonStyle','frame','theme','enabled'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{dirty.add(index);updatePreview();});el.addEventListener('change',()=>{dirty.add(index);updatePreview();});});
-window.publish=async()=>{if(!selected)return say('Choose a celebration first.',true);for(let n=0;n<8;n++){await openPage(n);if(!$('title').value.trim())return say('Add a heading for '+pages[n][1]+' before publishing.',true);await savePage();if(!current().settings?.premium_configured)return say('Could not save '+pages[n][1]+'. Fix the error before publishing.',true);}renderProgress();say('All eight Premium page settings have been saved.');$('publicLink').textContent=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;$('publicLink').href=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;};
+window.publish=async()=>{
+ if(!selected)return say('Choose a celebration first.',true);
+ for(let n=0;n<8;n++){
+  await openPage(n);
+  if(!$('title').value.trim())return say('Add a heading for '+pages[n][1]+' before publishing.',true);
+  const saved=await savePage();
+  if(saved===false||!current().settings?.premium_configured)return say('Could not save '+pages[n][1]+'. Fix the error before publishing.',true);
+ }
+ renderProgress();say('All eight Premium page settings have been saved.');
+ $('publicLink').textContent=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;
+ $('publicLink').href=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;
+};
 init();
 </script>
 <style>
