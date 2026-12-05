@@ -106,7 +106,7 @@ jobs:
 
               const stage = page.locator('#wishStage');
               const stars = page.locator('#wishStage .wish-star');
-              // Exercise the mobile-friendly tap fallback (one star at a time).
+              // Tap fallback is the most robust mobile interaction path.
               for (let i=0;i<4;i++) await stars.nth(i).tap();
               await page.locator('#wishStage.complete').waitFor({state:'attached',timeout:5000});
               await page.locator('#balloonNext').waitFor({state:'visible',timeout:5000});
