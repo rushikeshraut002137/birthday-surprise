@@ -1135,7 +1135,14 @@ async function loadData(){
  const slug = params.get("slug");
 
  if(!slug){
-  document.getElementById("personName").textContent="Special Person";
+  // Base URL is a safe demo preview: never leave the Letter or Gift screen blank.
+  const previewName="Special Person";
+  document.getElementById("personName").textContent=previewName;
+  document.getElementById("finalName").textContent=previewName;
+  document.getElementById("letterName").textContent=previewName;
+  document.getElementById("greeting").textContent="A beautiful surprise is waiting for someone special. ✨";
+  document.getElementById("letterText").textContent="This little experience is a preview. Add a celebration from the Admin Panel to personalise the name, memories and message. Until then, imagine this note written especially for you. ❤️";
+  document.getElementById("giftText").textContent="A little bundle of happiness, made just for you. This is sample preview content. ❤️";
   showEmptyGallery();
   return;
  }
@@ -1199,7 +1206,9 @@ async function loadData(){
 
   document.getElementById("greeting").textContent =
    "तुमचं Surprise तयार होत आहे...";
-
+  document.getElementById("letterName").textContent="Special Person";
+  document.getElementById("letterText").textContent="Your special message will appear here once this celebration is connected.";
+  document.getElementById("giftText").textContent="A little surprise is being prepared for you. ❤️";
   showEmptyGallery();
  }
 }
