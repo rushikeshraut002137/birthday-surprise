@@ -17,7 +17,7 @@ const themes={
  floral:{label:'Floral Garden',accent:'#e8a8c1',second:'#759c79',bg:'#17201b',text:'#fff4f5',scene:'playful'}
 };
 let user=null,birthdays=[],selected=null,steps=[],index=0,theme='royal',dirty=new Set();
-const say=(msg,bad=false)=>{ $('notice').textContent=msg;$('notice').style.color=bad?'#ff9caa':'#a7f3d0'; };
+const say=(msg,bad=false)=>{ const target=$('studioNotice')&&!$('studio').hidden?$('studioNotice'):$('notice');target.textContent=msg;target.style.color=bad?'#ff9caa':'#a7f3d0'; };
 function escape(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function init(){
  const {data:{session}}=await db.auth.getSession();
@@ -153,6 +153,6 @@ init();
 <div class="row"><div class="field"><label>Typography</label><select id="fontFamily"><option value="editorial">Luxury Editorial</option><option value="modern">Modern Sans</option><option value="romantic">Romantic Script</option><option value="playful">Playful Rounded</option></select></div><div class="field"><label>Video / Image Overlay</label><select id="overlay"><option value="light">Light</option><option value="medium">Medium</option><option value="strong">Strong</option></select></div></div>
 <div class="field"><label>Page entrance effect</label><select id="entrance"><option value="cinematic">Cinematic Reveal</option><option value="fade">Soft Fade</option><option value="rise">Rise & Glow</option><option value="zoom">Depth Zoom</option><option value="none">No Entrance</option></select></div>
 <div class="field"><label><input id="enabled" type="checkbox" checked style="width:auto"> Enable this page</label></div>
-<div class="row"><button class="btn secondary" onclick="openPage(Math.max(0,Number(document.querySelector('.page-chip.active')?.dataset.index||0)-1))">← Previous</button><button class="btn" onclick="savePage()">Save page</button></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn secondary" onclick="saveAndNext()">Save & next →</button><button class="btn secondary" onclick="openPage(Math.min(7,index+1))">Next page</button></div><div id="notice" class="notice"></div></section>
+<div class="row"><button class="btn secondary" onclick="openPage(Math.max(0,Number(document.querySelector('.page-chip.active')?.dataset.index||0)-1))">← Previous</button><button class="btn" onclick="savePage()">Save page</button></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn secondary" onclick="saveAndNext()">Save & next →</button><button class="btn secondary" onclick="openPage(Math.min(7,index+1))">Next page</button></div><div id="studioNotice" class="notice"></div></section>
 <aside><div id="preview" class="preview"><div class="preview-inner"><div class="badge">LIVE STYLE PREVIEW</div><h2 id="previewTitle">Your special moment</h2><p id="previewSub">A little magic, made just for you</p><button id="previewBtn">Continue</button></div></div><section class="panel"><h3>Publish status</h3><p class="muted">The dashboard tracks all eight pages. Theme-default backgrounds are allowed; custom videos are optional.</p><button class="btn" onclick="publish()">Save all 8 pages</button><p><a id="publicLink" target="_blank" rel="noopener"></a></p></section></aside></div></section>
 </section></main></body></html>
