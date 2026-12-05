@@ -1024,6 +1024,44 @@ body[data-experience-mode="premium"] .screen[data-button-style="solid"] .primary
 body[data-experience-mode="premium"] .screen[data-frame-style="glass"] .content{backdrop-filter:blur(20px);border:1px solid #ffffff55;background:#ffffff12}
 body[data-experience-mode="premium"] .screen[data-frame-style="minimal"] .content{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 </style>
+<style id="global-theme-system-v1">
+/* One selected theme skins the entire Premium experience while page content/media stay untouched. */
+body[data-experience-mode="premium"]{--ui-radius:26px;--ui-border:color-mix(in srgb,var(--experience-accent) 42%,transparent);--ui-panel:color-mix(in srgb,var(--experience-deep) 82%,#fff 4%);--ui-shadow:0 22px 65px #0008;accent-color:var(--experience-accent)}
+body[data-experience-mode="premium"] .screen{color:var(--experience-glow)}
+body[data-experience-mode="premium"] .screen .content,
+body[data-experience-mode="premium"] .screen .letter,
+body[data-experience-mode="premium"] .screen .photo-card,
+body[data-experience-mode="premium"] .screen .gift-card,
+body[data-experience-mode="premium"] .screen .memory-card{
+ border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
+}
+body[data-experience-mode="premium"] .screen .content{background:linear-gradient(145deg,color-mix(in srgb,var(--experience-deep) 86%,#fff 7%),color-mix(in srgb,var(--experience-deep) 94%,#000))!important;border-radius:var(--ui-radius)!important}
+body[data-experience-mode="premium"] .screen h1,
+body[data-experience-mode="premium"] .screen h2,
+body[data-experience-mode="premium"] .screen .big-name{color:var(--experience-glow)!important;text-shadow:0 8px 32px color-mix(in srgb,var(--experience-accent) 42%,transparent)}
+body[data-experience-mode="premium"] .screen p,
+body[data-experience-mode="premium"] .screen .subtitle{color:color-mix(in srgb,var(--experience-glow) 88%,#fff)!important}
+body[data-experience-mode="premium"] .screen button,
+body[data-experience-mode="premium"] .screen .primary-btn,
+body[data-experience-mode="premium"] .screen a.primary-btn{
+ border:1px solid color-mix(in srgb,var(--experience-accent) 68%,transparent)!important;
+ background:linear-gradient(115deg,var(--experience-accent),var(--experience-secondary))!important;
+ color:#fff!important;border-radius:999px!important;box-shadow:0 10px 32px color-mix(in srgb,var(--experience-accent) 28%,transparent)!important;
+}
+body[data-experience-mode="premium"] .screen button:active,
+body[data-experience-mode="premium"] .screen .primary-btn:active{transform:scale(.97)}
+body[data-experience-mode="premium"] #gallery .photo-card{border-radius:18px!important;overflow:hidden}
+body[data-experience-mode="premium"] #letter .letter{background:linear-gradient(145deg,color-mix(in srgb,var(--experience-glow) 96%,white),color-mix(in srgb,var(--experience-glow) 84%,var(--experience-accent)))!important;color:var(--experience-deep)!important}
+body[data-experience-mode="premium"] #letter .letter h2,
+body[data-experience-mode="premium"] #letter .letter p{color:var(--experience-deep)!important;text-shadow:none!important}
+body[data-experience-mode="premium"][data-premium-theme="wednesday"] .screen .content{border-radius:8px!important;border-style:double!important}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .screen .content{border-radius:8px 28px 8px 28px!important;border-width:2px!important}
+body[data-experience-mode="premium"][data-premium-theme="minimalist"] .screen .content{box-shadow:none!important;border-radius:4px!important;background:color-mix(in srgb,var(--experience-deep) 96%,white 4%)!important}
+body[data-experience-mode="premium"][data-premium-theme="kudoboard"] .screen .content{border-radius:32px!important;border-style:dashed!important}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .screen .content{border-radius:4px!important;border-top:2px solid var(--experience-accent)!important}
+body[data-experience-mode="premium"][data-premium-theme="castella"] .screen .content{border-radius:18px!important;backdrop-filter:blur(16px)}
+@media(prefers-reduced-motion:no-preference){body[data-experience-mode="premium"] .screen .content{transition:background .5s,border-color .5s,box-shadow .5s,transform .5s}}
+</style>
 </head>
 
 <body>
