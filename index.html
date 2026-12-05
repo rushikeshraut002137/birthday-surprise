@@ -2625,5 +2625,29 @@ window.showEmptyGallery=function(){
 };
 </script>
 
+
+<style id="premium-floating-balloon-scene">
+#balloons{overflow:hidden}
+#balloons .premium-floating-balloons{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#balloons .premium-floating-balloon{position:absolute;bottom:-150px;width:clamp(34px,6vw,58px);height:clamp(48px,8vw,76px);border-radius:52% 48% 46% 48%;opacity:.76;filter:drop-shadow(0 10px 15px #0005);animation:premiumBalloonRise var(--rise,13s) linear infinite;animation-delay:var(--delay,0s);background:radial-gradient(ellipse at 30% 24%,#ffffffaa 0 4%,transparent 24%),linear-gradient(135deg,var(--balloon-a),var(--balloon-b))}
+#balloons .premium-floating-balloon:before{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid var(--balloon-b)}
+#balloons .premium-floating-balloon:after{content:"";position:absolute;left:50%;top:100%;height:clamp(48px,8vh,90px);border-left:1px solid #ffffff75;transform:translateX(-50%)}
+#balloons .premium-floating-balloon:nth-child(1){left:7%;--balloon-a:#ff9ec7;--balloon-b:#b94c91;--delay:-2s}
+#balloons .premium-floating-balloon:nth-child(2){left:23%;width:34px;height:48px;--balloon-a:#8bdff0;--balloon-b:#477db9;--delay:-9s;--rise:16s}
+#balloons .premium-floating-balloon:nth-child(3){right:8%;--balloon-a:#f8d58a;--balloon-b:#bd8750;--delay:-5s;--rise:15s}
+#balloons .premium-floating-balloon:nth-child(4){right:25%;width:38px;height:55px;--balloon-a:#b8a4ff;--balloon-b:#7352b7;--delay:-12s;--rise:17s}
+#balloons .premium-floating-balloon:nth-child(5){left:47%;width:30px;height:44px;--balloon-a:#8ce0c1;--balloon-b:#398e83;--delay:-7s;--rise:14s}
+@keyframes premiumBalloonRise{0%{transform:translate3d(0,0,0) rotate(-7deg);opacity:0}8%{opacity:.7}50%{transform:translate3d(18px,-55vh,0) rotate(6deg)}92%{opacity:.65}100%{transform:translate3d(-14px,-125vh,0) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#balloons .premium-floating-balloon{animation:none;opacity:.18;bottom:8%}}
+</style>
+<script id="premium-floating-balloon-scene-script">
+(()=>{
+ const page=document.getElementById('balloons');if(!page||page.querySelector('.premium-floating-balloons'))return;
+ const layer=document.createElement('div');layer.className='premium-floating-balloons';layer.setAttribute('aria-hidden','true');
+ for(let i=0;i<5;i++){const balloon=document.createElement('span');balloon.className='premium-floating-balloon';layer.append(balloon);}
+ page.prepend(layer);
+})();
+</script>
+
 </body>
  </html>
