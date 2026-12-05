@@ -11,7 +11,7 @@ permissions:
 jobs:
   mobile-runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,12 +21,43 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Playwright
+      - name: Install browser test tools
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright parse5
           npx playwright install --with-deps chromium
 
-      - name: Run mobile browser and Supabase checks
+      - name: Static HTML and JavaScript integrity
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const { parse } = require('parse5');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const admin = fs.readFileSync('admin.html', 'utf8');
+          const doc = parse(html);
+          const ids = [];
+          function walk(node) {
+            if (node.attrs) {
+              const id = node.attrs.find(a => a.name === 'id');
+              if (id) ids.push(id.value);
+            }
+            for (const child of node.childNodes || []) walk(child);
+          }
+          walk(doc);
+          const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (duplicates.length) throw new Error('Duplicate index.html IDs: ' + [...new Set(duplicates)].join(', '));
+          for (const id of ['welcome','reveal','cake','balloons','gallery','gift','letter','final']) {
+            if (!ids.includes(id)) throw new Error('Missing experience screen: ' + id);
+          }
+          for (const id of ['sceneStyle','motionLevel','stepAccentColor','backgroundFile','backgroundPreview']) {
+            if (!admin.includes('id="' + id + '"')) throw new Error('Missing Admin control: ' + id);
+          }
+          for (const token of ['three-cake-scene','gsap-scene-orchestrator','handsfree-flow-dec-2026','admin-step-renderer','memory-carousel-script']) {
+            if (!html.includes(token)) throw new Error('Missing experience module: ' + token);
+          }
+          console.log('PASS: HTML parses, all 8 screens exist, no duplicate IDs, Admin controls and experience modules present.');
+          EOF
+
+      - name: Run Pixel 7 browser journey and Supabase checks
         env:
           SITE_URL: https://rushikeshraut002137.github.io/birthday-surprise/
           SUPABASE_URL: https://jlzefkjplfpntctaikfg.supabase.co
@@ -37,73 +68,110 @@ jobs:
           const assert = require('node:assert/strict');
 
           (async () => {
-            const browser = await chromium.launch({ headless: true });
+            const browser = await chromium.launch({ headless: true, args: ['--enable-webgl','--use-gl=angle','--use-angle=swiftshader'] });
             const errors = [];
+            const failedRequests = [];
             try {
-              const context = await browser.newContext({ ...devices['Pixel 7'] });
+              const context = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'no-preference' });
               const page = await context.newPage();
               page.on('pageerror', error => errors.push(error.message));
+              page.on('requestfailed', request => {
+                if (/three\.module|gsap|supabase|birthday_steps|birthday_media/.test(request.url()))
+                  failedRequests.push(request.url() + ' :: ' + (request.failure()?.errorText || 'failed'));
+              });
 
               const site = process.env.SITE_URL + '?runtime-check=' + Date.now();
               const response = await page.goto(site, { waitUntil: 'networkidle', timeout: 60000 });
               assert(response && response.ok(), 'GitHub Pages did not return HTTP 200');
               await page.locator('#welcome.active').waitFor({ state: 'visible', timeout: 15000 });
-              await page.locator('.cinematic-launch').waitFor({ state: 'visible' });
+              await page.locator('#unlockSurpriseButton').waitFor({ state: 'visible' });
 
               const viewport = await page.evaluate(() => ({
-                width: innerWidth,
-                documentWidth: document.documentElement.scrollWidth,
-                height: innerHeight
+                width: innerWidth, documentWidth: document.documentElement.scrollWidth, height: innerHeight
               }));
               assert(viewport.documentWidth <= viewport.width + 1, 'Horizontal overflow on Pixel 7 viewport');
-              console.log('PASS: Pixel 7 page load and responsive width', viewport);
+              console.log('PASS: Pixel 7 landing screen and responsive width', viewport);
 
-              await page.locator('.cinematic-launch').click();
+              await page.locator('#unlockSurpriseButton').click();
               await page.locator('#reveal.active').waitFor({ state: 'visible', timeout: 10000 });
-              console.log('PASS: Surprise unlock button navigates to reveal screen');
+              console.log('PASS: Welcome unlock transitions to Reveal');
+
+              const revealPrompt = page.locator('#revealPrompt');
+              if (await revealPrompt.isVisible()) await revealPrompt.click({ force: true });
+              await page.locator('#cake.active').waitFor({ state: 'visible', timeout: 10000 });
+              await page.locator('#blowBtn').click();
+              await page.locator('#cakeNext').waitFor({ state: 'visible', timeout: 5000 });
+              await page.locator('#balloons.active').waitFor({ state: 'visible', timeout: 10000 });
+              console.log('PASS: Reveal-to-Cake and candle interaction flow');
+
+              const stage = page.locator('#wishStage');
+              const stars = page.locator('#wishStage .wish-star');
+              const box = await stage.boundingBox();
+              const points = [];
+              for (let i=0;i<4;i++) {
+                const b = await stars.nth(i).boundingBox();
+                points.push({x:b.x+b.width/2,y:b.y+b.height/2});
+              }
+              await page.mouse.move(points[0].x,points[0].y);
+              await page.mouse.down();
+              for (let i=1;i<4;i++) await page.mouse.move(points[i].x,points[i].y,{steps:8});
+              await page.mouse.up();
+              await page.locator('#wishStage.complete').waitFor({state:'attached',timeout:5000});
+              await page.locator('#balloonNext').waitFor({state:'visible',timeout:5000});
+              await page.locator('#gallery.active').waitFor({state:'visible',timeout:10000});
+              console.log('PASS: Touch-style wish constellation completion and Gallery transition');
 
               const restUrl = process.env.SUPABASE_URL +
                 '/rest/v1/birthdays?select=id,slug,recipient_type,occasion&slug=not.is.null&limit=1';
-              const dbResponse = await fetch(restUrl, {
-                headers: {
-                  apikey: process.env.SUPABASE_ANON_KEY,
-                  Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY
-                }
-              });
+              const dbResponse = await fetch(restUrl, { headers: {
+                apikey: process.env.SUPABASE_ANON_KEY,
+                Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY
+              }});
               const responseText = await dbResponse.text();
-              assert(dbResponse.ok, 'Supabase REST returned HTTP ' + dbResponse.status + ': ' + responseText);
+              assert(dbResponse.ok, 'Supabase REST HTTP ' + dbResponse.status + ': ' + responseText);
               const rows = JSON.parse(responseText);
               assert(Array.isArray(rows), 'Supabase response is not an array');
-              console.log('PASS: Supabase public read/RLS; sample records:', rows.length);
+              console.log('PASS: Supabase public read/RLS; sample rows:', rows.length);
 
               if (rows.length && rows[0].slug) {
-                const experience = await context.newPage();
-                experience.on('pageerror', error => errors.push(error.message));
-                const expResponse = await experience.goto(
-                  process.env.SITE_URL + '?slug=' + encodeURIComponent(rows[0].slug) + '&runtime-check=' + Date.now(),
-                  { waitUntil: 'networkidle', timeout: 60000 }
-                );
-                assert(expResponse && expResponse.ok(), 'Personalized page did not return HTTP 200');
-                await experience.waitForTimeout(1200);
-                const result = await experience.evaluate(() => ({
-                  name: document.querySelector('#personName')?.textContent,
-                  recipient: document.body.dataset.recipient,
-                  occasion: document.body.dataset.occasion,
-                  accent: getComputedStyle(document.documentElement).getPropertyValue('--experience-accent').trim()
+                const exp = await context.newPage();
+                exp.on('pageerror', error => errors.push(error.message));
+                const expResponse = await exp.goto(process.env.SITE_URL + '?slug=' +
+                  encodeURIComponent(rows[0].slug) + '&runtime-check=' + Date.now(),
+                  { waitUntil:'networkidle', timeout:60000 });
+                assert(expResponse && expResponse.ok(), 'Personalized page HTTP error');
+                await exp.waitForTimeout(1800);
+                const rendered = await exp.evaluate(() => ({
+                  name:document.querySelector('#personName')?.textContent?.trim(),
+                  recipient:document.body.dataset.recipient,
+                  occasion:document.body.dataset.occasion,
+                  accent:getComputedStyle(document.documentElement).getPropertyValue('--experience-accent').trim(),
+                  activeScreens:[...document.querySelectorAll('.screen.active')].map(x=>x.id)
                 }));
-                assert(result.name, 'Birthday name did not populate from Supabase');
-                assert(result.accent, 'Recipient palette was not applied');
-                console.log('PASS: Birthday record rendered and recipient theme applied', result);
+                assert(rendered.name && rendered.name !== 'My Special Person','Birthday name did not render');
+                assert(rendered.accent,'Recipient theme palette missing');
+                console.log('PASS: Supabase birthday data rendered and personalized theme applied', rendered);
+                const moduleLoaded = await exp.evaluate(() => !!document.querySelector('#cakeArt canvas'));
+                console.log(moduleLoaded ? 'PASS: Three.js canvas created' : 'INFO: Three.js canvas not created in this headless browser; WebGL availability may be limited.');
               } else {
-                console.log('INFO: Supabase connected, but there is no public birthday row to test rendering.');
+                console.log('INFO: Supabase reachable; no public birthday row available for personalized rendering.');
               }
 
-              assert.equal(errors.length, 0, 'Uncaught browser errors: ' + errors.join(' | '));
+              const admin = await context.newPage();
+              admin.on('pageerror', error => errors.push('admin: '+error.message));
+              const adminResponse = await admin.goto(process.env.SITE_URL+'admin.html?runtime-check='+Date.now(),
+                {waitUntil:'networkidle',timeout:60000});
+              assert(adminResponse && adminResponse.ok(),'Admin page HTTP error');
+              await admin.locator('#loginPage').waitFor({state:'visible',timeout:10000});
+              assert(await admin.locator('#email').isVisible(),'Admin login email not visible');
+              assert(await admin.locator('#password').isVisible(),'Admin login password not visible');
+              console.log('PASS: Admin page loads and login gate is visible without exposing dashboard');
+
+              assert.equal(errors.length,0,'Uncaught browser errors: '+errors.join(' | '));
               console.log('PASS: No uncaught browser JavaScript errors');
+              if(failedRequests.length) console.log('WARN: Relevant network requests failed:',failedRequests);
               await context.close();
-            } finally {
-              await browser.close();
-            }
-          })().catch(error => { console.error(error); process.exit(1); });
+            } finally { await browser.close(); }
+          })().catch(error=>{console.error(error);process.exit(1)});
           EOF
           node mobile-test.cjs
