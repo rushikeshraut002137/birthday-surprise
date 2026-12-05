@@ -53,7 +53,7 @@ function current(){return steps.find(x=>x.step_key===pages[index][0]||x.step_typ
 window.openPage=async n=>{index=n;const row=current();if(!row)return;
  $('pageTitle').textContent=pages[n][1];$('pageHint').textContent=pages[n][2];
  $('title').value=row.title||'';$('subtitle').value=row.subtitle||'';$('body').value=row.body||'';$('buttonText').value=row.button_text||'Continue';
- const st=row.settings||{};theme=st.theme_id||theme;$('theme').value=theme;
+ const st=row.settings||{};$('theme').value=theme;
  $('bgType').value=row.background_type||'gradient';$('bgUrl').value=row.background_url||'';
  $('textColor').value=st.text_color||themes[theme].text;$('bgColor').value=st.background_color||themes[theme].bg;
  $('motion').value=st.motion_level||'balanced';$('buttonStyle').value=st.button_style||'glow';$('frame').value=st.frame_style||'cinematic';
@@ -65,6 +65,9 @@ window.savePage=async()=>{
  if(!selected)return say('Choose a celebration first.',true);
  const row=collect();const {data,error}=await db.from('birthday_steps').update({title:row.title,subtitle:row.subtitle,body:row.body,button_text:row.button_text,background_type:row.background_type,background_url:row.background_url,is_enabled:row.is_enabled,display_order:row.display_order,settings:row.settings,updated_at:new Date().toISOString()}).eq('id',row.id).select().single();
  if(error)return say('Save failed: '+error.message,true);
+ const themeSave=await db.from('birthdays').update({theme_mode:'premium',theme}).eq('id',selected.id);
+ if(themeSave.error)return say('Page saved, but theme selection failed: '+themeSave.error.message,true);
+ selected.theme=theme;selected.theme_mode='premium';
  steps=steps.map(x=>x.id===row.id?data:x);dirty.delete(index);renderProgress();say(pages[index][1]+' saved successfully.');};
 window.saveAndNext=async()=>{await savePage();if(index<7)await openPage(index+1);};
 window.uploadBackground=async()=>{
