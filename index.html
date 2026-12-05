@@ -2235,5 +2235,58 @@ body[data-experience-mode="premium"] #letter #letterText{font-family:Georgia,ser
 body[data-experience-mode="premium"] #final .final-teddy{filter:drop-shadow(0 10px 24px #0009);animation:premiumTeddy 3.5s ease-in-out infinite}
 @keyframes premiumTeddy{50%{transform:translateY(-8px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] #final .final-teddy{animation:none}}
-</style></body>
+</style>
+<style id="premium-theme-art-direction">
+/* Real automatic art direction: every theme gets a distinct visual language, not just a colour swap. */
+body[data-experience-mode="premium"] .screen{background-color:var(--experience-deep)!important}
+body[data-experience-mode="premium"] .screen .premium-auto-scene{
+ position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 18%,color-mix(in srgb,var(--experience-accent) 42%,transparent),transparent 34%),
+  radial-gradient(ellipse at 82% 78%,color-mix(in srgb,var(--experience-secondary) 42%,transparent),transparent 38%),
+  linear-gradient(145deg,var(--experience-deep),#090910 88%);
+}
+body[data-experience-mode="premium"] .screen .premium-auto-scene:before,
+body[data-experience-mode="premium"] .screen .premium-auto-scene:after{content:"";position:absolute;inset:-12%;pointer-events:none}
+body[data-experience-mode="premium"] .screen .premium-auto-scene:before{
+ background:
+  radial-gradient(circle at 15% 25%,#fff9 0 1px,transparent 2px),
+  radial-gradient(circle at 72% 18%,#fff8 0 1px,transparent 2px),
+  radial-gradient(circle at 48% 68%,#fff7 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 86% 82%,#fff8 0 1px,transparent 2px),
+  radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--experience-glow) 22%,transparent),transparent 62%);
+ background-size:190px 210px,240px 230px,280px 260px,220px 240px,100% 100%;
+ animation:premiumAtmosphere 18s ease-in-out infinite alternate;
+}
+body[data-experience-mode="premium"] .screen .premium-auto-scene:after{
+ opacity:.34;background:repeating-linear-gradient(125deg,transparent 0 48px,color-mix(in srgb,var(--experience-accent) 12%,transparent) 49px 50px,transparent 51px 100px);
+ mask-image:radial-gradient(ellipse at center,#000 8%,transparent 78%);
+}
+body[data-experience-mode="premium"] .screen.scene-dreamy .premium-auto-scene{filter:blur(.2px) saturate(.82)}
+body[data-experience-mode="premium"] .screen.scene-elegant .premium-auto-scene:after{background:repeating-linear-gradient(90deg,transparent 0 54px,#fff1 55px 56px,transparent 57px 110px);opacity:.22}
+body[data-experience-mode="premium"] .screen.scene-playful .premium-auto-scene:after{background:radial-gradient(circle at 20% 25%,var(--experience-accent) 0 4px,transparent 5px),radial-gradient(circle at 80% 65%,var(--experience-glow) 0 6px,transparent 7px);background-size:170px 190px,230px 210px;opacity:.3;animation:premiumBubbles 13s linear infinite}
+body[data-experience-mode="premium"] .screen[data-scene-style="cinematic"] .content{border:1px solid color-mix(in srgb,var(--experience-accent) 55%,transparent)!important;box-shadow:0 25px 85px #0006,inset 0 0 55px #ffffff08!important}
+body[data-experience-mode="premium"] .screen[data-scene-style="dreamy"] .content{backdrop-filter:blur(8px);background:linear-gradient(135deg,#ffffff0d,#ffffff03)!important;border:1px solid #ffffff25!important;border-radius:26px!important}
+body[data-experience-mode="premium"] .screen[data-scene-style="elegant"] .content{border-top:1px solid var(--experience-accent)!important;border-bottom:1px solid color-mix(in srgb,var(--experience-accent) 55%,transparent)!important}
+body[data-experience-mode="premium"] .screen[data-scene-style="playful"] .content{background:radial-gradient(ellipse at top,#ffffff12,transparent 72%)!important;border:1px solid #ffffff2a!important;border-radius:28px!important}
+body[data-experience-mode="premium"][data-premium-theme="lovestory"] .premium-auto-scene{background-image:radial-gradient(ellipse at 20% 25%,#9d536e88,transparent 36%),radial-gradient(ellipse at 80% 75%,#f2a3bd55,transparent 40%),linear-gradient(145deg,#21121d,#090910)}
+body[data-experience-mode="premium"][data-premium-theme="zola"] .premium-auto-scene{background-image:repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 34px),radial-gradient(ellipse at 50% 0,#b89a6255,transparent 52%),linear-gradient(145deg,#15161c,#08090c)}
+body[data-experience-mode="premium"][data-premium-theme="wednesday"] .premium-auto-scene{background-image:repeating-radial-gradient(ellipse at 50% 120%,#74638b44 0 2px,transparent 3px 24px),linear-gradient(150deg,#100e15,#292039)}
+body[data-experience-mode="premium"][data-premium-theme="minted"] .premium-auto-scene{background-image:radial-gradient(ellipse at 15% 15%,#e9b9a655,transparent 35%),radial-gradient(ellipse at 85% 85%,#8c9b8255,transparent 42%),linear-gradient(135deg,#1c1b1a,#30342c)}
+body[data-experience-mode="premium"][data-premium-theme="theaisle"] .premium-auto-scene{background-image:repeating-linear-gradient(90deg,transparent 0 42px,#e6c98c12 43px 44px),radial-gradient(ellipse at 50% 0,#8c6b4d66,transparent 48%),linear-gradient(160deg,#19120f,#30251b)}
+body[data-experience-mode="premium"][data-premium-theme="rileygrey"] .premium-auto-scene{background-image:repeating-linear-gradient(0deg,#c6b6a411 0 1px,transparent 1px 46px),linear-gradient(135deg,#171615,#38322d)}
+body[data-experience-mode="premium"][data-premium-theme="withjoy"] .premium-auto-scene{background-image:radial-gradient(circle at 22% 28%,#f0b6a455 0 3px,transparent 4px),radial-gradient(circle at 78% 68%,#a66d6655 0 5px,transparent 6px),linear-gradient(145deg,#211513,#432a2a);background-size:160px 170px,210px 190px,100% 100%}
+body[data-experience-mode="premium"][data-premium-theme="classicwedding"] .premium-auto-scene{background-image:repeating-linear-gradient(45deg,transparent 0 30px,#dfc18a0d 31px 32px),repeating-linear-gradient(-45deg,transparent 0 30px,#dfc18a0d 31px 32px),linear-gradient(145deg,#17130e,#3b3020)}
+body[data-experience-mode="premium"][data-premium-theme="onelove"] .premium-auto-scene{background-image:radial-gradient(ellipse at 50% 30%,#f49bb466,transparent 42%),radial-gradient(ellipse at 15% 90%,#ad526f66,transparent 42%),linear-gradient(145deg,#1e101b,#351b2b)}
+body[data-experience-mode="premium"][data-premium-theme="castella"] .premium-auto-scene{background-image:radial-gradient(circle at 20% 20%,#effaf455 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,#a9c8bb55 0 4px,transparent 5px),linear-gradient(145deg,#111a18,#263d34)}
+body[data-experience-mode="premium"][data-premium-theme="luxe"] .premium-auto-scene{background-image:repeating-linear-gradient(115deg,transparent 0 62px,#e7c77f18 63px 64px),radial-gradient(ellipse at 50% 0,#98784a66,transparent 48%),linear-gradient(145deg,#0c0c0d,#282117)}
+body[data-experience-mode="premium"][data-premium-theme="minimalist"] .premium-auto-scene{background-image:linear-gradient(90deg,transparent 49.8%,#c9c4b922 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,#c9c4b922 50%,transparent 50.2%),linear-gradient(145deg,#171717,#33312d)}
+body[data-experience-mode="premium"][data-premium-theme="everly"] .premium-auto-scene{background-image:radial-gradient(ellipse at 25% 20%,#e9b7a955,transparent 36%),radial-gradient(ellipse at 75% 80%,#9d716755,transparent 40%),linear-gradient(145deg,#211715,#3c2824)}
+body[data-experience-mode="premium"][data-premium-theme="kudoboard"] .premium-auto-scene{background-image:radial-gradient(circle at 18% 24%,#a9d6c555 0 7px,transparent 8px),radial-gradient(circle at 78% 66%,#effff855 0 5px,transparent 6px),linear-gradient(145deg,#101d1a,#24483c);background-size:190px 190px,150px 160px,100% 100%}
+body[data-experience-mode="premium"][data-premium-theme="storybook"] .premium-auto-scene{background-image:repeating-linear-gradient(90deg,#d9b1ed0d 0 1px,transparent 1px 38px),radial-gradient(ellipse at 50% 50%,#86659d66,transparent 56%),linear-gradient(145deg,#171124,#302044)}
+@keyframes premiumAtmosphere{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,-1.5%,0) scale(1.04)}}
+@keyframes premiumBubbles{from{transform:translateY(1%)}to{transform:translateY(-3%)}}
+@media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] .premium-auto-scene:before,body[data-experience-mode="premium"] .premium-auto-scene:after{animation:none!important}}
+</style>
+</body>
  </html>
