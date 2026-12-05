@@ -1759,7 +1759,15 @@ loadData();
   const settings=step.settings||{},url=step.background_url||'',type=step.background_type||'gradient';
   el.style.backgroundColor=settings.background_color||'#211431';
   el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition='';
-  if(type==='image'&&url){
+  if(type==='auto'||(type==='gradient'&&!url)){
+   const auto=document.createElement('div');auto.className='admin-step-background premium-auto-scene';
+   auto.dataset.scene=step.step_key||'welcome';
+   auto.dataset.style=(settings.scene_style||'automatic');
+   auto.style.setProperty('--auto-accent',settings.accent_color||'#c9a86a');
+   auto.style.setProperty('--auto-base',settings.background_color||'#151126');
+   Object.assign(auto.style,{position:'absolute',inset:'0',zIndex:'0',pointerEvents:'none'});
+   el.prepend(auto);
+  }else if(type==='image'&&url){
    const overlay=settings.overlay_strength||'medium';
    const imageShade=overlay==='light'?'#09081722':overlay==='strong'?'#05040bcc':'#09081777';
    el.style.backgroundImage='linear-gradient('+imageShade+','+imageShade+'),url("'+url.replace(/["\\]/g,'')+'")';
