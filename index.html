@@ -1705,6 +1705,7 @@ loadData();
  let enabled=[];
  const $=id=>document.getElementById(id);
  const put=(el,selector,value)=>{const n=el.querySelector(selector);if(n&&value!=null&&String(value).trim())n.textContent=value};
+ const escapePremiumText=value=>String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function background(el,step){
   if(!el)return;
   const old=el.querySelectorAll(':scope > .admin-step-background');old.forEach(x=>x.remove());
@@ -1739,10 +1740,10 @@ loadData();
   el.classList.toggle('scene-elegant',style==='elegant');
   el.classList.toggle('scene-playful',style==='playful');
   // Apply page text colour without overwriting button contrast/gradient.
-  el.querySelectorAll('.content h1,.content h2,.content p:not(.reveal-prompt),.content .subtitle,.content small,.content .admin-step-body').forEach(n=>n.style.color=color);
+  el.querySelectorAll('.content h1,.content h2,.content p:not(.reveal-prompt),.content .subtitle,.content small,.content .admin-step-body,.reveal-content h1,.reveal-content p').forEach(n=>n.style.color=color);
   // Keep buttons and their labels on a readable high-contrast foreground.
   el.querySelectorAll('.content button,.content button span').forEach(n=>n.style.color='#fff');
-  el.querySelectorAll('.content').forEach(n=>{n.style.position='relative';n.style.zIndex='2';});
+  el.querySelectorAll('.content,.reveal-content').forEach(n=>{n.style.position='relative';n.style.zIndex='2';});
   el.querySelectorAll('.admin-step-body').forEach(n=>n.style.color=color);
  }
  function apply(step){
@@ -1751,10 +1752,17 @@ loadData();
   if(!el)return;
   if(key==='welcome'){
    put(el,'.welcome-title',step.title);put(el,'.small-gold',step.subtitle);
-   // Keep the button's arrow/icon markup intact when Admin changes its label.
    const label=el.querySelector('.primary-btn span');
    if(label&&step.button_text)label.textContent=step.button_text;
    else if(step.button_text)put(el,'.primary-btn',step.button_text);
+  }else if(key==='reveal'){
+   // The Reveal screen has a cinematic-specific layout, not the generic .content wrapper.
+   put(el,'.reveal-heading',step.title);
+   put(el,'.reveal-intro',step.subtitle);
+   let story=el.querySelector('.premium-introduction-story');
+   if(step.body){if(!story){story=document.createElement('p');story.className='premium-introduction-story';$('revealStage')?.append(story);}if(story)story.textContent=step.body;}
+   const prompt=el.querySelector('#revealPrompt');
+   if(prompt&&step.button_text)prompt.innerHTML=escapePremiumText(step.button_text)+' <span aria-hidden="true">↓</span>';
   }else{
    put(el,'h1',step.title);put(el,'.subtitle',step.subtitle);
    let body=el.querySelector('.admin-step-body');
@@ -1781,6 +1789,11 @@ loadData();
   if(revealAutoAdvanceTimer){clearTimeout(revealAutoAdvanceTimer);revealAutoAdvanceTimer=null;}
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
   target.classList.add('active');
+  // Run only the active page's uploaded background video to conserve mobile data and battery.
+  document.querySelectorAll('.admin-step-background video').forEach(video=>{
+   if(target.contains(video)){const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+   else video.pause();
+  });
   // GSAP page entrance with reduced-motion and offline fallback.
   if(window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    const items=target.id==='welcome'
