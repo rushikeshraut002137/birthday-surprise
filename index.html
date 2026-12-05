@@ -819,6 +819,13 @@ h1{font-family:'Playfair Display',serif;letter-spacing:-.025em;text-wrap:balance
 #final h1{font-size:clamp(32px,7vw,58px);color:#fff0f7;text-shadow:0 0 28px #f58bbd55}
 #final .big-name{font-size:clamp(62px,14vw,104px);text-shadow:0 0 26px var(--experience-accent),0 0 65px #f5d99a66}
 #final .subtitle{max-width:500px;margin:18px auto;line-height:2}
+#letter .letter{transform-origin:50% 0;animation:letterUnfold 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes letterUnfold{from{opacity:0;transform:perspective(900px) rotateX(-18deg) translateY(18px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+#giftMessage.show{animation:giftMessageBloom .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes giftMessageBloom{from{opacity:0;transform:translateY(18px) scale(.88);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+#final .final-teddy{animation:finalFloat 2.8s ease-in-out infinite}
+@keyframes finalFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){#letter .letter,#giftMessage.show,#final .final-teddy{animation:none!important}}
 @media(max-width:520px){#cakeArt{height:200px}#cakeArt .cake-bottom{height:100px}#cakeArt .cake-top{bottom:94px}#cakeArt .candle{bottom:148px}#cakeArt .flame{bottom:195px}#gallery .photo-card{width:min(65vw,230px)}#giftBox{transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){.screen.active .content,#giftBox:not(.open){animation:none!important}}
 </style>
@@ -1153,13 +1160,32 @@ async function loadData(){
   document.getElementById("finalName").textContent=name;
   document.getElementById("letterName").textContent=name;
 
-  document.getElementById("greeting").textContent=recipient.greeting;
+  const occasionCopy={
+   birthday:{greeting:recipient.greeting,gift:"A little bundle of happiness, made just for you. ❤️",letterTitle:"A Letter From My Heart 💌",finalTitle:"Lots Of Love! ❤️"},
+   anniversary:{greeting:"आजचा दिवस तुमच्या सुंदर नात्याचा आणि एकत्र जपलेल्या आठवणींचा उत्सव आहे. ❤️",gift:"तुमच्या नात्यातील प्रत्येक क्षण असाच खास राहो. 💞",letterTitle:"To Our Beautiful Journey 💌",finalTitle:"Forever & Always ❤️"},
+   love_anniversary:{greeting:"तुमच्या प्रेमाच्या प्रवासातील हा खास क्षण आठवणींनी उजळून निघो. 💗",gift:"तुझ्यासोबतचा प्रत्येक क्षण एक सुंदर भेट आहे. 💝",letterTitle:"A Note Written With Love 💌",finalTitle:"Our Love Story Continues ❤️"},
+   congratulations:{greeting:"तुझ्या मेहनतीचा आणि या सुंदर यशाचा मनापासून अभिमान आहे. ✨",gift:"हे यश अजून मोठ्या स्वप्नांची सुरुवात ठरो. 🏆",letterTitle:"A Note Of Pride 💌",finalTitle:"You Did It! ✨"},
+   achievement:{greeting:"तुझ्या जिद्दीला, मेहनतीला आणि या यशाला मनापासून सलाम. 🌟",gift:"तुझ्या पुढच्या प्रत्येक पावलाला यश मिळो. 🏆",letterTitle:"A Note Of Pride 💌",finalTitle:"Keep Shining! ✨"},
+   mothers_day:{greeting:"तुझ्या मायेने आणि प्रेमाने प्रत्येक दिवस सुंदर होतो. 🌷",gift:"तुझ्यासारखी खास व्यक्ती आयुष्यात असणे हीच मोठी भेट आहे. ❤️",letterTitle:"With All My Love, Mom 💌",finalTitle:"Celebrating You! 🌷"},
+   fathers_day:{greeting:"तुझ्या आधारासाठी, शिकवणीसाठी आणि निःस्वार्थ प्रेमासाठी धन्यवाद. 💙",gift:"तुझ्यासारखा आधार मिळणे हीच आयुष्यातील मोठी भेट आहे. ❤️",letterTitle:"With Gratitude, Dad 💌",finalTitle:"You're Our Hero! 💙"},
+   wedding:{greeting:"दोन मनांच्या सुंदर नव्या प्रवासासाठी मनःपूर्वक शुभेच्छा. 💍",gift:"तुमचा सहप्रवास प्रेम, आनंद आणि विश्वासाने भरलेला असो. 💞",letterTitle:"A Wish For Your Journey 💌",finalTitle:"To A Beautiful Beginning! 💍"},
+   special_wishes:{greeting:"आजचा दिवस तुझ्यासाठी खास आनंद आणि सुंदर आठवणी घेऊन येवो. ✨",gift:"तुझ्यासाठी मनापासून एक छोटीशी भेट. 💝",letterTitle:"A Special Note For You 💌",finalTitle:"Made With Love! ❤️"}
+  };
+  const copy=occasionCopy[String(data.occasion||'birthday').toLowerCase()]||occasionCopy.birthday;
+  document.getElementById("greeting").textContent=copy.greeting;
+
+  const letterHeading=document.querySelector("#letter .content > h1");
+  const finalHeading=document.querySelector("#final .content > h1");
+  const giftHeading=document.querySelector("#gift .content > h1");
+  if(letterHeading)letterHeading.textContent=copy.letterTitle;
+  if(finalHeading)finalHeading.textContent=copy.finalTitle;
+  if(giftHeading)giftHeading.textContent=copy.gift;
 
   document.getElementById("letterText").textContent =
    data.message || recipient.letter;
 
   document.getElementById("giftText").textContent =
-   data.message || recipient.greeting;
+   data.message || copy.greeting;
 
   document.getElementById("birthdayDate").textContent =
    data.birthday_date ? formatDate(data.birthday_date) : "";
