@@ -2193,5 +2193,18 @@ body[data-occasion="fathers_day"] #final .final-teddy{filter:drop-shadow(0 0 26p
 <style id="occasion-music-cues-style">
 .music-panel[data-occasion*="anniversary"],.music-panel[data-occasion="wedding"]{border-color:#f2bfd9;box-shadow:0 8px 30px #e48dbb33}
 .music-panel[data-occasion="achievement"],.music-panel[data-occasion="congratulations"]{border-color:#f5d99a;box-shadow:0 8px 30px #f5d99a33}
+</style><style id="premium-memory-letter-finish">
+body[data-experience-mode="premium"] #gallery .gallery-cards{min-height:290px;gap:20px;perspective:1000px}
+body[data-experience-mode="premium"] #gallery .photo-card{width:min(56vw,215px);padding:10px 10px 14px;border:1px solid #d8bd84;border-radius:3px;background:linear-gradient(145deg,#1d1a20,#0d0c11);box-shadow:0 24px 65px #000a,0 0 0 5px #d7bd8212;transform:rotateY(-4deg);color:#fff4d8}
+body[data-experience-mode="premium"] #gallery .photo-card img{height:clamp(150px,27vh,210px);border-radius:1px;filter:saturate(.9) contrast(1.04)}
+body[data-experience-mode="premium"] #gallery .photo-card small{color:#e6d1a6;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+body[data-experience-mode="premium"] #gallery .memory-controls button{border:1px solid var(--experience-accent);background:#ffffff0c;color:#f8edcf;border-radius:3px;min-width:48px}
+body[data-experience-mode="premium"] #letter .letter{max-width:620px;margin:24px auto;padding:clamp(24px,5vw,46px);background:linear-gradient(135deg,#211c20,#100e13);color:#fff0d1;border:1px solid var(--experience-accent);border-radius:2px;box-shadow:0 28px 80px #000b,0 0 40px #d7bd8212;text-align:left;position:relative}
+body[data-experience-mode="premium"] #letter .letter:before{content:"A NOTE FROM THE HEART";display:block;color:var(--experience-accent);font-size:9px;letter-spacing:.24em;margin-bottom:22px}
+body[data-experience-mode="premium"] #letter .letter h2{font-family:Georgia,serif;font-size:clamp(22px,4vw,30px);font-weight:400}
+body[data-experience-mode="premium"] #letter #letterText{font-family:Georgia,serif;font-size:clamp(16px,2.5vw,19px);line-height:1.95;color:#f2e5cb}
+body[data-experience-mode="premium"] #final .final-teddy{filter:drop-shadow(0 10px 24px #0009);animation:premiumTeddy 3.5s ease-in-out infinite}
+@keyframes premiumTeddy{50%{transform:translateY(-8px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){body[data-experience-mode="premium"] #final .final-teddy{animation:none}}
 </style></body>
  </html>
