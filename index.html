@@ -2583,81 +2583,9 @@ body[data-experience-mode="premium"] .screen[data-page-disabled="true"]{display:
 @media(max-width:520px){#gallery .memory-controls button{min-width:46px;min-height:46px}#gallery .memory-count{font-size:11px}}
 </style>
 <script id="premium-finish-runtime-v4">
-/* Runtime integration: honour saved page settings and show memories one at a time. */
-window.premiumPageOrder=['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
+/* Single-photo memory carousel. Keep the existing Admin page-order/GSAP navigation runtime intact. */
 window.premiumGalleryItems=[];
 window.premiumGalleryIndex=0;
-window.premiumNavigate=(function(){
- const original=window.go;
- return function(id){
-  const active=(window.premiumPageOrder||[]).filter(key=>document.getElementById(key)&&document.getElementById(key).dataset.pageDisabled!=='true');
-  if(!active.length)return;
-  let target=id;
-  if(!active.includes(target)){
-   const old=(window.premiumPageOrder||[]).indexOf(id),next=active.find(k=>(window.premiumPageOrder||[]).indexOf(k)>old);
-   target=next||active[active.length-1];
-  }
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const screen=document.getElementById(target);if(!screen)return;
-  screen.classList.add('active');
-  if(target==='gallery')window.renderPremiumMemory?.();
-  if(target==='final'&&typeof celebrate==='function')celebrate();
-  if(target==='cake')document.getElementById('cakeArt')?.classList.remove('blown');
- };
-})();
-window.go=window.premiumNavigate;
-window.loadPremiumPageSettings=async function(birthdayId){
- if(document.body.dataset.experienceMode!=='premium')return;
- try{
-  const {data:rows,error}=await db.from('birthday_steps').select('*').eq('birthday_id',birthdayId).order('display_order',{ascending:true});
-  if(error){console.warn('Premium page settings unavailable:',error.message);return;}
-  const canonical=['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
-  const byKey=new Map();
-  (rows||[]).forEach(row=>{const key=row.step_key||row.step_type;if(key)byKey.set(key,row);});
-  const ordered=(rows||[]).filter(r=>canonical.includes(r.step_key||r.step_type)).sort((a,b)=>(a.display_order??99)-(b.display_order??99));
-  window.premiumPageOrder=ordered.length?ordered.map(r=>r.step_key||r.step_type):canonical;
-  canonical.forEach(id=>{
-   const screen=document.getElementById(id);if(!screen)return;
-   const row=byKey.get(id);screen.dataset.pageDisabled=String(!!row&&row.is_enabled===false);
-   if(!row)return;
-   const st=row.settings||{};
-   screen.dataset.motionLevel=st.motion_level||'balanced';
-   screen.dataset.entranceEffect=st.entrance_effect||'cinematic';
-   screen.dataset.fontFamily=st.font_family||'editorial';
-   screen.dataset.buttonStyle=st.button_style||'glow';
-   screen.dataset.frameStyle=st.frame_style||'cinematic';
-   const accent=st.accent_color||getComputedStyle(document.documentElement).getPropertyValue('--experience-accent').trim()||'#d7bd82';
-   screen.style.setProperty('--experience-accent',accent);
-   screen.style.setProperty('--page-button-style',st.button_style||'glow');
-   screen.style.setProperty('--page-frame-style',st.frame_style||'cinematic');
-   if(st.text_color)screen.style.setProperty('--page-text-color',st.text_color);
-   if(st.background_color){screen.style.setProperty('--page-background-color',st.background_color);if(!row.background_url)screen.style.backgroundColor=st.background_color;}
-   screen.querySelectorAll('.premium-page-media,.premium-page-shade').forEach(el=>el.remove());
-   if(row.background_url&&(row.background_type==='image'||row.background_type==='video')){
-    const media=row.background_type==='video'?document.createElement('video'):document.createElement('img');
-    media.className='premium-page-media';media.src=row.background_url;media.setAttribute('aria-hidden','true');
-    if(media.tagName==='VIDEO'){media.autoplay=true;media.muted=true;media.loop=true;media.playsInline=true;}
-    else{media.alt='';media.loading='lazy';}
-    screen.prepend(media);
-    const shade=document.createElement('div');shade.className='premium-page-shade';screen.insertBefore(shade,screen.children[1]||null);
-   }else if(row.background_type==='gradient'&&st.background_color){
-    screen.style.background='radial-gradient(ellipse at 50% 18%,'+accent+'44,transparent 55%),'+st.background_color;
-   }
-   const titleSelectors={welcome:'.welcome-title',reveal:'.reveal-heading',cake:'.cake-experience h1,.content h1,h1',balloons:'.wish-content h1,.content h1,h1',gallery:'.content h1,h1',gift:'.gift-experience h1,.content h1,h1',letter:'.letter h2',final:'.content h1,h1'};
-   const subSelectors={welcome:'.cinematic-note',reveal:'.reveal-intro',cake:'.subtitle',balloons:'.subtitle',gallery:'.subtitle',gift:'.subtitle',letter:'.letter p',final:'.subtitle'};
-   const title=screen.querySelector(titleSelectors[id]),sub=screen.querySelector(subSelectors[id]);
-   if(title&&row.title)title.textContent=row.title;
-   if(sub&&row.subtitle)sub.textContent=row.subtitle;
-   const body=screen.querySelector('.body-copy,.story-copy,.message-copy,.letter p');
-   if(body&&row.body)body.textContent=row.body;
-   const button=screen.querySelector('.primary-btn');
-   if(button&&row.button_text)button.textContent=row.button_text;
-   screen.querySelectorAll('.content,.reveal-content,.cinematic-content,.cake-experience,.wish-content,.gift-experience').forEach(el=>{if(st.text_color)el.style.color=st.text_color;});
-  });
-  const active=window.premiumPageOrder.filter(id=>document.getElementById(id)?.dataset.pageDisabled!=='true');
-  if(active.length&&!active.includes(document.querySelector('.screen.active')?.id))window.go(active[0]);
- }catch(error){console.warn('Premium page settings error:',error);}
-};
 window.renderPremiumMemory=function(){
  const gallery=document.getElementById('photoGallery');if(!gallery)return;
  const cards=[...gallery.querySelectorAll('.photo-card')];
