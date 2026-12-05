@@ -121,6 +121,7 @@ function renderProgress(){
 ['title','subtitle','body','buttonText','bgUrl','bgType','textColor','bgColor','motion','buttonStyle','frame','fontFamily','overlay','entrance','theme','enabled'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{dirty.add(index);updatePreview();});el.addEventListener('change',()=>{dirty.add(index);updatePreview();});});
 window.publish=async()=>{
  if(!selected)return say('Choose a celebration first.',true);
+ if(dirty.has(index)){const currentSaved=await savePage();if(currentSaved===false)return say('The current page could not be saved. Publishing stopped.',true);}
  for(let n=0;n<8;n++){
   await openPage(n);
   if(!$('title').value.trim())return say('Add a heading for '+pages[n][1]+' before publishing.',true);
