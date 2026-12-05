@@ -1175,6 +1175,24 @@ async function loadData(){
   data = {...data,...record};
   applyExperienceTheme(data);
   if(String(data.theme_mode||'').toLowerCase()==='premium'){
+   const premiumPalettes={
+    royal:['#e9c477','#8d6337','#100d12','#fff3d6'],
+    dreamy:['#a9b9ff','#8c75c9','#11152a','#f4f1ff'],
+    neon:['#4df4e8','#a34dff','#080d19','#edffff'],
+    romantic:['#f08caf','#a64d79','#1d101d','#fff0f5'],
+    luxury:['#d7bd82','#8c7449','#090909','#fff7e7'],
+    floral:['#e8a8c1','#759c79','#17201b','#fff4f5']
+   };
+   const premiumPalette=premiumPalettes[String(data.theme||'royal').toLowerCase()]||premiumPalettes.royal;
+   const root=document.documentElement;
+   root.style.setProperty('--experience-accent',premiumPalette[0]);
+   root.style.setProperty('--experience-secondary',premiumPalette[1]);
+   root.style.setProperty('--experience-deep',premiumPalette[2]);
+   root.style.setProperty('--experience-glow',premiumPalette[3]);
+   document.querySelectorAll('.party-bg').forEach(el=>el.style.background='linear-gradient(140deg,var(--experience-deep),var(--experience-secondary),#101010)');
+   document.querySelectorAll('.primary-btn:not(.cinematic-launch)').forEach(btn=>{btn.style.background='linear-gradient(120deg,var(--experience-accent),var(--experience-secondary))';btn.style.boxShadow='0 0 24px var(--experience-accent)';});
+  }
+  if(String(data.theme_mode||'').toLowerCase()==='premium'){
    document.body.dataset.experienceMode='premium';
    document.body.dataset.premiumTheme=String(data.theme||'royal');
   }
