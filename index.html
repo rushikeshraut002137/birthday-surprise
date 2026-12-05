@@ -1380,6 +1380,8 @@ async function loadData(){
   document.getElementById("birthdayDate").textContent =
    data.birthday_date ? formatDate(data.birthday_date) : "";
 
+  // Apply Premium page-by-page background, layout and motion settings before media.
+  await loadPremiumPageSettings(record.id);
   // आता फोटो आणि Music लोड करा
   await loadBirthdayMedia(record.id, data.music_mode);
 
