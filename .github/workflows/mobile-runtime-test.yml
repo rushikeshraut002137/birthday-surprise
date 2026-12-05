@@ -33,6 +33,21 @@ jobs:
           const { parse } = require('parse5');
           const html = fs.readFileSync('index.html', 'utf8');
           const admin = fs.readFileSync('admin.html', 'utf8');
+          const premiumAdmin = fs.readFileSync('premium-admin.html', 'utf8');
+          const premiumDoc = parse(premiumAdmin);
+          const premiumIds = [];
+          (function walkPremium(node) {
+            if (node.attrs) {
+              const id = node.attrs.find(a => a.name === 'id');
+              if (id) premiumIds.push(id.value);
+            }
+            for (const child of node.childNodes || []) walkPremium(child);
+          })(premiumDoc);
+          const premiumDuplicates = premiumIds.filter((id, i) => premiumIds.indexOf(id) !== i);
+          if (premiumDuplicates.length) throw new Error('Duplicate Premium Admin IDs: ' + [...new Set(premiumDuplicates)].join(', '));
+          for (const id of ['newName','newRelationship','newOccasion','newTheme','pageTitle','bgType','bgUrl','file','fontFamily','overlay','entrance','preview','progressText','publicLink']) {
+            if (!premiumIds.includes(id)) throw new Error('Missing Premium Admin control: ' + id);
+          }
           const doc = parse(html);
           const ids = [];
           function walk(node) {
@@ -51,10 +66,10 @@ jobs:
           for (const id of ['sceneStyle','motionLevel','stepAccentColor','backgroundFile','backgroundPreview']) {
             if (!admin.includes('id="' + id + '"')) throw new Error('Missing Admin control: ' + id);
           }
-          for (const token of ['three-cake-scene','gsap-scene-orchestrator','handsfree-flow-dec-2026','admin-step-renderer','memory-carousel-script']) {
+          for (const token of ['three-cake-scene','gsap-scene-orchestrator','handsfree-flow-dec-2026','admin-step-renderer','memory-carousel-script','premium-cake-gift-scenes','premium-memory-letter-finish','cake-3d','gift-3d','premium-introduction-story']) {
             if (!html.includes(token)) throw new Error('Missing experience module: ' + token);
           }
-          console.log('PASS: HTML parses, all 8 screens exist, no duplicate IDs, Admin controls and experience modules present.');
+          console.log('PASS: HTML parses; both Admin panels and all 8 screens exist; no duplicate IDs; Premium controls, scene modules and experience modules present.');
           EOF
 
       - name: Run Pixel 7 browser journey and Supabase checks
