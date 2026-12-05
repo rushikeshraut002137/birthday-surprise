@@ -38,7 +38,7 @@ jobs:
           }
           if (!studio.includes('id="pageNavigationPanel"')) throw new Error('Missing page navigation panel');
           if (!studio.includes("const saved=await savePage();if(saved===true&&index<7)")) throw new Error('Save & next must stop when save fails');
-          if (!studio.includes("tab.dataset.target==='publishPanel'&&!selected")) throw new Error('Publish tab must require a selected celebration');
+          if (!studio.includes("(tab.dataset.target==='musicPanel'||tab.dataset.target==='publishPanel')&&!selected")) throw new Error('Media and publish tabs must require a selected celebration');
           if (!studio.includes('id="galleryFiles" type="file" accept="image/*" multiple')) throw new Error('Multi-photo upload input missing');
           if (!studio.includes('id="musicFile" type="file" accept="audio/*"')) throw new Error('Music upload input missing');
           for (const file of ['index.html','admin.html','premium-admin.html']) {
