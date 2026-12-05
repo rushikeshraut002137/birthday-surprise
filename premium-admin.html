@@ -52,6 +52,11 @@ window.chooseCelebration=async()=>{
 function current(){return steps.find(x=>x.step_key===pages[index][0]||x.step_type===pages[index][0]);}
 window.openPage=async n=>{index=n;const row=current();if(!row)return;
  $('pageTitle').textContent=pages[n][1];$('pageHint').textContent=pages[n][2];
+ const rel=String(selected.recipient_type||'other').toLowerCase();
+ const storyLabel=(n===1&&['couple','partner','husband','wife'].includes(rel))?'Couple story / how you met / first memory':(n===1?'Introduction / special story':'Story / description / special memory');
+ document.querySelector('label[for="body"]')?.remove();
+ $('body').previousElementSibling.textContent=storyLabel;
+ $('body').placeholder=n===1&&['couple','partner','husband','wife'].includes(rel)?'Example: The day we met, our first conversation, what makes your bond special…':'Write a personal introduction or memory for this page…';
  $('title').value=row.title||'';$('subtitle').value=row.subtitle||'';$('body').value=row.body||'';$('buttonText').value=row.button_text||'Continue';
  const st=row.settings||{};$('theme').value=theme;
  $('bgType').value=row.background_type||'gradient';$('bgUrl').value=row.background_url||'';
@@ -88,11 +93,17 @@ function updatePreview(){
  $('preview').style.setProperty('--p-accent',$('textColor').value||t.text);$('preview').style.setProperty('--p-bg',$('bgColor').value||t.bg);
  $('previewTitle').textContent=$('title').value||'Your special moment';$('previewSub').textContent=$('subtitle').value||'A little magic, made just for you';
  $('previewBtn').textContent=$('buttonText').value||'Continue';$('preview').dataset.button=$('buttonStyle').value;$('preview').style.borderColor=t.accent;
+ $('preview').style.backgroundImage='';$('preview').style.backgroundSize='cover';$('preview').style.backgroundPosition='center';
+ const url=$('bgUrl').value.trim(),type=$('bgType').value;
+ if(type==='image'&&url)$('preview').style.backgroundImage='linear-gradient(#09081766,#09081799),url("'+url.replace(/["\\]/g,'')+'")';
+ $('previewVideo')?.remove();
+ if(type==='video'&&url){const v=document.createElement('video');v.id='previewVideo';v.src=url;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;Object.assign(v.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',zIndex:'0'});$('preview').prepend(v);}
+ $('preview').querySelector('.preview-inner').style.zIndex='1';
 }
 function renderProgress(){
  let done=0;pages.forEach((p,n)=>{const row=steps.find(x=>x.step_key===p[0]||x.step_type===p[0]);const ok=!!(row&&row.settings&&row.settings.premium_configured===true&&row.is_enabled!==false);if(ok)done++;const el=$('state-'+n);if(el)el.textContent=ok?'✓':'○';});
  $('progressText').textContent=done+' / 8 pages configured';$('progressFill').style.width=(done/8*100)+'%';
- $('ready').textContent=done===8?'All eight pages are configured. Review the preview, then publish.':(8-done)+' pages still need attention.';
+ $('ready').textContent=done===8?'All eight pages are saved. Review the pages, then publish.':(8-done)+' pages still need to be saved. The public site will not be marked complete yet.';
 }
 ['title','subtitle','body','buttonText','bgUrl','bgType','textColor','bgColor','motion','buttonStyle','frame','theme','enabled'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{dirty.add(index);updatePreview();});el.addEventListener('change',()=>{dirty.add(index);updatePreview();});});
 window.publish=async()=>{if(!selected)return;for(let n=0;n<8;n++){await openPage(n);await savePage();}renderProgress();say('Premium settings saved for all eight pages. Your public celebration link is ready.');$('publicLink').textContent=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;$('publicLink').href=location.origin+location.pathname.replace('premium-admin.html','')+'?slug='+selected.slug;};
