@@ -1513,6 +1513,16 @@ function blowCandle(){
  stage.addEventListener('pointermove',e=>{if(dragging)connectAt(e.clientX,e.clientY)});
  stage.addEventListener('pointerup',finish);
  stage.addEventListener('pointercancel',finish);
+ // Accessible tap fallback: users can connect the constellation one star at a time.
+ // Drag-to-connect remains available; already connected stars are ignored.
+ stars.forEach((star,index)=>{
+  star.addEventListener('click',()=>{
+   if(connected.includes(index)||index!==connected.length)return;
+   const rect=star.getBoundingClientRect();
+   connectAt(rect.left+rect.width/2,rect.top+rect.height/2);
+   if(connected.length===4)finish();
+  });
+ });
  draw();
 })();
 
