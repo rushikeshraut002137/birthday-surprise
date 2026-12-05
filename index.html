@@ -1978,5 +1978,43 @@ window.addEventListener('load',()=>{
  const originalGo=window.go;
  window.go=function(id){if(id!=='gallery')clearInterval(galleryTimer);const result=originalGo(id);if(id==='letter')schedule('letter',()=>{if(active('letter'))safeGo('final')},18000);return result};
 })();
+</script><style id="recipient-scene-personality">
+/* Context-aware motion: expressive only where it fits the relationship/occasion */
+body[data-recipient="couple"] #final .final-teddy{animation:coupleHeartFloat 2.2s ease-in-out infinite}
+@keyframes coupleHeartFloat{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-13px) rotate(5deg) scale(1.04)}}
+body[data-recipient="child"] #final .final-teddy{filter:drop-shadow(0 0 26px #ffe18c99)}
+body[data-recipient="student"] #final .final-teddy{filter:drop-shadow(0 0 24px #80c9ff88)}
+body[data-occasion="anniversary"] #reveal .reveal-divider span,
+body[data-occasion="love_anniversary"] #reveal .reveal-divider span{color:#ffb0d1;text-shadow:0 0 18px #ff8fbd}
+body[data-occasion="congratulations"] #reveal .reveal-divider span,
+body[data-occasion="achievement"] #reveal .reveal-divider span{color:#f5d99a;text-shadow:0 0 18px #f5d99a}
+body[data-occasion="mothers_day"] #final .final-teddy{filter:drop-shadow(0 0 26px #f2a7cb99)}
+body[data-occasion="fathers_day"] #final .final-teddy{filter:drop-shadow(0 0 26px #80c9e899)}
+@media(prefers-reduced-motion:reduce){body[data-recipient] #final .final-teddy{animation:none!important}}
+</style>
+<script id="gsap-scene-orchestrator">
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const previous=window.go;
+ if(typeof previous!=='function')return;
+ window.go=function(id){
+  previous(id);
+  const section=document.getElementById(id);
+  if(!section||reduced||!window.gsap)return;
+  const content=section.querySelector('.content');
+  if(!content)return;
+  const style=section.dataset.sceneStyle||'automatic';
+  const intensity=section.dataset.motionLevel||'balanced';
+  const distance=intensity==='subtle'?10:intensity==='energetic'?34:20;
+  const duration=intensity==='subtle'?.55:intensity==='energetic'?1.05:.78;
+  const targets=content.querySelectorAll('h1,.reveal-name,.big-name,.subtitle,.cake,#cakeArt,#giftBox,.letter,.final-teddy');
+  if(!targets.length)return;
+  window.gsap.killTweensOf(targets);
+  window.gsap.fromTo(targets,
+   {opacity:0,y:distance,filter:style==='dreamy'?'blur(8px)':'blur(3px)',scale:style==='playful'?.94:1},
+   {opacity:1,y:0,filter:'blur(0px)',scale:1,duration,stagger:intensity==='energetic'?.075:.045,ease:style==='elegant'?'power2.out':'power3.out',clearProps:'transform,filter'}
+  );
+ };
+})();
 </script></body>
  </html>
