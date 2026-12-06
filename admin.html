@@ -18,7 +18,7 @@ const standard=[
  ['final','Final','End with a grand celebration','You Are Special!','Keep smiling always','May your life always be filled with happiness.','Celebrate']
 ];
 let user=null,records=[],selected=null,steps=[],activeIndex=0,queue=[];
-const say=(s,bad=false)=>{ $('status').textContent=s;$('status').className=bad?'error':'success'; };
+const say=(s,bad=false)=>{ const el=$('app').hidden?$('loginStatus'):$('status');if(el){el.textContent=s;el.className=bad?'error':'success';} };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,6);}
 async function init(){const {data:{session}}=await db.auth.getSession();if(!session){$('login').hidden=false;return;}user=session.user;showApp();await loadRecords();}
