@@ -2758,5 +2758,23 @@ window.showEmptyGallery=function(){
 #final{--ref-scene-bg:radial-gradient(ellipse at 80% 18%,#66415a 0%,transparent 38%),linear-gradient(145deg,#48263f,#34243f 54%,#1d1b35);--ref-pink:#eda8c6;--ref-lilac:#b4a4e6;--ref-peach:#e9b99d}
 .screen.active .cinematic-content,.screen.active .content,.screen.active .reveal-content,.screen.active .cake-experience,.screen.active .gift-experience{visibility:visible;opacity:1}
 </style>
+
+<style id="critical-screen-layering-fix">
+/* Critical: decorative direct children must remain absolutely positioned, not consume vertical layout space. */
+.screen>*:not(.reference-pastel-scene):not(.premium-page-media):not(.premium-page-shade){
+ position:initial!important;
+ z-index:auto!important;
+}
+.screen>.cinematic-content,.screen>.welcome-content,
+.screen>.content,.screen>.reveal-content,
+.screen>.cake-experience,.screen>.gift-experience,
+.screen>.wish-content{
+ position:relative!important;
+ z-index:5!important;
+}
+.screen>.reference-pastel-scene{position:absolute!important;inset:0!important;z-index:0!important}
+.screen>.premium-page-media{position:absolute!important;inset:0!important;z-index:0!important}
+.screen>.premium-page-shade{position:absolute!important;inset:0!important;z-index:1!important}
+</style>
 </body>
  </html>
