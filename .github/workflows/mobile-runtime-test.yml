@@ -69,40 +69,47 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Check deployed mobile landing page
+      - name: Check all eight screens three times on mobile
         run: |
           node <<'NODE'
           const { chromium, devices } = require('playwright');
           (async () => {
             const browser = await chromium.launch({ headless: true });
             try {
-              const context = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' });
-              const page = await context.newPage();
-              const errors = [];
-              page.on('pageerror', e => errors.push(e.message));
-              const response = await page.goto('https://rushikeshraut002137.github.io/birthday-surprise/?mobile-smoke=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 60000 });
-              if (!response || !response.ok()) throw new Error('Deployed website did not return HTTP 200');
-              await page.locator('#welcome.active').waitFor({ state: 'visible', timeout: 15000 });
-              const size = await page.evaluate(() => {
-                document.body.dataset.experienceMode = 'premium';
-                const ids = ['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
-                const results = [];
-                for (const id of ids) {
-                  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-                  const screen = document.getElementById(id);
-                  screen.classList.add('active');
-                  const box = screen.getBoundingClientRect();
-                  results.push({ id, display: getComputedStyle(screen).display, width: Math.round(box.width), height: Math.round(box.height) });
+              for (let pass = 1; pass <= 3; pass++) {
+                const context = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' });
+                const page = await context.newPage();
+                const errors = [];
+                page.on('pageerror', e => errors.push(e.message));
+                const response = await page.goto('https://rushikeshraut002137.github.io/birthday-surprise/?mobile-check=' + Date.now() + '-' + pass, { waitUntil: 'domcontentloaded', timeout: 60000 });
+                if (!response || !response.ok()) throw new Error('Pass ' + pass + ': deployed site did not return HTTP 200');
+                await page.locator('#welcome.active').waitFor({ state: 'visible', timeout: 15000 });
+                const result = await page.evaluate(() => {
+                  const ids = ['welcome','reveal','cake','balloons','gallery','gift','letter','final'];
+                  const results = [];
+                  for (const id of ids) {
+                    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+                    const screen = document.getElementById(id);
+                    if (!screen) throw new Error('Missing screen: ' + id);
+                    screen.classList.add('active');
+                    const box = screen.getBoundingClientRect();
+                    const heading = screen.querySelector('h1, .cinematic-eyebrow, .scene-eyebrow, .wish-kicker');
+                    if (!heading) throw new Error(id + ': no primary heading/kicker');
+                    const hb = heading.getBoundingClientRect();
+                    const style = getComputedStyle(heading);
+                    const headingVisible = hb.width > 0 && hb.height > 0 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+                    results.push({id, width:Math.round(box.width),height:Math.round(box.height),heading:heading.textContent.trim().slice(0,70),headingVisible});
+                  }
+                  return {width:innerWidth,documentWidth:document.documentElement.scrollWidth,results};
+                });
+                if (result.documentWidth > result.width + 1) throw new Error('Pass ' + pass + ': horizontal overflow ' + JSON.stringify(result));
+                for (const item of result.results) {
+                  if (item.width < 300 || item.height < 300 || !item.headingVisible) throw new Error('Pass ' + pass + ': screen content not visible ' + JSON.stringify(item));
                 }
-                return { width: innerWidth, documentWidth: document.documentElement.scrollWidth, results };
-              });
-              if (size.documentWidth > size.width + 1) throw new Error('Horizontal overflow on mobile: ' + JSON.stringify(size));
-              for (const result of size.results) {
-                if (result.display === 'none' || result.width < 300 || result.height < 300) throw new Error('Screen layout not visible on mobile: ' + JSON.stringify(result));
+                if (errors.length) throw new Error('Pass ' + pass + ': browser JS errors: ' + errors.join(' | '));
+                console.log('PASS ' + pass + '/3: all eight screens have visible headings and fit Pixel 7 viewport', JSON.stringify(result.results));
+                await context.close();
               }
-              if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-              console.log('PASS: deployed site loads on Pixel 7; all 8 Premium screens become visible without horizontal overflow or uncaught JS errors', size);
-              await context.close();
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
