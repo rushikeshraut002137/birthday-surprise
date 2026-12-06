@@ -2776,5 +2776,30 @@ window.showEmptyGallery=function(){
 .screen>.premium-page-media{position:absolute!important;inset:0!important;z-index:0!important}
 .screen>.premium-page-shade{position:absolute!important;inset:0!important;z-index:1!important}
 </style>
+
+<style id="screen-decorative-position-final-fix">
+/* All direct visual effects are overlays; they must never take up vertical flow space. */
+.screen{position:fixed!important;isolation:isolate}
+.screen>*:not(.cinematic-content):not(.welcome-content):not(.content):not(.reveal-content):not(.cake-experience):not(.gift-experience):not(.wish-content):not(.reference-pastel-scene):not(.premium-page-media):not(.premium-page-shade){
+ position:absolute!important;z-index:1;pointer-events:none;
+}
+.screen>.cinematic-content,.screen>.welcome-content,.screen>.content,
+.screen>.reveal-content,.screen>.cake-experience,.screen>.gift-experience,.screen>.wish-content{
+ position:relative!important;z-index:20!important;display:block!important;
+ visibility:visible!important;opacity:1!important;transform:none!important;
+ flex:0 1 auto;max-width:100%;
+}
+#welcome>.cinematic-content{width:min(92%,650px)!important;margin:auto!important;padding:26px 12px 34px!important}
+#welcome>.cinematic-content>*{visibility:visible!important;opacity:1!important;transform:none!important}
+#welcome .cinematic-eyebrow,#welcome .cinematic-emblem,#welcome .small-gold,
+#welcome .welcome-title,#welcome .cinematic-note,#welcome .cinematic-launch,#welcome .cinematic-footnote{
+ display:block!important;visibility:visible!important;opacity:1!important;
+}
+#welcome .cinematic-emblem{display:grid!important}
+#welcome .cinematic-launch{display:flex!important;pointer-events:auto!important}
+.screen>.reference-pastel-scene,.screen>.premium-page-media,.screen>.premium-page-shade{
+ position:absolute!important;inset:0!important;pointer-events:none!important
+}
+</style>
 </body>
  </html>
