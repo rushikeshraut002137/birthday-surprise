@@ -2745,5 +2745,18 @@ window.showEmptyGallery=function(){
  screen.prepend(scene);
 });})();
 </script>
+
+<style id="pastel-scene-contrast-hotfix">
+/* Keep the pastel bokeh atmosphere, but restore strong contrast for the white cinematic typography. */
+#welcome{--ref-scene-bg:radial-gradient(ellipse at 50% 48%,#52344f 0%,#291d38 48%,#100f22 100%);--ref-pink:#d98eaf;--ref-lilac:#9d8bc8;--ref-peach:#d8a88f}
+#reveal{--ref-scene-bg:radial-gradient(ellipse at 50% 25%,#60405c 0%,transparent 45%),linear-gradient(135deg,#38243f,#241d3c 58%,#15152c);--ref-pink:#e5a2c0;--ref-lilac:#a99bdc;--ref-peach:#e7b69d}
+#cake{--ref-scene-bg:radial-gradient(ellipse at 50% 85%,#69494d 0%,transparent 42%),linear-gradient(145deg,#443044,#30243e 52%,#1d1b34);--ref-pink:#e5a6b6;--ref-lilac:#b6a1d3;--ref-peach:#e7bd91}
+#balloons{--ref-scene-bg:radial-gradient(ellipse at 50% 55%,#36505b 0%,transparent 45%),linear-gradient(145deg,#1e3943,#26364d 50%,#40283f);--ref-pink:#e5a4c7;--ref-lilac:#a9b9e7;--ref-peach:#e9c39d}
+#gallery{--ref-scene-bg:radial-gradient(ellipse at 80% 20%,#654451 0%,transparent 38%),linear-gradient(135deg,#452d3c,#33253f 54%,#20203b);--ref-pink:#e5a9c0;--ref-lilac:#b4a6df;--ref-peach:#e7b89e}
+#gift{--ref-scene-bg:radial-gradient(ellipse at 50% 50%,#644052 0%,transparent 42%),linear-gradient(145deg,#48283f,#33243e 50%,#202039);--ref-pink:#eea5c3;--ref-lilac:#b7a2e4;--ref-peach:#e8b89e}
+#letter{--ref-scene-bg:radial-gradient(ellipse at 50% 20%,#665044 0%,transparent 42%),linear-gradient(135deg,#44313b,#352a43 54%,#24203a);--ref-pink:#e8b4c3;--ref-lilac:#b9a9db;--ref-peach:#e9c5a6}
+#final{--ref-scene-bg:radial-gradient(ellipse at 80% 18%,#66415a 0%,transparent 38%),linear-gradient(145deg,#48263f,#34243f 54%,#1d1b35);--ref-pink:#eda8c6;--ref-lilac:#b4a4e6;--ref-peach:#e9b99d}
+.screen.active .cinematic-content,.screen.active .content,.screen.active .reveal-content,.screen.active .cake-experience,.screen.active .gift-experience{visibility:visible;opacity:1}
+</style>
 </body>
  </html>
