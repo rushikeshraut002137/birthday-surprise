@@ -4,8 +4,8 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:Georgia,serif;background:radial-gradient(ellipse at 52% 46%,#fffaf5 0%,#ffe9e3 52%,#f5dce9 100%);color:#43283e}
 .stage{height:100svh;width:100%;position:relative;overflow:hidden}
 .top{position:absolute;top:5%;left:0;right:0;text-align:center;font:700 10px Arial;letter-spacing:.27em;color:#a35d78}
-.archer{position:absolute;left:1%;bottom:8%;width:min(61vw,470px);height:79%;z-index:2}
-.archer svg{height:100%;width:100%;overflow:visible}
+.archer{position:absolute;left:1%;bottom:8%;width:min(46vw,360px);height:79%;z-index:2}
+.archer svg{height:100%;width:100%;overflow:visible;transform:scaleX(.78);transform-origin:left bottom}
 .sil{fill:#211c27}
 .bow{fill:none;stroke:#382b3b;stroke-width:6;stroke-linecap:round}
 .string{fill:none;stroke:#382b3b;stroke-width:2}
@@ -15,7 +15,7 @@
 #drawArm{transform-origin:56% 35%}
 #head{transform-origin:52% 22%}
 #hair{transform-origin:52% 24%}
-.heart{position:absolute;right:8%;top:14%;font-size:clamp(100px,21vw,165px);line-height:1;color:#e84c83;filter:drop-shadow(0 8px 18px #c64c7955);z-index:4;transform-origin:center}
+.heart{position:absolute;right:7%;top:8%;font-size:clamp(145px,27vw,220px);line-height:1;color:#e84c83;filter:drop-shadow(0 8px 18px #c64c7955);z-index:4;transform-origin:center}
 .arrow{position:absolute;left:31%;bottom:44%;width:34%;height:4px;background:linear-gradient(90deg,#302737,#9e526f);z-index:5;opacity:0;transform-origin:left center}
 .arrow:after{content:"";position:absolute;right:-2px;top:-6px;border-left:17px solid #392b3b;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .arrow:before{content:"";position:absolute;left:0;top:-2px;width:100%;height:2px;background:#f6dfe7}
@@ -43,7 +43,7 @@
 @keyframes fall{0%{opacity:0;transform:translate(0,0) scale(.7) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),70vh) scale(.25) rotate(var(--rot))}}
 .stage.play .love{animation:reveal .95s 5.35s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes reveal{to{opacity:1;transform:scale(1)}}
-@media(max-width:600px){.archer{left:-7%;bottom:11%;width:69vw;height:72%}.heart{right:4%;top:16%;font-size:26vw}.arrow{left:32%;bottom:46%;width:29%}.stage.play .arrow{animation-name:flightPhone}@keyframes flightPhone{0%{opacity:0;transform:rotate(-43deg) translate(0,0)}8%{opacity:1}100%{opacity:1;transform:rotate(-43deg) translate(150px,-105px)}}.love{right:0;top:40%;width:57%}.love strong{font-size:clamp(32px,9vw,54px)}}
+@media(max-width:600px){.archer{left:0%;bottom:11%;width:47vw;height:72%}.heart{right:4%;top:7%;font-size:30vw}.arrow{left:32%;bottom:46%;width:29%}.stage.play .arrow{animation-name:flightPhone}@keyframes flightPhone{0%{opacity:0;transform:rotate(-43deg) translate(0,0)}8%{opacity:1}100%{opacity:1;transform:rotate(-43deg) translate(150px,-105px)}}.love{right:0;top:40%;width:57%}.love strong{font-size:clamp(32px,9vw,54px)}}
 </style></head><body>
 <main class="stage" id="stage">
 <div class="top">A LITTLE SURPRISE FOR YOU</div>
