@@ -1,82 +1,60 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page 2 Preview — Love Arrow</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page 2 — Archer Animation Preview</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;font-family:Georgia,serif;color:#40263e;background:#fff0e9}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 48%,#fffaf4 0%,#ffe9e2 46%,#f9dce8 100%);z-index:-1}
-.stage{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:18px;position:relative}
-.card{width:min(760px,100%);min-height:540px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.kicker{position:absolute;top:24px;left:0;right:0;text-align:center;font:700 10px Arial,sans-serif;letter-spacing:.28em;color:#a35d78}
-.hint{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:12px Arial,sans-serif;color:#967583}
-.scene{position:absolute;inset:0}
-.archer{position:absolute;left:7%;bottom:14%;width:43%;height:65%;overflow:visible}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,serif}
+body{background:radial-gradient(ellipse at 50% 45%,#fffaf4 0%,#ffe9e2 52%,#f7dce9 100%);color:#43283e}
+.stage{height:100svh;width:100%;position:relative;overflow:hidden}
+.caption{position:absolute;top:5.5%;left:0;right:0;text-align:center;font:700 10px Arial;letter-spacing:.28em;color:#a35d78}
+.archer{position:absolute;left:3%;bottom:9%;width:min(59vw,440px);height:76%;z-index:2}
 .archer svg{width:100%;height:100%;overflow:visible}
-.person{fill:#28212b}
-.bow{fill:none;stroke:#4b3040;stroke-width:5;stroke-linecap:round}
-.string{stroke:#4b3040;stroke-width:2}
-.arrow{position:absolute;left:36%;bottom:49%;width:36%;height:5px;background:linear-gradient(90deg,#55384a,#9a526d);transform:rotate(-22deg);transform-origin:left center;opacity:0;z-index:4}
-.arrow:before{content:"";position:absolute;right:-1px;top:-5px;border-left:13px solid #56374a;border-top:7px solid transparent;border-bottom:7px solid transparent}
-.arrow:after{content:"";position:absolute;left:0;top:1px;width:100%;height:2px;background:#f4d9df}
-.heart{position:absolute;right:13%;top:22%;font-size:clamp(82px,16vw,145px);line-height:1;color:#e64e83;filter:drop-shadow(0 9px 15px #ce528655);transform-origin:center;z-index:3}
-.shard{position:absolute;right:22%;top:34%;font-size:clamp(17px,3vw,28px);opacity:0;color:#e64e83;z-index:5}
-.reveal{position:absolute;right:5%;top:38%;width:53%;text-align:center;opacity:0;transform:scale(.6)}
-.reveal strong{display:block;font:700 clamp(30px,7vw,62px)/1.05 Georgia,serif;letter-spacing:.04em;color:#d83d78;text-shadow:0 4px 0 #fff,0 0 22px #f3a4c5}
-.reveal span{display:block;margin-top:10px;font-size:30px;animation:pulse .8s infinite alternate}
-@keyframes pulse{to{transform:scale(1.22)}}
-.card.play .heart{animation:heartHit 1s 2.05s forwards}
-@keyframes heartHit{0%{transform:scale(1)}15%{transform:translateX(-7px) rotate(-8deg) scale(1.1)}30%{transform:translateX(7px) rotate(8deg) scale(1.1)}45%{transform:translateX(-5px) rotate(-6deg)}60%{transform:translateX(5px) rotate(6deg)}75%{transform:scale(1.18)}100%{transform:scale(0);opacity:0}}
-.card.play .arrow{animation:shoot .72s 1.35s cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes shoot{0%{opacity:0;transform:rotate(-22deg) translate(0,0)}10%{opacity:1}100%{opacity:1;transform:rotate(-22deg) translate(245px,-104px)}}
-.card.play .shard{animation:fall 2.1s 2.9s ease-in forwards}
-@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.8)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),330px) rotate(var(--rot)) scale(.25)}}
-.card.play .reveal{animation:revealIn 1s 5.2s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes revealIn{to{opacity:1;transform:scale(1)}}
-.card.play .person{animation:draw 1.2s ease-in-out both}
-@keyframes draw{0%,100%{transform:translateY(0)}45%{transform:translateY(-2px)}}
-button{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;padding:12px 25px;background:linear-gradient(100deg,#f36d9e,#d93d80);color:white;font:700 12px Arial,sans-serif;box-shadow:0 8px 20px #d94c8640;cursor:pointer}
-@media(max-width:520px){.card{min-height:500px}.archer{left:1%;width:48%;bottom:18%;height:58%}.heart{right:9%;top:25%}.reveal{right:1%;width:55%;top:42%}.arrow{left:37%;bottom:48%;width:33%}.card.play .arrow{animation-name:shootMobile}@keyframes shootMobile{to{opacity:1;transform:rotate(-22deg) translate(145px,-70px)}}}
-</style>
-</head>
-<body>
-<div class="stage"><main class="card" id="card">
-<div class="kicker">A LITTLE SURPRISE FOR YOU</div>
-<div class="scene">
-<div class="archer">
-<svg viewBox="0 0 300 390" role="img" aria-label="Dark human archer silhouette">
-<!-- grounded legs and natural forward-leaning torso -->
-<g class="person">
-<circle cx="158" cy="48" r="22"/>
-<path d="M143 70 Q128 78 121 103 L109 169 Q105 184 119 190 L154 183 L177 116 Q183 93 171 76 Z"/>
-<path d="M128 104 Q105 113 91 139 L62 179 Q55 189 65 196 Q75 201 83 190 L124 148 L146 120Z"/>
-<path d="M166 94 Q187 100 205 117 L229 133 L219 145 L189 130 L160 126Z"/>
-<path d="M119 181 Q143 177 161 182 L169 231 L148 277 L128 267 L139 222 L110 205Z"/>
-<path d="M151 180 Q174 180 184 195 L190 241 L218 283 L200 294 L165 254 L151 219 L143 270 L131 316 L109 314 L117 263 L125 221Z"/>
-<path d="M108 312 L134 312 L127 339 L92 344 Q80 343 81 335 Q83 328 108 312Z"/>
-<path d="M199 286 L220 278 L242 309 Q249 321 239 326 Q229 330 221 317Z"/>
-<!-- forward arm and drawing arm, hands near bow/string -->
-<path d="M119 112 Q103 125 95 145 L75 157 Q66 163 71 171 Q78 178 88 169 L119 151 L144 127Z"/>
-<path d="M171 104 Q190 109 198 129 L187 145 L168 127 L151 121Z"/>
-<path d="M184 135 Q194 142 207 135 L219 126 Q225 122 230 128 Q233 134 225 140 L204 155 Q190 160 180 150Z"/>
+.shadow{fill:#241d29}
+.bow{fill:none;stroke:#493143;stroke-width:5;stroke-linecap:round}
+.bowstring{stroke:#493143;stroke-width:1.8;fill:none}
+.target{position:absolute;right:9%;top:13%;font-size:clamp(82px,19vw,150px);line-height:1;color:#e64c83;filter:drop-shadow(0 9px 16px #c34d7950);transform-origin:center;z-index:3}
+.arrow{position:absolute;left:36%;bottom:47%;width:31%;height:4px;opacity:0;z-index:4;transform-origin:left center;background:linear-gradient(90deg,#422d3d,#9c526d)}
+.arrow:after{content:"";position:absolute;right:-2px;top:-5px;border-left:15px solid #493143;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.pieces i{position:absolute;right:17%;top:24%;font-style:normal;color:#e64c83;font-size:clamp(18px,4vw,31px);opacity:0;z-index:5}
+.love{position:absolute;right:4%;top:38%;width:55%;text-align:center;opacity:0;transform:scale(.65);z-index:6}
+.love b{font:700 clamp(32px,8vw,68px)/.98 Georgia,serif;letter-spacing:.035em;color:#d83d78;text-shadow:0 3px 0 #fff,0 0 24px #ef9fc1}
+.love span{display:block;font-size:clamp(28px,5vw,42px);margin-top:10px}
+.replay{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);border:0;border-radius:30px;padding:12px 23px;background:linear-gradient(100deg,#f36d9e,#d93d80);color:#fff;font:700 12px Arial;box-shadow:0 7px 18px #d94c8640;z-index:10}
+.note{position:absolute;bottom:1%;left:0;right:0;text-align:center;font:9px Arial;color:#967583}
+.stage.play .arrow{animation:shoot .85s 1.45s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes shoot{0%{opacity:0;transform:rotate(-37deg) translate(0,0)}12%{opacity:1}100%{opacity:1;transform:rotate(-37deg) translate(250px,-190px)}}
+.stage.play .target{animation:hit .9s 2.25s ease-in forwards}
+@keyframes hit{0%,100%{transform:scale(1)}12%{transform:translateX(-7px) rotate(-9deg) scale(1.1)}25%{transform:translateX(7px) rotate(9deg) scale(1.12)}40%{transform:translateX(-5px) rotate(-6deg)}55%{transform:translateX(5px) rotate(6deg)}75%{transform:scale(1.15)}100%{transform:scale(0);opacity:0}}
+.stage.play .pieces i{animation:drop 2.1s var(--delay) ease-in forwards}
+@keyframes drop{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),65vh) scale(.25) rotate(var(--r))}}
+.stage.play .love{animation:showlove .9s 5.15s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes showlove{to{opacity:1;transform:scale(1)}}
+@media(max-width:600px){.archer{left:-2%;bottom:12%;width:64vw;height:68%}.target{right:6%;top:17%;font-size:25vw}.love{right:1%;top:42%;width:58%}.arrow{left:37%;bottom:48%;width:30%}.stage.play .arrow{animation-name:shootPhone}@keyframes shootPhone{0%{opacity:0;transform:rotate(-37deg) translate(0,0)}12%{opacity:1}100%{opacity:1;transform:rotate(-37deg) translate(145px,-112px)}}}
+</style></head><body>
+<main class="stage" id="stage">
+<div class="caption">A LITTLE SURPRISE FOR YOU</div>
+<div class="archer"><svg viewBox="0 0 340 440" aria-label="Man aiming an arrow upward">
+<g class="shadow">
+<!-- head, neck, shoulders and torso: athletic adult male silhouette -->
+<path d="M158 47c-1-17 10-29 26-29 17 0 27 12 25 29-2 15-12 25-26 25-14 0-24-10-25-25z"/>
+<path d="M165 70l31 0 11 22 35 18-20 61-16 49-65-7-10-48 14-50z"/>
+<!-- back arm bent, drawing string near cheek -->
+<path d="M163 94q-24 6-43 27l-23 35q-8 12 3 18 10 5 17-7l28-29 35-16z"/>
+<path d="M111 153l-23-15q-10-6-16 3-4 9 6 15l28 17z"/>
+<!-- front arm reaching high toward bow -->
+<path d="M209 99q20-9 34 7l30 34 22-35q7-11 17-4 8 8 0 18l-29 50q-8 12-20 3l-43-37-23-8z"/>
+<!-- hips and naturally bent legs, feet grounded -->
+<path d="M145 205q34 8 66-1l18 55-25 62-25-7 12-53-25-27-15 52-14 48-27-4 10-66z"/>
+<path d="M126 352l28 3-12 36-42 10q-13 2-14-8-1-8 12-15z"/>
+<path d="M202 314l26 5 28 42q8 12-2 18-10 5-18-7l-40-35z"/>
 </g>
-<!-- curved bow in front of the extended hand -->
-<path class="bow" d="M220 78 Q278 160 220 246"/>
-<path class="string" d="M220 78 L220 246"/>
-<path class="string" d="M207 135 L220 162"/>
-</svg>
-</div>
-<div class="arrow"></div>
-<div class="heart">♥</div>
-<div class="reveal"><strong>I LOVE<br>YOU</strong><span>❤️</span></div>
-<i class="shard" style="--dx:-35px;--rot:-160deg">♥</i><i class="shard" style="--dx:52px;--rot:197deg">❤</i><i class="shard" style="--dx:-69px;--rot:-234deg">❤</i><i class="shard" style="--dx:86px;--rot:271deg">♥</i><i class="shard" style="--dx:-103px;--rot:-308deg">❤</i><i class="shard" style="--dx:120px;--rot:345deg">❤</i><i class="shard" style="--dx:-137px;--rot:-382deg">♥</i><i class="shard" style="--dx:44px;--rot:419deg">❤</i><i class="shard" style="--dx:-61px;--rot:-456deg">❤</i><i class="shard" style="--dx:78px;--rot:493deg">♥</i><i class="shard" style="--dx:-95px;--rot:-530deg">❤</i><i class="shard" style="--dx:112px;--rot:567deg">❤</i><i class="shard" style="--dx:-129px;--rot:-604deg">♥</i><i class="shard" style="--dx:36px;--rot:641deg">❤</i><i class="shard" style="--dx:-53px;--rot:-678deg">❤</i><i class="shard" style="--dx:70px;--rot:715deg">♥</i><i class="shard" style="--dx:-87px;--rot:-752deg">❤</i><i class="shard" style="--dx:104px;--rot:789deg">❤</i>
-</div>
-<button onclick="replay()">Replay Animation</button>
-<div class="hint">Preview only · This is a separate test page; the original Teddy page and other pages are untouched.</div>
-</main></div>
-<script>
-const card=document.getElementById('card');
-function replay(){card.classList.remove('play');void card.offsetWidth;card.classList.add('play')}
-replay();
-</script>
+<!-- Tall curved bow on the target-facing side, as in reference -->
+<path class="bow" d="M274 72q72 110 2 240"/>
+<path class="bowstring" d="M274 72L276 312"/>
+<path class="bowstring" d="M104 158L276 192"/>
+</svg></div>
+<div class="arrow"></div><div class="target">♥</div>
+<div class="pieces"><i style="--delay:2.95s;--x:-25px;--r:-150deg">♥</i><i style="--delay:3.08s;--x:48px;--r:189deg">❤</i><i style="--delay:3.21s;--x:-71px;--r:-228deg">❤</i><i style="--delay:3.3400000000000003s;--x:94px;--r:267deg">♥</i><i style="--delay:3.47s;--x:-117px;--r:-306deg">❤</i><i style="--delay:3.6s;--x:140px;--r:345deg">❤</i><i style="--delay:3.7300000000000004s;--x:-28px;--r:-384deg">♥</i><i style="--delay:2.95s;--x:51px;--r:423deg">❤</i><i style="--delay:3.08s;--x:-74px;--r:-462deg">❤</i><i style="--delay:3.21s;--x:97px;--r:501deg">♥</i><i style="--delay:3.3400000000000003s;--x:-120px;--r:-540deg">❤</i><i style="--delay:3.47s;--x:143px;--r:579deg">❤</i><i style="--delay:3.6s;--x:-31px;--r:-618deg">♥</i><i style="--delay:3.7300000000000004s;--x:54px;--r:657deg">❤</i><i style="--delay:2.95s;--x:-77px;--r:-696deg">❤</i><i style="--delay:3.08s;--x:100px;--r:735deg">♥</i><i style="--delay:3.21s;--x:-123px;--r:-774deg">❤</i><i style="--delay:3.3400000000000003s;--x:146px;--r:813deg">❤</i><i style="--delay:3.47s;--x:-34px;--r:-852deg">♥</i><i style="--delay:3.6s;--x:57px;--r:891deg">❤</i><i style="--delay:3.7300000000000004s;--x:-80px;--r:-930deg">❤</i><i style="--delay:2.95s;--x:103px;--r:969deg">♥</i></div>
+<div class="love"><b>I LOVE<br>YOU</b><span>❤️</span></div>
+<button class="replay" onclick="replay()">↻ Replay Animation</button><div class="note">Separate mobile preview only · Main website is unchanged</div>
+</main>
+<script>const stage=document.getElementById('stage');function replay(){stage.classList.remove('play');void stage.offsetWidth;stage.classList.add('play')}replay();</script>
 </body></html>
