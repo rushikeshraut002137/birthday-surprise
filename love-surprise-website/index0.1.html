@@ -162,7 +162,7 @@ body{background:linear-gradient(145deg,#fff4e9,#ffe3e5 55%,#fbe8f1)}
 .flight-arrow:after{content:"";position:absolute;right:-12px;top:-6px;border-left:14px solid #e95791;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .flight-arrow i{position:absolute;left:0;top:-8px;width:2px;height:21px;background:#8a5a70;transform:rotate(45deg)}
 .bow-only-stage.fired .flight-arrow{opacity:1;animation:bowArrowFlight .78s cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes bowArrowFlight{0%{left:55px;top:122px;transform:rotate(-5deg);opacity:1}100%{left:calc(100% - 145px);top:112px;transform:rotate(-5deg);opacity:1}}
+@keyframes bowArrowFlight{0%{left:55px;top:122px;transform:rotate(-5deg);opacity:1}82%{opacity:1}100%{left:calc(100% - 220px);top:112px;transform:rotate(-5deg);opacity:1}}
 .target-heart{position:absolute!important;left:auto!important;right:8%!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;font-size:clamp(76px,18vw,112px)!important;color:#ed5c98!important;text-shadow:0 0 9px #ffb2d0,0 0 24px #e95791aa!important;z-index:2;animation:targetPulse 1.5s ease-in-out infinite}
 @keyframes targetPulse{50%{transform:translateY(-50%) scale(1.09)!important}}
 .target-heart.break{animation:heartImpact .55s ease forwards!important}
@@ -170,7 +170,7 @@ body{background:linear-gradient(145deg,#fff4e9,#ffe3e5 55%,#fbe8f1)}
 .hit-glow{position:absolute;right:10%;top:50%;width:20px;height:20px;border-radius:50%;transform:translate(50%,-50%);opacity:0;background:#fff;box-shadow:0 0 0 0 #f26aa5}
 .bow-only-stage.impact .hit-glow{animation:hitFlash .65s ease-out}
 @keyframes hitFlash{0%{opacity:1;box-shadow:0 0 0 0 #f26aa5}100%{opacity:0;box-shadow:0 0 0 65px #f26aa500}}
-@media(max-width:480px){.bow-only-stage{height:260px!important}.bow-assembly{left:1%;transform:translateY(-50%) scale(.86);transform-origin:left center}.target-heart{right:5%!important}.flight-arrow{width:145px}}
+@media(max-width:480px){.bow-only-stage{height:260px!important}.bow-assembly{left:1%;transform:translateY(-50%) scale(.86);transform-origin:left center}.target-heart{right:5%!important}.flight-arrow{width:145px}@keyframes bowArrowFlight{0%{left:55px;top:122px;transform:rotate(-5deg);opacity:1}82%{opacity:1}100%{left:calc(100% - 190px);top:112px;transform:rotate(-5deg);opacity:1}}}
 </style></head><body>
 <div class="ambient" id="ambient"></div><button class="btn light music-toggle" id="musicBtn" onclick="toggleMusic()">♫ Music</button>
 <main class="app">
