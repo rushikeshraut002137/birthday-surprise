@@ -108,4 +108,40 @@ function shufflePuzzle(){puzzleOrder.sort(()=>Math.random()-.5);puzzleMoves=0;pu
 document.getElementById('puzzleUpload').addEventListener('change',e=>{if(!e.target.files[0])return;puzzleImage=URL.createObjectURL(e.target.files[0]);shufflePuzzle()});function speakPuzzle(){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Every little piece belongs together. Just like us.'))}}
 document.getElementById('audioUpload').addEventListener('change',e=>{if(!e.target.files[0])return;const a=document.getElementById('audioPlayer');a.src=URL.createObjectURL(e.target.files[0]);a.style.display='block';a.play().catch(()=>{})});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
 buildCollage();buildPuzzle();showGalleryPhoto();
+
+/* Load the selected surprise by its unique ?slug= link. Keep the original visual design intact. */
+(async function loadPersonalizedSurprise(){
+ const slug=new URLSearchParams(location.search).get('slug');
+ if(!slug)return;
+ const client=window.supabase.createClient('https://jlzefkjplfpntctaikfg.supabase.co','sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H');
+ const {data,error}=await client.from('birthdays').select('person_name,message,letter,recipient_type,occasion,media').eq('slug',slug).maybeSingle();
+ if(error||!data){
+  const note=document.createElement('p');note.className='sub';note.textContent='This surprise link could not be found. Please check the link and try again.';
+  document.querySelector('.scene.active')?.appendChild(note);return;
+ }
+ const recipient=data.person_name||'you';
+ document.title='A Little Surprise for '+recipient;
+ const intro=document.getElementById('introLetter');
+ if(intro&&data.message)intro.textContent=data.message;
+ const letter=document.querySelector('[data-title="My letter"] .letter');
+ if(letter&&data.letter)letter.textContent=data.letter;
+ document.querySelectorAll('.scene .heading').forEach(h=>{
+   if(h.textContent.includes('A letter, just for')) h.innerHTML='A letter, just for <span class="pink"></span>';
+   const span=h.querySelector('.pink');
+   if(span&&h.textContent.includes('A letter, just for'))span.textContent=recipient;
+ });
+ const hero=document.querySelector('.scene [data-title]');
+ const welcome=document.querySelector('.scene.active');
+ const nameTag=document.createElement('div');nameTag.className='script';nameTag.textContent='For '+recipient;
+ const room=document.querySelector('.scene.active .room');if(room)room.insertAdjacentElement('afterend',nameTag);
+ const media=data.media||{};
+ if(Array.isArray(media.photos)&&media.photos.length){photos=media.photos.slice(0,15);activePhoto=0;showGalleryPhoto();buildCollage();buildPuzzle()}
+ if(media.voice){const voice=document.getElementById('audioPlayer');if(voice){voice.src=media.voice;voice.style.display='block'}}
+ if(media.music){const music=document.createElement('audio');music.src=media.music;music.controls=true;music.loop=true;music.preload='none';music.setAttribute('aria-label','Surprise background music');music.style.cssText='position:fixed;right:12px;bottom:54px;width:min(240px,65vw);z-index:20;opacity:.9';document.body.appendChild(music)}
+ if(media.video){const video=document.createElement('video');video.src=media.video;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.10;pointer-events:none;z-index:-2';document.body.prepend(video);video.play().catch(()=>{})}
+ if(data.recipient_type&&/mother|father|child|student|friend/i.test(data.recipient_type)){
+   const portal=document.querySelector('.portal');if(portal)portal.querySelector('span').textContent='✦';
+ }
+})();
+
 </script></body></html>
