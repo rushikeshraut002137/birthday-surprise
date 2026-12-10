@@ -92,9 +92,9 @@ body{background:#fff0e9}
 /* Pink floating-heart atmosphere inspired by the uploaded vertical clip: pages 1, 4 and 5 */
 .heart-atmosphere{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;pointer-events:none;z-index:1;contain:strict;display:none}
 .heart-atmosphere.is-visible{display:block}
-.heart-atmosphere .heart-float{position:absolute;top:var(--top);left:var(--left);font-size:var(--size);line-height:1;color:#ffd3e6;text-shadow:0 0 9px #ff9fc8,0 0 22px #ff6eaa,0 0 38px #ffb9d7;opacity:0;filter:blur(var(--blur));animation:heartDrift var(--duration) ease-in-out var(--delay) infinite}
+.heart-atmosphere .heart-float{position:absolute;top:var(--top);left:var(--left);width:var(--size);height:var(--size);display:block;opacity:0;filter:drop-shadow(0 5px 8px #b8326b66) blur(var(--blur));animation:heartDrift var(--duration) ease-in-out var(--delay) infinite}.heart-atmosphere .heart-float:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 28% 22%,#fff8fc 0 4%,#ffd8e8 12%,#ff9fc5 31%,#ed5c96 62%,#bd326e 100%);clip-path:polygon(50% 94%,7% 53%,2% 39%,3% 25%,11% 12%,25% 6%,38% 10%,50% 24%,62% 10%,75% 6%,89% 12%,97% 25%,98% 39%,93% 53%);border-radius:8px}.heart-atmosphere .heart-float:after{content:"";position:absolute;left:20%;top:15%;width:25%;height:15%;border-radius:50%;background:#fff9;filter:blur(3px);transform:rotate(-28deg)}
 .heart-atmosphere .heart-glow{position:absolute;left:var(--left);top:var(--top);width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,#fff5fa 0,#ffacd0 24%,#ff6eaa 54%,transparent 75%);filter:blur(12px);opacity:0;animation:bokehBreathe var(--duration) ease-in-out var(--delay) infinite}
-@keyframes heartDrift{0%{transform:translate3d(0,18vh,0) rotate(-12deg) scale(.7);opacity:0}14%{opacity:var(--alpha)}50%{transform:translate3d(var(--sway),-35vh,0) rotate(8deg) scale(1.08)}86%{opacity:var(--alpha)}100%{transform:translate3d(calc(var(--sway) * -.7),-88vh,0) rotate(-7deg) scale(.82);opacity:0}}
+@keyframes heartDrift{0%{transform:translate3d(0,18vh,0) rotate(-12deg) scale(.72);opacity:0}12%{opacity:var(--alpha)}50%{transform:translate3d(var(--sway),-43vh,0) rotate(9deg) scale(1.08)}88%{opacity:var(--alpha)}100%{transform:translate3d(calc(var(--sway) * -.7),-100vh,0) rotate(-8deg) scale(.86);opacity:0}}
 @keyframes bokehBreathe{0%,100%{transform:scale(.55);opacity:.05}50%{transform:scale(1.35);opacity:.38}}
 /* Birthday celebration additions + smooth page transitions */
 .scene.leaving{animation:pageExit .42s cubic-bezier(.55,0,.8,.35) both!important;pointer-events:none}
@@ -171,19 +171,19 @@ const scenes=[...document.querySelectorAll('.scene')];
   sync();
 })();
 (function addHeartAtmosphere(){
+  const clampHeartSize=i=>26+(i%4)*8;
   const selected=[0,3,4],layers=[];
   selected.forEach(pageIndex=>{
     if(!scenes[pageIndex])return;
     const layer=document.createElement('div');layer.className='heart-atmosphere';layer.setAttribute('aria-hidden','true');
-    const hearts=['♥','♡','♥','♡','♥','♥','♡','♥','♡','♥'];
     const left=[7,23,39,56,73,89,15,48,82,64];
     const top=[12,72,32,83,18,58,45,8,76,39];
-    for(let i=0;i<hearts.length;i++){
-      const el=document.createElement('span');el.className='heart-float';el.textContent=hearts[i];
+    for(let i=0;i<left.length;i++){
+      const el=document.createElement('span');el.className='heart-float';
       el.style.setProperty('--left',left[i]+'%');el.style.setProperty('--top',top[i]+'%');
-      el.style.setProperty('--size',(15+(i%4)*12)+'px');el.style.setProperty('--duration',(12+(i%5)*3)+'s');
-      el.style.setProperty('--delay',(-i*1.7)+'s');el.style.setProperty('--sway',(12+(i%4)*13)+'px');
-      el.style.setProperty('--blur',(i%3===0?'1px':'0px'));el.style.setProperty('--alpha',(.34+(i%4)*.12).toFixed(2));
+      el.style.setProperty('--size',(clampHeartSize(i))+'px');el.style.setProperty('--duration',(15+(i%5)*2.5)+'s');
+      el.style.setProperty('--delay',(-i*1.7)+'s');el.style.setProperty('--sway',(14+(i%4)*14)+'px');
+      el.style.setProperty('--blur',(i%4===0?'.7px':'0px'));el.style.setProperty('--alpha',(.62+(i%4)*.055).toFixed(2));
       layer.appendChild(el);
     }
     for(let i=0;i<16;i++){
