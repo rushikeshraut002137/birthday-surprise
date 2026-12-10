@@ -78,7 +78,7 @@ body{background:#fff0e9}
 .scene.leaving{animation:sceneOut .24s ease both!important;pointer-events:none}
 @keyframes sceneOut{to{opacity:0;transform:translateY(-12px) scale(.975);filter:blur(3px)}}
 .scene.active{animation:sceneIn .48s cubic-bezier(.2,.75,.25,1) both}
-.birthday-scene{position:relative}.birthday-room{font-size:10px;letter-spacing:.24em;font-weight:800;color:#bd6386;margin:10px 0 14px}
+.birthday-scene{position:relative;isolation:isolate;overflow:hidden}.birthday-chroma-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:.68}.birthday-scene>*:not(.birthday-chroma-canvas){position:relative;z-index:1}.birthday-room{font-size:10px;letter-spacing:.24em;font-weight:800;color:#bd6386;margin:10px 0 14px}
 .birthday-stage{height:235px;display:grid;place-items:center;position:relative;overflow:visible}
 .cake-3d{width:190px;height:190px;position:relative;filter:drop-shadow(0 18px 15px #98516b35);animation:cakeBob 3s ease-in-out infinite}
 @keyframes cakeBob{50%{transform:translateY(-8px) rotate(-1deg)}}
@@ -108,7 +108,7 @@ body{background:#fff0e9}
 <section class="scene" data-title="Surprise"><div class="dark-scene"><div class="room" style="color:#e8b4c9">A SECRET PLACE · JUST FOR US</div><h1 class="heading">A little world where<br>it's always <span class="pink">you & me.</span></h1><p class="sub">Some memories deserve their own little universe.</p><div class="portal"><span>♥</span></div><div class="script" style="color:#f2a8c6">Only us</div><button class="btn" onclick="go(5)">Step inside →</button></div></section>
 <section class="scene" data-title="My letter"><div class="room">ROOM 3 · WORDS FROM MY HEART</div><h1 class="heading">A letter, just for <span class="pink">you</span></h1><p class="sub">Read these words slowly. I mean every one.</p><div class="letter show">My dearest,\n\nIf I could save one feeling forever, it would be the happiness I feel when I'm with you. You make simple days special, ordinary moments unforgettable, and my world a little brighter.\n\nThank you for every smile, every laugh, every memory and every little thing that makes you who you are. I hope you never forget how special you are to me.\n\nNo matter how many pages this surprise has, my favourite story will always be ours.\n\nAlways yours. ♥</div><div class="voice"><div class="room">A VOICE NOTE FOR YOU</div><p class="sub">Add a personal audio message to make this moment even more special.</p><label class="upload">＋ Add custom voice note<input id="audioUpload" type="file" accept="audio/*" hidden></label><audio id="audioPlayer" controls style="display:none"></audio></div><button class="btn" onclick="go(6)">One last thing →</button></section>
 <section class="scene" data-title="Little promises"><div class="room">OUR LITTLE PROMISES</div><h1 class="heading">A few things I <span class="pink">promise</span></h1><p class="sub">Tick each one, and keep them close to your heart.</p><div class="checklist"><label><input type="checkbox"> I will always make time for your smile.</label><label><input type="checkbox"> I will listen, even on the quiet days.</label><label><input type="checkbox"> I will celebrate your little wins.</label><label><input type="checkbox"> I will keep making memories with you.</label><label><input type="checkbox"> I will remind you that you are loved.</label></div><button class="btn" onclick="go(7)">Finish our little journey →</button></section>
-<section class="scene birthday-scene" data-title="Grand Birthday Celebration"><div class="birthday-room">THE BIG CELEBRATION</div><h1 class="heading">Today is all about <span class="pink">YOU!</span></h1><p class="sub">Make a wish, smile big, and let the birthday magic begin.</p><div class="birthday-stage"><div class="cake-3d"><div class="cake-candles"><i></i><i></i><i></i></div><div class="cake-flames"><b>✦</b><b>✦</b><b>✦</b></div><div class="cake-top"></div><div class="cake-middle"></div><div class="cake-bottom"></div><div class="cake-plate"></div></div></div><div class="birthday-wish">🎂 Make a wish! 🎂</div><p class="sub">May your day sparkle with laughter, love and beautiful surprises.</p><div class="controls"><button class="btn" onclick="go(8)">Celebrate more →</button></div></section>
+<section class="scene birthday-scene" data-title="Grand Birthday Celebration"><canvas id="birthdayChromaCanvas" class="birthday-chroma-canvas" aria-hidden="true"></canvas><div class="birthday-room">THE BIG CELEBRATION</div><h1 class="heading">Today is all about <span class="pink">YOU!</span></h1><p class="sub">Make a wish, smile big, and let the birthday magic begin.</p><div class="birthday-stage"><div class="cake-3d"><div class="cake-candles"><i></i><i></i><i></i></div><div class="cake-flames"><b>✦</b><b>✦</b><b>✦</b></div><div class="cake-top"></div><div class="cake-middle"></div><div class="cake-bottom"></div><div class="cake-plate"></div></div></div><div class="birthday-wish">🎂 Make a wish! 🎂</div><p class="sub">May your day sparkle with laughter, love and beautiful surprises.</p><div class="controls"><button class="btn" onclick="go(8)">Celebrate more →</button></div></section>
 <section class="scene birthday-scene" data-title="Final Birthday Surprise"><div class="birthday-room">ONE LAST SURPRISE</div><h1 class="heading"><span class="pink">Happy Birthday!</span></h1><p class="sub">A little gift, wrapped with lots of love.</p><button class="gift-box" id="birthdayGift" onclick="openBirthdayGift()"><span class="gift-lid"></span><span class="gift-bow">✦</span><span class="gift-ribbon"></span><span class="gift-front">🎁</span></button><p class="birthday-wish" id="giftWish">Tap the gift to open your surprise</p><div class="controls"><button class="btn" onclick="go(9)">Read my final wish →</button></div></section>
 <section class="scene" data-title="Forever"><div class="end-heart">♥</div><div class="room">MADE WITH ALL MY LOVE</div><h1 class="heading">The best part of my story<br>is <span class="pink">you.</span></h1><div class="script">Forever & always</div><p class="sub">May this new year of your life bring endless smiles, wonderful memories and everything your heart wishes for. Happy Birthday! ♥</p><div class="controls"><button class="btn" onclick="go(0)">Start again ↺</button></div></section>
 </main><div class="progress" id="progress"></div><div class="footer">Made with ♥ at <b>OurMoments</b> · a little world for someone special</div>
@@ -117,6 +117,41 @@ body{background:#fff0e9}
 <script>
 const scenes=[...document.querySelectorAll('.scene')];let step=0;const progress=document.getElementById('progress');scenes.forEach((s,i)=>{const d=document.createElement('i');if(!i)d.className='done';progress.appendChild(d)});let navigationBusy=false;function go(n){if(n<0||n>=scenes.length||n===step||navigationBusy)return;navigationBusy=true;const current=scenes[step];current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving');step=n;scenes.forEach((scene,i)=>scene.classList.toggle('active',i===step));[...progress.children].forEach((d,i)=>d.classList.toggle('done',i<=step));window.scrollTo({top:0,behavior:'smooth'});navigationBusy=false;if(step===1){buildPuzzle();flowerShower()}if(step===2)showGalleryPhoto();if(step===3)buildCollage();if(step===7||step===8)birthdayBurst()},260)}
 
+// Green-screen balloon video is keyed to transparency and appears only on the big birthday celebration page.
+(function startBirthdayChroma(){
+  const canvas=document.getElementById('birthdayChromaCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d',{alpha:true,willReadFrequently:true});
+  const video=document.createElement('video');
+  video.crossOrigin='anonymous';
+  video.src='https://pixabay.com/videos/download/video-138088_medium.mp4';
+  video.muted=true;video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
+  let ready=false,last=0;
+  function draw(now){
+    if(!ready)return;
+    if(now-last<66){requestAnimationFrame(draw);return}
+    last=now;
+    try{
+      const w=360,h=640;
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(video,0,0,w,h);
+      const frame=ctx.getImageData(0,0,w,h),p=frame.data;
+      for(let i=0;i<p.length;i+=4){
+        const rr=p[i],gg=p[i+1],bb=p[i+2];
+        const excess=gg-Math.max(rr,bb);
+        const key=Math.max(0,Math.min(1,(excess-13)/48));
+        p[i+3]=Math.round(p[i+3]*(1-key));
+        if(key>0.08){p[i]=Math.min(255,rr+key*12);p[i+1]=Math.max(0,gg-key*42);p[i+2]=Math.min(255,bb+key*10)}
+      }
+      ctx.putImageData(frame,0,0);
+    }catch(e){ready=false;canvas.style.display='none';return}
+    requestAnimationFrame(draw);
+  }
+  video.addEventListener('loadeddata',()=>{ready=true;video.play().then(()=>requestAnimationFrame(draw)).catch(()=>{ready=false})},{once:true});
+  video.addEventListener('error',()=>{canvas.style.display='none'},{once:true});
+  video.load();
+})();
 function birthdayBurst(){const bits=['🎉','✨','🎈','💕','✦','🎊'];for(let i=0;i<42;i++){const c=document.createElement('span');c.className='birthday-confetti';c.textContent=bits[i%bits.length];c.style.left=Math.random()*100+'vw';c.style.setProperty('--fall',(2.8+Math.random()*2.8)+'s');c.style.setProperty('--drift',(Math.random()*180-90)+'px');c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
 function openBirthdayGift(){const gift=document.getElementById('birthdayGift');gift.classList.add('opened');document.getElementById('giftWish').textContent='Surprise! You deserve all the happiness in the world. 💖';birthdayBurst()}
 function openEnvelope(){const card=document.getElementById('heldLetter');if(card)card.classList.add('opening');document.getElementById('introLetter').classList.add('show');document.getElementById('introNext').style.display='flex';document.querySelector('.bear-mascot').style.animation='bearFloat 1.2s ease-in-out 2' }
