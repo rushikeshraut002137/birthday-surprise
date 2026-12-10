@@ -16,7 +16,9 @@
 <section class="card hidden" id="saved"><h2>4. Your Surprise Links</h2><p class="hint">Edit a saved surprise or copy its sharing link. Each slug is unique.</p><div id="items"></div><button class="secondary" id="refresh">Refresh list</button></section>
 </main><script>
 let sb=null,activeSession=null;const $=id=>document.getElementById(id);const say=(id,t)=>$(id).textContent=t;
-const siteBase=location.href.substring(0,location.href.lastIndexOf('/')+1);\nconst DEFAULT_PROJECT_URL='https://jlzefkjplfpntctaikfg.supabase.co';\nconst DEFAULT_PUBLIC_KEY='sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
+const siteBase=location.href.substring(0,location.href.lastIndexOf('/')+1);
+const DEFAULT_PROJECT_URL='https://jlzefkjplfpntctaikfg.supabase.co';
+const DEFAULT_PUBLIC_KEY='sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
 async function init(){
  const u=localStorage.getItem('love_admin_project_url')||DEFAULT_PROJECT_URL;
  const k=localStorage.getItem('love_admin_anon_key')||DEFAULT_PUBLIC_KEY;
