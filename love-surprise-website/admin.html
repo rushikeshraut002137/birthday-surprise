@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Little Love Story — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pink:#e98aa9;--ink:#493744;--muted:#8d7886;--paper:#fffafd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,#ffe2ec,transparent 38%),linear-gradient(135deg,#fff8fb,#fff0f4);padding:28px 16px}
+main{max-width:760px;margin:auto}.top{text-align:center;margin:10px 0 26px}.top .heart{font-size:34px}.top h1{font-family:Georgia,serif;font-weight:500;margin:8px 0;font-size:clamp(26px,5vw,38px)}.top p{color:var(--muted);margin:0}
+.card{background:#ffffffdc;border:1px solid #f5dce6;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #a65d7b12}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input{width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;background:#fff;color:var(--ink);font:inherit}button{border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(90deg,#e98aa9,#d875a2);color:white;font-weight:700;font-size:14px;cursor:pointer;margin:12px 8px 0 0}button.secondary{background:#f8e8ef;color:#80566a}button:disabled{opacity:.5;cursor:not-allowed}.hint,.status{font-size:13px;line-height:1.55;color:var(--muted)}.status{padding:12px;border-radius:12px;background:#fff3f7;margin-top:12px;white-space:pre-wrap}.hidden{display:none}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:220px}video{width:100%;max-height:300px;border-radius:14px;background:#241b24;margin-top:12px}.badge{display:inline-block;padding:5px 10px;border-radius:20px;background:#fbe7ef;color:#995b76;font-size:12px}
+</style></head>
+<body><main>
+<header class="top"><div class="heart">♡</div><h1>Our Little Love Story</h1><p>Private Admin Panel</p></header>
+<section class="card" id="configCard"><h2>Connect your Supabase project</h2><p class="hint">Use your Supabase Project URL and public anon/publishable key. Never enter a service-role or secret key here.</p>
+<label>Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co">
+<label>Public anon / publishable key</label><input id="anonKey" placeholder="sb_publishable_... or eyJ..." autocomplete="off">
+<div class="row"><button id="saveConfig">Save connection</button><button class="secondary" id="clearConfig">Clear</button></div><div class="status" id="configStatus">Connection not configured.</div></section>
+<section class="card hidden" id="loginCard"><h2>Admin Login</h2><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Supabase Auth password"><button id="login">Sign in</button><button class="secondary" id="logout">Sign out</button><div class="status" id="loginStatus">Sign in with an account already created in Supabase Authentication.</div></section>
+<section class="card hidden" id="uploadCard"><span class="badge">Background video</span><h2 style="margin-top:12px">Upload / Change background video</h2><p class="hint">Choose an MP4 or WebM video. Upload destination: public bucket <b>birthday-photos</b>. The bucket must allow video MIME types and the signed-in admin must have upload permission.</p>
+<label>Select video</label><input id="videoFile" type="file" accept="video/mp4,video/webm">
+<div class="row"><button id="upload">Upload video</button><button class="secondary" id="remove">Remove saved video setting</button></div>
+<video id="preview" controls playsinline class="hidden"></video><div class="status" id="uploadStatus">No video uploaded in this session.</div>
+<p class="hint">Note: this panel uploads the video and writes its public URL to <code>site-settings/background-video.json</code>. The original website still needs its one-time integration to read that setting. Its design file is not changed by this panel setup.</p></section>
+</main>
+<script>
+let supabaseClient=null,session=null;
+const $=id=>document.getElementById(id);
+function status(id,msg){$(id).textContent=msg}
+function setup(){
+ const url=localStorage.getItem('love_admin_project_url')||'';
+ const key=localStorage.getItem('love_admin_anon_key')||'';
+ $('projectUrl').value=url;$('anonKey').value=key;
+ if(url&&key){try{supabaseClient=window.supabase.createClient(url,key);$('loginCard').classList.remove('hidden');status('configStatus','Supabase connection details saved in this browser. Sign in below.')}catch(e){status('configStatus','Could not initialize Supabase: '+e.message)}}
+}
+$('saveConfig').onclick=()=>{const url=$('projectUrl').value.trim(),key=$('anonKey').value.trim();if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key){status('configStatus','Enter a valid Supabase project URL and public anon/publishable key.');return}localStorage.setItem('love_admin_project_url',url);localStorage.setItem('love_admin_anon_key',key);setup()};
+$('clearConfig').onclick=()=>{localStorage.removeItem('love_admin_project_url');localStorage.removeItem('love_admin_anon_key');location.reload()};
+$('login').onclick=async()=>{if(!supabaseClient)return;status('loginStatus','Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status('loginStatus',error.message);return}session=data.session;$('uploadCard').classList.remove('hidden');status('loginStatus','Signed in successfully.')};
+$('logout').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();session=null;$('uploadCard').classList.add('hidden');status('loginStatus','Signed out.')};
+$('videoFile').onchange=()=>{const f=$('videoFile').files[0];if(!f)return;const url=URL.createObjectURL(f);$('preview').src=url;$('preview').classList.remove('hidden');status('uploadStatus','Selected: '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB)')};
+$('upload').onclick=async()=>{if(!supabaseClient||!session){status('uploadStatus','Please sign in first.');return}const f=$('videoFile').files[0];if(!f){status('uploadStatus','Select a video first.');return}if(!['video/mp4','video/webm'].includes(f.type)){status('uploadStatus','Please choose an MP4 or WebM video.');return}if(f.size>50*1024*1024){status('uploadStatus','Video is over 50 MB. Compress it or increase the bucket limit in Supabase.');return}
+ status('uploadStatus','Uploading…');const path='site-settings/background-video.'+(f.type==='video/webm'?'webm':'mp4');
+ const {error:upErr}=await supabaseClient.storage.from('birthday-photos').upload(path,f,{upsert:true,contentType:f.type,cacheControl:'3600'});
+ if(upErr){status('uploadStatus','Upload failed: '+upErr.message+'\nCheck bucket and Storage policies in Supabase.');return}
+ const {data}=supabaseClient.storage.from('birthday-photos').getPublicUrl(path);
+ const setting={url:data.publicUrl,filename:f.name,updated_at:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(setting,null,2)],{type:'application/json'});
+ const {error:jsonErr}=await supabaseClient.storage.from('birthday-photos').upload('site-settings/background-video.json',blob,{upsert:true,contentType:'application/json',cacheControl:'0'});
+ if(jsonErr){status('uploadStatus','Video uploaded, but saving its setting failed: '+jsonErr.message);return}
+ status('uploadStatus','Success! Video uploaded and setting saved.\n'+data.publicUrl+'\nThe original website still needs the one-time integration to display it.')};
+$('remove').onclick=async()=>{if(!supabaseClient||!session){status('uploadStatus','Please sign in first.');return}const empty=new Blob([JSON.stringify({url:'',updated_at:new Date().toISOString()})],{type:'application/json'});const {error}=await supabaseClient.storage.from('birthday-photos').upload('site-settings/background-video.json',empty,{upsert:true,contentType:'application/json',cacheControl:'0'});status('uploadStatus',error?'Could not update setting: '+error.message:'Saved setting cleared. The original site integration is still required.')};
+setup();
+</script></body></html>
