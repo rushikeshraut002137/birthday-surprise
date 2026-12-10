@@ -89,6 +89,13 @@ body{background:#fff0e9}
 .story-sparkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 9px 3px #f7b7d2aa;animation:sparklePulse 2.8s ease-in-out infinite;animation-delay:var(--delay)}
 @keyframes sparklePulse{0%,100%{opacity:.12;transform:scale(.65)}50%{opacity:.85;transform:scale(1.45)}}
 @media(prefers-reduced-motion:reduce){.story-balloon,.story-sparkle{animation-play-state:paused}}
+/* Pink floating-heart atmosphere inspired by the uploaded vertical clip: pages 1, 4 and 5 */
+.heart-atmosphere{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;pointer-events:none;z-index:1;contain:strict;display:none}
+.heart-atmosphere.is-visible{display:block}
+.heart-atmosphere .heart-float{position:absolute;top:var(--top);left:var(--left);font-size:var(--size);line-height:1;color:#ffd3e6;text-shadow:0 0 9px #ff9fc8,0 0 22px #ff6eaa,0 0 38px #ffb9d7;opacity:0;filter:blur(var(--blur));animation:heartDrift var(--duration) ease-in-out var(--delay) infinite}
+.heart-atmosphere .heart-glow{position:absolute;left:var(--left);top:var(--top);width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,#fff5fa 0,#ffacd0 24%,#ff6eaa 54%,transparent 75%);filter:blur(12px);opacity:0;animation:bokehBreathe var(--duration) ease-in-out var(--delay) infinite}
+@keyframes heartDrift{0%{transform:translate3d(0,18vh,0) rotate(-12deg) scale(.7);opacity:0}14%{opacity:var(--alpha)}50%{transform:translate3d(var(--sway),-35vh,0) rotate(8deg) scale(1.08)}86%{opacity:var(--alpha)}100%{transform:translate3d(calc(var(--sway) * -.7),-88vh,0) rotate(-7deg) scale(.82);opacity:0}}
+@keyframes bokehBreathe{0%,100%{transform:scale(.55);opacity:.05}50%{transform:scale(1.35);opacity:.38}}
 /* Birthday celebration additions + smooth page transitions */
 .scene.leaving{animation:pageExit .42s cubic-bezier(.55,0,.8,.35) both!important;pointer-events:none}
 .scene.entering{animation:pageEnter .82s cubic-bezier(.16,1,.3,1) both!important}
@@ -162,6 +169,34 @@ const scenes=[...document.querySelectorAll('.scene')];
   function sync(){layers.forEach(({pageIndex,layer})=>layer.classList.toggle('is-visible',scenes[pageIndex].classList.contains('active')))}
   new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   sync();
+})();
+(function addHeartAtmosphere(){
+  const selected=[0,3,4],layers=[];
+  selected.forEach(pageIndex=>{
+    if(!scenes[pageIndex])return;
+    const layer=document.createElement('div');layer.className='heart-atmosphere';layer.setAttribute('aria-hidden','true');
+    const hearts=['♥','♡','♥','♡','♥','♥','♡','♥','♡','♥'];
+    const left=[7,23,39,56,73,89,15,48,82,64];
+    const top=[12,72,32,83,18,58,45,8,76,39];
+    for(let i=0;i<hearts.length;i++){
+      const el=document.createElement('span');el.className='heart-float';el.textContent=hearts[i];
+      el.style.setProperty('--left',left[i]+'%');el.style.setProperty('--top',top[i]+'%');
+      el.style.setProperty('--size',(15+(i%4)*12)+'px');el.style.setProperty('--duration',(12+(i%5)*3)+'s');
+      el.style.setProperty('--delay',(-i*1.7)+'s');el.style.setProperty('--sway',(12+(i%4)*13)+'px');
+      el.style.setProperty('--blur',(i%3===0?'1px':'0px'));el.style.setProperty('--alpha',(.34+(i%4)*.12).toFixed(2));
+      layer.appendChild(el);
+    }
+    for(let i=0;i<16;i++){
+      const glow=document.createElement('i');glow.className='heart-glow';
+      glow.style.setProperty('--left',((i*31+4)%94)+'%');glow.style.setProperty('--top',((i*23+7)%92)+'%');
+      glow.style.setProperty('--size',(24+(i%4)*18)+'px');glow.style.setProperty('--duration',(4+(i%4)*1.4)+'s');
+      glow.style.setProperty('--delay',(-i*.55)+'s');layer.appendChild(glow);
+    }
+    document.body.appendChild(layer);layers.push({pageIndex,layer});
+  });
+  function syncHearts(){layers.forEach(({pageIndex,layer})=>layer.classList.toggle('is-visible',scenes[pageIndex].classList.contains('active')))}
+  new MutationObserver(syncHearts).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  syncHearts();
 })();let step=0;const progress=document.getElementById('progress');scenes.forEach((s,i)=>{const d=document.createElement('i');if(!i)d.className='done';progress.appendChild(d)});let navigationBusy=false;function go(n){if(n<0||n>=scenes.length||n===step||navigationBusy)return;navigationBusy=true;const current=scenes[step];current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving');step=n;scenes.forEach((scene,i)=>{scene.classList.toggle('active',i===step);scene.classList.remove('entering')});const next=scenes[step];next.classList.add('entering');setTimeout(()=>next.classList.remove('entering'),900);[...progress.children].forEach((d,i)=>d.classList.toggle('done',i<=step));window.scrollTo({top:0,behavior:'smooth'});navigationBusy=false;if(step===1){buildPuzzle();flowerShower()}if(step===2)showGalleryPhoto();if(step===3)buildCollage();if(step===7||step===8)birthdayBurst()},420)}
 
 function birthdayBurst(){const bits=['🎉','✨','🎈','💕','✦','🎊'];for(let i=0;i<42;i++){const c=document.createElement('span');c.className='birthday-confetti';c.textContent=bits[i%bits.length];c.style.left=Math.random()*100+'vw';c.style.setProperty('--fall',(2.8+Math.random()*2.8)+'s');c.style.setProperty('--drift',(Math.random()*180-90)+'px');c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
