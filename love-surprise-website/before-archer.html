@@ -75,17 +75,17 @@ body{background:#fff0e9}
 @media(max-width:480px){.bear-mascot{transform:scale(.94);transform-origin:top center;margin-bottom:0}.bear-held-letter{right:-2px;top:132px}}
 
 /* Natural floating balloon atmosphere on selected mobile story pages */
-.story-balloon-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;contain:layout paint}
-.story-balloon-layer~*{position:relative;z-index:1}
-.scene.has-story-balloons{position:relative;isolation:isolate;overflow:hidden}
-.story-balloon{position:absolute;bottom:-145px;width:clamp(48px,13vw,76px);height:clamp(64px,17vw,98px);border-radius:52% 48% 48% 52% / 43% 43% 57% 57%;opacity:.78;filter:drop-shadow(0 9px 9px #70415b20);animation:balloonRise var(--duration) linear infinite;animation-delay:var(--delay);transform:translateX(0) rotate(var(--tilt))}
+.story-balloon-layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;pointer-events:none;z-index:1;contain:strict;display:none}
+.story-balloon-layer.is-visible{display:block}
+.app{position:relative;z-index:2}
+.story-balloon{position:absolute;top:110vh;width:clamp(46px,12vw,78px);height:clamp(62px,16vw,104px);border-radius:52% 48% 48% 52% / 43% 43% 57% 57%;opacity:.78;filter:drop-shadow(0 9px 9px #70415b20);animation:balloonRiseFull var(--duration) linear infinite;animation-delay:var(--delay);transform:rotate(var(--tilt))}
 .story-balloon:before{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);width:10px;height:9px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
 .story-balloon:after{content:"";position:absolute;left:50%;top:calc(100% + 2px);width:1px;height:clamp(54px,16vw,105px);background:linear-gradient(#b98c9a88,#b98c9a12);transform:rotate(2deg);transform-origin:top}
 .story-balloon.pink{background:radial-gradient(ellipse at 32% 24%,#fff 0 3%,#ffdbe7 13%,#f28bb1 43%,#cf4d83 78%,#9f356b 100%)}
 .story-balloon.blue{background:radial-gradient(ellipse at 32% 24%,#fff 0 3%,#d9f7ff 12%,#72c8e2 43%,#3184ad 78%,#245778 100%)}
 .story-balloon.gold{background:radial-gradient(ellipse at 32% 24%,#fff 0 3%,#fff0c9 12%,#f5c66f 43%,#c58a3f 78%,#98602d 100%)}
 .story-balloon.rose{background:radial-gradient(ellipse at 32% 24%,#fff 0 3%,#ffe3ed 12%,#eaa0bc 43%,#b85b86 78%,#884164 100%)}
-@keyframes balloonRise{0%{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}8%{opacity:.72}50%{transform:translate3d(var(--sway),-55vh,0) rotate(calc(var(--tilt) + 5deg))}92%{opacity:.58}100%{transform:translate3d(calc(var(--sway) * -1),-115vh,0) rotate(calc(var(--tilt) - 5deg));opacity:0}}
+@keyframes balloonRiseFull{0%{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}8%{opacity:.78}50%{transform:translate3d(var(--sway),-60vh,0) rotate(calc(var(--tilt) + 5deg))}92%{opacity:.65}100%{transform:translate3d(calc(var(--sway) * -1),-120vh,0) rotate(calc(var(--tilt) - 5deg));opacity:0}}
 .story-sparkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 9px 3px #f7b7d2aa;animation:sparklePulse 2.8s ease-in-out infinite;animation-delay:var(--delay)}
 @keyframes sparklePulse{0%,100%{opacity:.12;transform:scale(.65)}50%{opacity:.85;transform:scale(1.45)}}
 @media(prefers-reduced-motion:reduce){.story-balloon,.story-sparkle{animation-play-state:paused}}
@@ -131,26 +131,32 @@ body{background:#fff0e9}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const scenes=[...document.querySelectorAll('.scene')];
-// Add a lightweight, realistic CSS balloon layer to pages 2, 3 and 6 (1-based numbering).
+// Full-viewport floating balloon layers on pages 2, 3 and 6.
 (function addStoryBalloonLayers(){
-  const selected=[1,2,5],types=['pink','blue','gold','rose','blue','pink'];
-  selected.forEach((index)=>{
-    const scene=scenes[index];if(!scene)return;
-    scene.classList.add('has-story-balloons');
+  const selected=[1,2,5],types=['pink','blue','gold','rose','blue','pink','gold','rose'];
+  const layers=[];
+  selected.forEach((pageIndex)=>{
+    const scene=scenes[pageIndex];if(!scene)return;
     const layer=document.createElement('div');layer.className='story-balloon-layer';layer.setAttribute('aria-hidden','true');
-    for(let i=0;i<6;i++){
+    for(let i=0;i<8;i++){
       const b=document.createElement('span');b.className='story-balloon '+types[i];
-      b.style.left=(5+i*17)+'%';b.style.setProperty('--duration',(19+i*2.7)+'s');
-      b.style.setProperty('--delay',(-i*3.2)+'s');b.style.setProperty('--sway',(18+(i%3)*12)+'px');
-      b.style.setProperty('--tilt',((i%2?1:-1)*(3+i%4))+'deg');layer.appendChild(b);
+      b.style.left=(3+i*13.4)+'%';
+      b.style.setProperty('--duration',(20+i*2.1)+'s');
+      b.style.setProperty('--delay',(-i*2.7)+'s');
+      b.style.setProperty('--sway',(16+(i%4)*13)+'px');
+      b.style.setProperty('--tilt',((i%2?1:-1)*(3+i%4))+'deg');
+      layer.appendChild(b);
     }
-    for(let i=0;i<12;i++){
+    for(let i=0;i<18;i++){
       const p=document.createElement('i');p.className='story-sparkle';
-      p.style.left=(8+(i*37)%88)+'%';p.style.top=(8+(i*23)%82)+'%';
-      p.style.setProperty('--delay',(-i*.31)+'s');layer.appendChild(p);
+      p.style.left=(4+(i*29)%93)+'%';p.style.top=(5+(i*19)%90)+'%';
+      p.style.setProperty('--delay',(-i*.27)+'s');layer.appendChild(p);
     }
-    scene.prepend(layer);
+    document.body.appendChild(layer);layers.push({pageIndex,layer});
   });
+  function sync(){layers.forEach(({pageIndex,layer})=>layer.classList.toggle('is-visible',scenes[pageIndex].classList.contains('active')))}
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
 })();let step=0;const progress=document.getElementById('progress');scenes.forEach((s,i)=>{const d=document.createElement('i');if(!i)d.className='done';progress.appendChild(d)});let navigationBusy=false;function go(n){if(n<0||n>=scenes.length||n===step||navigationBusy)return;navigationBusy=true;const current=scenes[step];current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving');step=n;scenes.forEach((scene,i)=>scene.classList.toggle('active',i===step));[...progress.children].forEach((d,i)=>d.classList.toggle('done',i<=step));window.scrollTo({top:0,behavior:'smooth'});navigationBusy=false;if(step===1){buildPuzzle();flowerShower()}if(step===2)showGalleryPhoto();if(step===3)buildCollage();if(step===7||step===8)birthdayBurst()},260)}
 
 function birthdayBurst(){const bits=['🎉','✨','🎈','💕','✦','🎊'];for(let i=0;i<42;i++){const c=document.createElement('span');c.className='birthday-confetti';c.textContent=bits[i%bits.length];c.style.left=Math.random()*100+'vw';c.style.setProperty('--fall',(2.8+Math.random()*2.8)+'s');c.style.setProperty('--drift',(Math.random()*180-90)+'px');c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
