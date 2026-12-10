@@ -120,16 +120,17 @@ const scenes=[...document.querySelectorAll('.scene')];let step=0;const progress=
 // Green-screen balloon video is keyed to transparency and appears only on the big birthday celebration page.
 (function startBirthdayChroma(){
   const canvas=document.getElementById('birthdayChromaCanvas');
-  if(!canvas)return;
+  const scene=canvas&&canvas.closest('.birthday-scene');
+  if(!canvas||!scene)return;
   const ctx=canvas.getContext('2d',{alpha:true,willReadFrequently:true});
   const video=document.createElement('video');
   video.crossOrigin='anonymous';
   video.src='https://pixabay.com/videos/download/video-138088_medium.mp4';
-  video.muted=true;video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
-  let ready=false,last=0;
+  video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';
+  let ready=false,frameId=0,last=0;
   function draw(now){
-    if(!ready)return;
-    if(now-last<66){requestAnimationFrame(draw);return}
+    if(!scene.classList.contains('active')){frameId=0;video.pause();return}
+    if(now-last<66){frameId=requestAnimationFrame(draw);return}
     last=now;
     try{
       const w=360,h=640;
@@ -145,11 +146,16 @@ const scenes=[...document.querySelectorAll('.scene')];let step=0;const progress=
         if(key>0.08){p[i]=Math.min(255,rr+key*12);p[i+1]=Math.max(0,gg-key*42);p[i+2]=Math.min(255,bb+key*10)}
       }
       ctx.putImageData(frame,0,0);
-    }catch(e){ready=false;canvas.style.display='none';return}
-    requestAnimationFrame(draw);
+    }catch(e){canvas.style.display='none';video.pause();return}
+    frameId=requestAnimationFrame(draw);
   }
-  video.addEventListener('loadeddata',()=>{ready=true;video.play().then(()=>requestAnimationFrame(draw)).catch(()=>{ready=false})},{once:true});
+  async function syncScene(){
+    if(!ready||!scene.classList.contains('active')){video.pause();if(frameId)cancelAnimationFrame(frameId);frameId=0;return}
+    try{await video.play();if(!frameId)frameId=requestAnimationFrame(draw)}catch(e){canvas.style.display='none'}
+  }
+  video.addEventListener('loadeddata',()=>{ready=true;syncScene()},{once:true});
   video.addEventListener('error',()=>{canvas.style.display='none'},{once:true});
+  new MutationObserver(syncScene).observe(scene,{attributes:true,attributeFilter:['class']});
   video.load();
 })();
 function birthdayBurst(){const bits=['🎉','✨','🎈','💕','✦','🎊'];for(let i=0;i<42;i++){const c=document.createElement('span');c.className='birthday-confetti';c.textContent=bits[i%bits.length];c.style.left=Math.random()*100+'vw';c.style.setProperty('--fall',(2.8+Math.random()*2.8)+'s');c.style.setProperty('--drift',(Math.random()*180-90)+'px');c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
