@@ -152,6 +152,30 @@ body{background:#fff0e9}
 @media(max-width:480px){.storybook-door{width:104px;height:160px;margin:24px auto 12px}.door-reveal-frame{width:78vw;height:min(68vh,430px)}}
 
 .bear-mascot{cursor:pointer;touch-action:manipulation}.bear-mascot.bear-reach{animation:teddyPresent .85s cubic-bezier(.2,.8,.2,1) both!important}@keyframes teddyPresent{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-13px) scale(1.09) rotate(-4deg)}70%{transform:translateY(2px) scale(1.03) rotate(3deg)}100%{transform:translateY(0) scale(1)}}.bear-held-letter{transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .6s}.bear-held-letter.opening{transform:translate(30px,-30px) rotateY(175deg) scale(1.25);opacity:1}.door-scene{padding-top:8px}.standalone-door{display:flex!important}
+
+/* Natural, gentle teddy movement: breathing, curious head tilt and soft ear wiggle */
+.bear-mascot{transform-origin:50% 92%;animation:bearNatural 4.2s ease-in-out infinite!important;will-change:transform}
+.bear-head{transform-origin:50% 88%;animation:bearCurious 5.1s ease-in-out infinite}
+.bear-body{transform-origin:50% 35%;animation:bearBreathing 3.1s ease-in-out infinite}
+.bear-ear.left{transform-origin:80% 85%;animation:bearEarLeft 4.8s ease-in-out infinite}
+.bear-ear.right{transform-origin:20% 85%;animation:bearEarRight 5.4s ease-in-out infinite}
+.bear-bow{animation:bearBow 2.8s ease-in-out infinite}
+.bear-heart{animation:beat 1.5s infinite}
+@keyframes bearNatural{0%,100%{transform:translateY(0) rotate(-1deg)}25%{transform:translateY(-3px) rotate(1deg)}52%{transform:translateY(-7px) rotate(0)}76%{transform:translateY(-2px) rotate(-1deg)}}
+@keyframes bearCurious{0%,100%{transform:rotate(0)}28%{transform:rotate(-2deg)}58%{transform:rotate(2.5deg)}78%{transform:rotate(0)}}
+@keyframes bearBreathing{0%,100%{transform:scale(1,1)}50%{transform:scale(1.018,1.025)}}
+@keyframes bearEarLeft{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-7deg)}95%{transform:rotate(2deg)}}
+@keyframes bearEarRight{0%,82%,100%{transform:rotate(0)}87%{transform:rotate(7deg)}93%{transform:rotate(-2deg)}}
+@keyframes bearBow{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+.bear-reach .bear-head{animation:bearTapNod .7s ease-in-out 1!important}
+.bear-reach .bear-body{animation:bearTapHug .7s ease-in-out 1!important}
+.bear-reach .bear-ear.left{animation:bearTapEar .7s ease-in-out 1!important}
+.bear-reach .bear-ear.right{animation:bearTapEar .7s ease-in-out 1 reverse!important}
+@keyframes bearTapNod{0%{transform:rotate(0)}35%{transform:rotate(-8deg) translateY(-4px)}70%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+@keyframes bearTapHug{0%,100%{transform:scale(1)}45%{transform:scale(1.07,1.04) translateY(-2px)}}
+@keyframes bearTapEar{0%,100%{transform:rotate(0)}45%{transform:rotate(13deg)}}
+@media(prefers-reduced-motion:reduce){.bear-mascot,.bear-head,.bear-body,.bear-ear,.bear-bow{animation:none!important}}
+
 </style></head><body>
 <div class="ambient" id="ambient"></div><main class="app">
 <section class="scene active" data-title="Reading room"><div class="bear-mascot" role="button" tabindex="0" aria-label="Tap the teddy bear to open the letter" onclick="openEnvelope()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelope()}"><i class="bear-ear left"></i><i class="bear-ear right"></i><div class="bear-head"><i class="bear-eye left"></i><i class="bear-eye right"></i><i class="bear-muzzle"></i></div><div class="bear-body"></div><i class="bear-bow"></i><span class="bear-heart">♥</span><span class="bear-held-letter" id="heldLetter" aria-hidden="true"><span>♥</span><small>FOR YOU</small></span></div><div class="room">A LITTLE SURPRISE IS WAITING</div><p class="sub">Someone special is holding a letter just for you.</p><div class="letter" id="introLetter">To my favourite person,\n\nI made a little world for you. Every page has a tiny piece of my heart. Take a deep breath, smile, and let's begin.\n\nWith all my love ♥</div><div class="controls" id="introNext" style="display:none"><button class="btn" onclick="go(1)">Let's begin →</button></div></section>
