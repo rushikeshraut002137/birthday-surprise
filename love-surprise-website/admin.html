@@ -46,9 +46,11 @@ function buildPageEditor(){
   const summary=document.createElement('summary');summary.textContent=page.title;details.append(summary);
   const fields=document.createElement('div');fields.className='page-fields';
   page.fields.forEach(([key,label])=>{
-   const id='pageText_'+(i+1)+'_'+key;const lab=document.createElement('label');lab.textContent=label;
-   const input=document.createElement('textarea');input.id=id;input.dataset.page=String(i+1);input.dataset.key=key;input.placeholder=label+' इथे लिहा…';
-   fields.append(lab,input);
+   ['en','mr'].forEach(lang=>{
+    const id='pageText_'+(i+1)+'_'+key+'_'+lang;const lab=document.createElement('label');lab.textContent=label+' · '+(lang==='en'?'English':'मराठी');
+    const input=document.createElement('textarea');input.id=id;input.dataset.page=String(i+1);input.dataset.key=key;input.dataset.lang=lang;input.placeholder=(lang==='en'?'Write in English…':'मराठीत लिहा…');
+    fields.append(lab,input);
+   });
   });
   const actions=document.createElement('div');actions.className='row';
   const save=document.createElement('button');save.type='button';save.textContent='Save Page';save.onclick=()=>savePage(i+1);
@@ -56,8 +58,8 @@ function buildPageEditor(){
   actions.append(save,preview);fields.append(actions);details.append(fields);root.append(details);
  });
 }
-function collectPageText(){const result=JSON.parse(JSON.stringify(pageTextDraft||{}));Object.values(wizardFieldEls).forEach(el=>{if(!el)return;const p=el.dataset.page,k=el.dataset.key;(result[p]||(result[p]={}))[k]=el.value});document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const p=el.dataset.page,k=el.dataset.key;(result[p]||(result[p]={}))[k]=el.value});return result}
-function fillPageText(data={}){pageTextDraft=JSON.parse(JSON.stringify(data||{}));Object.values(wizardFieldEls).forEach(el=>{if(el)el.value=pageTextDraft[el.dataset.page]?.[el.dataset.key]||''});document.querySelectorAll('[id^="pageText_"]').forEach(el=>{el.value=pageTextDraft[el.dataset.page]?.[el.dataset.key]||''})}
+function collectPageText(){const result=JSON.parse(JSON.stringify(pageTextDraft||{}));document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const p=el.dataset.page,k=el.dataset.key,lang=el.dataset.lang||'en';if(!result[p]||typeof result[p]!=='object')result[p]={};if(!result[p][lang]||typeof result[p][lang]!=='object')result[p][lang]={};result[p][lang][k]=el.value});return result}
+function fillPageText(data={}){pageTextDraft=JSON.parse(JSON.stringify(data||{}));document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const row=pageTextDraft[el.dataset.page]||{},lang=el.dataset.lang||'en';el.value=(row[lang]&&row[lang][el.dataset.key])||(lang==='en'&&typeof row[el.dataset.key]==='string'?row[el.dataset.key]:'')||''})}
 function previewPage(n){const slug=cleanSlug($('slug').value);if(!slug){say('pageSaveStatus','आधी Recipient name आणि link name भरा. नवीन link तयार झाल्यावर Preview चालेल.');return}const url=siteBase+'before-archer.html?slug='+encodeURIComponent(slug)+'&preview=1&page='+n;window.open(url,'_blank','noopener');say('pageSaveStatus','Page '+n+' preview उघडला. नवीन बदल पाहण्यासाठी आधी Save करा.') }
 async function savePage(n){
  pageTextDraft=collectPageText();const editing=$('editingId').value;
@@ -81,7 +83,7 @@ function setupGuidedStudio(){
  const legacyLabels=['message','letter','puzzlePhoto','music','voice'];
  legacyLabels.forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.add('hidden');else el.classList.add('hidden')}});
  let current=0;
- const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key);wizardFieldEls['pageText_'+(i+1)+'_'+key]=fieldEls['pageText_'+(i+1)+'_'+key];detachedAdminEls['pageText_'+(i+1)+'_'+key]=fieldEls['pageText_'+(i+1)+'_'+key]}));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
+ const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>['en','mr'].forEach(lang=>{const id='pageText_'+(i+1)+'_'+key+'_'+lang;fieldEls[id]=$(id);wizardFieldEls[id]=fieldEls[id];detachedAdminEls[id]=fieldEls[id]})));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
  [legacyMessage,legacyLetter,frameNamesInput,frameDateInput,frameMessagesInput,musicInput,voiceInput,$('puzzlePhoto')].forEach(el=>{if(el&&el.id)detachedAdminEls[el.id]=el});for(let i=1;i<=8;i++){const el=$('framePhotos'+i);if(el)detachedAdminEls[el.id]=el}
  const names=['Teddy Welcome 🧸','Photo Puzzle 🧩','Wedding Collage 💍','Black & White Collage 🖤','Butterfly Memories 🦋','Heart Corner Portrait ❤️','Heart-shaped Portrait 💗','Window Frame 🪟','Ribbon Portrait 🎀','Three-photo Scrapbook 📸','Secret Door 🚪','My Letter 💌','Little Promises 🤞','Birthday Celebration 🎂','Final Birthday Surprise 🎁','Forever ❤️'];
  const hints=['Welcome पेजचा संदेश आणि Teddy साठी फोटो.','3×3 Puzzle साठी एक वेगळा फोटो.','13 फोटो: 12 background + 1 मुख्य फोटो.','10 फोटो: 9 background + 1 मुख्य फोटो.','2 फोटो: वरचा आणि खालचा.','एक portrait फोटो.','एक heart-shaped portrait फोटो.','एक window frame फोटो.','एक ribbon portrait फोटो.','3 scrapbook फोटो.','Secret Door साठी फोटो आणि संदेश.','Letter पेजचा फोटो आणि पूर्ण पत्र.','Promises पेजचा फोटो आणि पाच वचने.','Birthday celebration फोटो आणि संदेश.','Final surprise फोटो आणि संदेश.','शेवटचा Forever फोटो आणि संदेश.'];
@@ -92,7 +94,7 @@ function setupGuidedStudio(){
  function render(){
   const page=PAGE_FIELDS[current];$('wizardCount').textContent='PAGE '+(current+1)+' OF 16';$('wizardTitle').textContent=names[current];$('wizardHint').textContent=hints[current];progress.querySelectorAll('.wizard-dot').forEach((d,i)=>d.classList.toggle('active',i===current));
   body.innerHTML='';
-  page.fields.forEach(([key,label])=>{const id='pageText_'+(current+1)+'_'+key;const el=fieldEls[id];if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;wrap.append(lab,el);el.placeholder=label+' इथे लिहा…';wrap.style.margin='10px 0';body.append(wrap)}});
+  page.fields.forEach(([key,label])=>{['en','mr'].forEach(lang=>{const id='pageText_'+(current+1)+'_'+key+'_'+lang;const el=fieldEls[id];if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label+' · '+(lang==='en'?'English':'मराठी');wrap.append(lab,el);el.placeholder=lang==='en'?'Write in English…':'मराठीत लिहा…';wrap.style.margin='10px 0';body.append(wrap)}})});
   let photo=photoInputs[current+1];
   if(current+1===1||current+1>=11){photo=extra[current+1]}
   if(photo){
