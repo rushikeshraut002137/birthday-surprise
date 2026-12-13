@@ -20,16 +20,16 @@ const siteBase=location.href.substring(0,location.href.lastIndexOf('/')+1);
 const DEFAULT_PROJECT_URL='https://jlzefkjplfpntctaikfg.supabase.co';
 const DEFAULT_PUBLIC_KEY='sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
 async function init(){
+ // Always keep private editor hidden until the admin enters credentials on this page.
  $('login').classList.remove('hidden');
+ $('creator').classList.add('hidden');
+ $('saved').classList.add('hidden');
  try{
   if(!window.supabase||!window.supabase.createClient){say('loginStatus','Supabase library load zali nahi. Internet connection check karun page refresh kara.');return}
   const u=localStorage.getItem('love_admin_project_url')||DEFAULT_PROJECT_URL;
   const k=localStorage.getItem('love_admin_anon_key')||DEFAULT_PUBLIC_KEY;
-  sb=window.supabase.createClient(u,k);
-  const {data:{session},error}=await sb.auth.getSession();
-  if(error){say('loginStatus','Connection error: '+error.message);return}
-  if(session){activeSession=session;$('creator').classList.remove('hidden');$('saved').classList.remove('hidden');say('loginStatus','Welcome back. You are already signed in.');loadItems()}
-  else say('loginStatus','Supabase connected. Sign in using your registered Supabase Auth EMAIL and password.');
+  sb=window.supabase.createClient(u,k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  say('loginStatus','Admin email ani password taklyanantarch Edit Panel open hoil.');
  }catch(e){say('loginStatus','Connection failed: '+(e&&e.message?e.message:'Network error')+'. Internet/VPN/ad-blocker check karun punha try kara.')}
 }
 $('signIn').onclick=async()=>{
