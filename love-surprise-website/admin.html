@@ -38,7 +38,7 @@ const PAGE_FIELDS=[
  {title:'Page 15 · Final Birthday Surprise',fields:[['heading','Heading'],['message','Gift message'],['subheading','Text under gift']]},
  {title:'Page 16 · Forever',fields:[['heading','Heading'],['subheading','Forever text'],['message','Final wish']]}
 ];
-let pageTextDraft={};
+let pageTextDraft={},wizardFieldEls={};
 function buildPageEditor(){
  const root=$('pageEditorList');if(!root)return;root.innerHTML='';
  PAGE_FIELDS.forEach((page,i)=>{
@@ -56,8 +56,8 @@ function buildPageEditor(){
   actions.append(save,preview);fields.append(actions);details.append(fields);root.append(details);
  });
 }
-function collectPageText(){const result={};document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const p=el.dataset.page,k=el.dataset.key;(result[p]||(result[p]={}))[k]=el.value});return result}
-function fillPageText(data={}){pageTextDraft=JSON.parse(JSON.stringify(data||{}));document.querySelectorAll('[id^="pageText_"]').forEach(el=>{el.value=pageTextDraft[el.dataset.page]?.[el.dataset.key]||''})}
+function collectPageText(){const result=JSON.parse(JSON.stringify(pageTextDraft||{}));Object.values(wizardFieldEls).forEach(el=>{if(!el)return;const p=el.dataset.page,k=el.dataset.key;(result[p]||(result[p]={}))[k]=el.value});document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const p=el.dataset.page,k=el.dataset.key;(result[p]||(result[p]={}))[k]=el.value});return result}
+function fillPageText(data={}){pageTextDraft=JSON.parse(JSON.stringify(data||{}));Object.values(wizardFieldEls).forEach(el=>{if(el)el.value=pageTextDraft[el.dataset.page]?.[el.dataset.key]||''});document.querySelectorAll('[id^="pageText_"]').forEach(el=>{el.value=pageTextDraft[el.dataset.page]?.[el.dataset.key]||''})}
 function previewPage(n){const slug=cleanSlug($('slug').value);if(!slug){say('pageSaveStatus','आधी Recipient name आणि link name भरा. नवीन link तयार झाल्यावर Preview चालेल.');return}const url=siteBase+'before-archer.html?slug='+encodeURIComponent(slug)+'&preview=1&page='+n;window.open(url,'_blank','noopener');say('pageSaveStatus','Page '+n+' preview उघडला. नवीन बदल पाहण्यासाठी आधी Save करा.') }
 async function savePage(n){
  pageTextDraft=collectPageText();const editing=$('editingId').value;
@@ -81,7 +81,7 @@ function setupGuidedStudio(){
  const legacyLabels=['message','letter','puzzlePhoto','music','voice'];
  legacyLabels.forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.add('hidden');else el.classList.add('hidden')}});
  let current=0;
- const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key)}));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
+ const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key);wizardFieldEls['pageText_'+(i+1)+'_'+key]=fieldEls['pageText_'+(i+1)+'_'+key]}));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
  const names=['Teddy Welcome 🧸','Photo Puzzle 🧩','Wedding Collage 💍','Black & White Collage 🖤','Butterfly Memories 🦋','Heart Corner Portrait ❤️','Heart-shaped Portrait 💗','Window Frame 🪟','Ribbon Portrait 🎀','Three-photo Scrapbook 📸','Secret Door 🚪','My Letter 💌','Little Promises 🤞','Birthday Celebration 🎂','Final Birthday Surprise 🎁','Forever ❤️'];
  const hints=['Welcome पेजचा संदेश आणि Teddy साठी फोटो.','3×3 Puzzle साठी एक वेगळा फोटो.','13 फोटो: 12 background + 1 मुख्य फोटो.','10 फोटो: 9 background + 1 मुख्य फोटो.','2 फोटो: वरचा आणि खालचा.','एक portrait फोटो.','एक heart-shaped portrait फोटो.','एक window frame फोटो.','एक ribbon portrait फोटो.','3 scrapbook फोटो.','Secret Door साठी फोटो आणि संदेश.','Letter पेजचा फोटो आणि पूर्ण पत्र.','Promises पेजचा फोटो आणि पाच वचने.','Birthday celebration फोटो आणि संदेश.','Final surprise फोटो आणि संदेश.','शेवटचा Forever फोटो आणि संदेश.'];
  const photoInputs={1:null,2:$('puzzlePhoto'),3:$('framePhotos1'),4:$('framePhotos2'),5:$('framePhotos3'),6:$('framePhotos4'),7:$('framePhotos5'),8:$('framePhotos6'),9:$('framePhotos7'),10:$('framePhotos8')};
