@@ -81,6 +81,7 @@ function setupGuidedStudio(){
  const legacyLabels=['message','letter','puzzlePhoto','music','voice'];
  legacyLabels.forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.add('hidden');else el.classList.add('hidden')}});
  let current=0;
+ const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key)}));const legacyMessage=$('message'),legacyLetter=$('letter');
  const names=['Teddy Welcome 🧸','Photo Puzzle 🧩','Wedding Collage 💍','Black & White Collage 🖤','Butterfly Memories 🦋','Heart Corner Portrait ❤️','Heart-shaped Portrait 💗','Window Frame 🪟','Ribbon Portrait 🎀','Three-photo Scrapbook 📸','Secret Door 🚪','My Letter 💌','Little Promises 🤞','Birthday Celebration 🎂','Final Birthday Surprise 🎁','Forever ❤️'];
  const hints=['Welcome पेजचा संदेश आणि Teddy साठी फोटो.','3×3 Puzzle साठी एक वेगळा फोटो.','13 फोटो: 12 background + 1 मुख्य फोटो.','10 फोटो: 9 background + 1 मुख्य फोटो.','2 फोटो: वरचा आणि खालचा.','एक portrait फोटो.','एक heart-shaped portrait फोटो.','एक window frame फोटो.','एक ribbon portrait फोटो.','3 scrapbook फोटो.','Secret Door साठी फोटो आणि संदेश.','Letter पेजचा फोटो आणि पूर्ण पत्र.','Promises पेजचा फोटो आणि पाच वचने.','Birthday celebration फोटो आणि संदेश.','Final surprise फोटो आणि संदेश.','शेवटचा Forever फोटो आणि संदेश.'];
  const photoInputs={1:null,2:$('puzzlePhoto'),3:$('framePhotos1'),4:$('framePhotos2'),5:$('framePhotos3'),6:$('framePhotos4'),7:$('framePhotos5'),8:$('framePhotos6'),9:$('framePhotos7'),10:$('framePhotos8')};
@@ -90,12 +91,12 @@ function setupGuidedStudio(){
  function render(){
   const page=PAGE_FIELDS[current];$('wizardCount').textContent='PAGE '+(current+1)+' OF 16';$('wizardTitle').textContent=names[current];$('wizardHint').textContent=hints[current];progress.querySelectorAll('.wizard-dot').forEach((d,i)=>d.classList.toggle('active',i===current));
   body.innerHTML='';
-  page.fields.forEach(([key,label])=>{const id='pageText_'+(current+1)+'_'+key;const el=$(id);if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;wrap.append(lab,el);el.placeholder=label+' इथे लिहा…';wrap.style.margin='10px 0';body.append(wrap)}});
+  page.fields.forEach(([key,label])=>{const id='pageText_'+(current+1)+'_'+key;const el=fieldEls[id];if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;wrap.append(lab,el);el.placeholder=label+' इथे लिहा…';wrap.style.margin='10px 0';body.append(wrap)}});
   let photo=photoInputs[current+1];
   if(current+1===1||current+1>=11){photo=extra[current+1]}
   if(photo){const box=document.createElement('div');box.className='wizard-photo';const lab=document.createElement('label');lab.textContent='या पेजचा फोटो Upload करा';box.append(lab,photo);body.append(box)}
-  if(current+1===1){const legacy=$('message');if(legacy){const l=document.createElement('label');l.textContent='Teddy welcome message';body.append(l,legacy);legacy.classList.remove('hidden')}}
-  if(current+1===12){const legacy=$('letter');if(legacy){const l=document.createElement('label');l.textContent='Letter message (optional extra)';body.append(l,legacy);legacy.classList.remove('hidden')}}
+  if(current+1===1){const legacy=legacyMessage;if(legacy){const l=document.createElement('label');l.textContent='Teddy welcome message';body.append(l,legacy);legacy.classList.remove('hidden')}}
+  if(current+1===12){const legacy=legacyLetter;if(legacy){const l=document.createElement('label');l.textContent='Letter message (optional extra)';body.append(l,legacy);legacy.classList.remove('hidden')}}
   $('wizardPrev').disabled=current===0;
   $('wizardSave').textContent=current===15?'Save & Create Share Link':'Save & Next →';
  }
