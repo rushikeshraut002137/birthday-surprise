@@ -41,6 +41,7 @@ $('signIn').onclick=async()=>{
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error)throw error;
   activeSession=data.session;
+  $('login').classList.add('hidden');
   $('creator').classList.remove('hidden');$('saved').classList.remove('hidden');
   say('loginStatus','Signed in successfully.');loadItems();
  }catch(e){
@@ -48,7 +49,7 @@ $('signIn').onclick=async()=>{
   say('loginStatus',msg==='Failed to fetch'?'Supabase server paryant connection hot nahi (Failed to fetch). Internet network badlun paha; VPN/ad-blocker off kara ani page refresh kara.':'Login error: '+msg);
  }finally{btn.disabled=false}
 };
-$('signOut').onclick=async()=>{if(sb)await sb.auth.signOut();activeSession=null;['creator','saved'].forEach(id=>$(id).classList.add('hidden'));say('loginStatus','Signed out.')};
+$('signOut').onclick=async()=>{if(sb)await sb.auth.signOut();activeSession=null;['creator','saved'].forEach(id=>$(id).classList.add('hidden'));$('login').classList.remove('hidden');say('loginStatus','Signed out. Please sign in again.')};
 function cleanSlug(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 $('personName').addEventListener('input',()=>{if(!$('editingId').value&&!$('slug').dataset.touched)$('slug').value=cleanSlug($('personName').value)});
 $('slug').addEventListener('input',()=>{$('slug').dataset.touched='1';$('slug').value=cleanSlug($('slug').value)});
