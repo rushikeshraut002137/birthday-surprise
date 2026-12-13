@@ -146,6 +146,8 @@ $('signIn').onclick=async()=>{
   $('creator').classList.remove('hidden');$('saved').classList.remove('hidden');
   setupGuidedStudio();
   say('loginStatus','Signed in successfully.');loadItems();
+  // Open directly at the one-page-at-a-time editor after login, so the user does not need to scroll past setup fields.
+  setTimeout(()=>{const studio=$('guidedStudio');if(studio)studio.scrollIntoView({behavior:'smooth',block:'start'});},180);
  }catch(e){
   const msg=e&&e.message?e.message:'Unknown network error';
   say('loginStatus',msg==='Failed to fetch'?'Supabase server paryant connection hot nahi (Failed to fetch). Internet network badlun paha; VPN/ad-blocker off kara ani page refresh kara.':'Login error: '+msg);
