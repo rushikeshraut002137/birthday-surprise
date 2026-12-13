@@ -271,6 +271,40 @@ body{background:#fff0e9}
 .frame-scrapbook-flower{text-align:center;color:#f4a9bf;font-size:22px}
 @media(max-width:480px){.frame-collage-grid{grid-template-rows:clamp(75px,23vw,105px) clamp(75px,23vw,105px) clamp(75px,23vw,105px)}.frame-double-photos img{height:42vw;max-height:180px}.frame-heart>div:first-child{height:108vw;max-height:420px}.frame-wood>div:nth-child(2){height:58vw;max-height:225px}.frame-white-photo{width:58vw;height:58vw;max-width:225px;max-height:225px}.frame-taped>div:nth-child(3){height:90vw;max-height:330px}.frame-scrapbook img{height:36vw;max-height:140px}}
 
+
+/* Reference-PDF fidelity pass: frame proportions, paper edges and scrapbook details */
+.frame-collage{width:min(94vw,430px);padding:12px;border:10px solid #282326;background:linear-gradient(135deg,#171517,#51464a 48%,#171517);box-shadow:0 15px 34px #24151f45, inset 0 0 0 2px #8e7b70}
+.frame-collage-grid{grid-template-rows:clamp(76px,22vw,112px) clamp(76px,22vw,112px) clamp(76px,22vw,112px);gap:6px;background:#eee9e4;padding:7px}
+.frame-signature{border-top:5px solid #e9e1d9;padding:10px 6px 7px;background:linear-gradient(#fff,#f4eee9);font-size:25px}
+.frame-double{width:min(92vw,410px);display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:0;padding:13px;background:linear-gradient(135deg,#171517,#393337);border:11px solid #242124;box-shadow:0 15px 32px #24151f45}
+.frame-double-photos{display:contents}
+.frame-double-photos img{height:clamp(135px,42vw,185px);width:100%;border:6px solid #f8f5f0;box-shadow:0 3px 9px #0005}
+.frame-quote{position:relative;z-index:2;margin:-2px -8px;padding:17px 12px;background:#fffdf8;color:#4b3942;font-size:23px;line-height:1.1;clip-path:polygon(0 5%,3% 0,7% 4%,12% 1%,17% 5%,23% 1%,29% 4%,35% 0,42% 4%,49% 1%,56% 5%,63% 0,70% 4%,77% 1%,84% 5%,91% 0,96% 4%,100% 1%,99% 95%,94% 100%,88% 96%,81% 100%,74% 96%,67% 100%,60% 96%,53% 100%,46% 96%,39% 100%,32% 96%,25% 100%,18% 96%,11% 100%,5% 96%,0 100%)}
+.frame-heart{width:min(86vw,350px);padding:14px 17px 18px;background:linear-gradient(145deg,#171517,#383137);border:11px solid #262226}
+.frame-heart>div:first-child{height:clamp(330px,112vw,430px);border:8px solid #f8f5f0;background:#f5e9e9;box-shadow:0 3px 10px #0008}
+.frame-heart-decor{font-size:27px;text-shadow:0 2px 5px #0008}
+.frame-wood{width:min(96vw,540px);padding:16px 19px 18px;border:10px ridge #8b6445;background:repeating-linear-gradient(4deg,#69472f 0 10px,#80583a 10px 20px,#a77b52 20px 24px);box-shadow:0 16px 32px #39251c55}
+.frame-wood-title{font-size:29px;text-shadow:0 2px 3px #3d291d}
+.frame-wood>div:nth-child(2){height:clamp(175px,48vw,260px);display:flex;align-items:center;justify-content:center;background:#fffdf8;padding:13px 12%;box-shadow:inset 0 0 0 1px #e8ded2}
+.frame-wood>div:nth-child(2) img{width:100%;height:100%;object-fit:cover;border:1px solid #eee3d8}
+.frame-wood-note{font-size:21px;padding:12px 0 7px;text-shadow:0 1px 2px #3d291d}
+.frame-wood-footer{font-size:9px;letter-spacing:2.4px}
+.frame-white{width:min(88vw,370px);padding:16px 16px 22px;border:13px solid #fff;background:linear-gradient(145deg,#fff,#f8f4f1);box-shadow:0 13px 28px #49374435,0 0 0 1px #e9e0dc}
+.frame-white-photo{width:min(58vw,225px);height:min(58vw,225px);border:6px solid #fff;box-shadow:0 3px 12px #8e6d7b35}
+.frame-taped{width:min(88vw,365px);padding:19px 18px 16px;border:11px solid #242124;background:linear-gradient(145deg,#171517,#393238);box-shadow:0 15px 32px #24151f45}
+.frame-taped-title{font-size:29px;letter-spacing:.02em}
+.frame-taped>div:nth-child(3){height:clamp(300px,88vw,370px);border:8px solid #f8f5ef;background:#eee4df;box-shadow:0 4px 12px #0008}
+.frame-tape{background:repeating-linear-gradient(90deg,#e9d9b9cc 0 9px,#f7e8cecc 9px 18px);box-shadow:0 2px 4px #0004}
+.frame-taped-quote{font-size:21px;line-height:1.15}
+.frame-scrapbook{width:min(94vw,410px);padding:17px 15px 15px;border:11px solid #242124;background:linear-gradient(145deg,#171517,#393238);box-shadow:0 15px 32px #24151f45}
+.frame-scrapbook>div:first-child{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:7px;padding:18px 2px 15px}
+.frame-scrapbook img{height:clamp(112px,35vw,150px);border:6px solid #fffdf8;box-shadow:0 6px 13px #0009}
+.frame-scrapbook img:nth-child(1){transform:rotate(-7deg) translateY(5px)}
+.frame-scrapbook img:nth-child(2){transform:rotate(3deg) translateY(-5px)}
+.frame-scrapbook img:nth-child(3){transform:rotate(7deg) translateY(7px)}
+.frame-scrapbook-note{font-size:25px;line-height:1.18;padding:17px 7px 12px}
+@media(min-width:600px){.frame-scene .design-frame{margin-top:22px;margin-bottom:28px}.frame-scrapbook img{height:150px}}
+
 </style></head><body>
 <div class="ambient" id="ambient"></div><main class="app">
 <section class="scene active" data-title="Reading room"><div class="bear-mascot" role="button" tabindex="0" aria-label="Tap the teddy bear to open the letter" onclick="openEnvelope()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelope()}"><i class="bear-ear left"></i><i class="bear-ear right"></i><div class="bear-head"><i class="bear-eye left"></i><i class="bear-eye right"></i><i class="bear-muzzle"></i></div><div class="bear-body"></div><i class="bear-bow"></i><span class="bear-heart">♥</span><span class="bear-arm left"></span><span class="bear-arm right"></span><span class="bear-held-letter" id="heldLetter" aria-hidden="true"><span class="letter-front">♥<small>FOR YOU</small></span><span class="letter-inside">♥</span></span><span class="bear-paw left"></span><span class="bear-paw right"></span></div><div class="room">A LITTLE SURPRISE IS WAITING</div><p class="sub">Someone special is holding a letter just for you.</p><div class="letter" id="introLetter">To my favourite person,\n\nI made a little world for you. Every page has a tiny piece of my heart. Take a deep breath, smile, and let's begin.\n\nWith all my love ♥</div><div class="controls" id="introNext" style="display:none"><button class="btn" onclick="go(1)">Let's begin →</button></div></section>
