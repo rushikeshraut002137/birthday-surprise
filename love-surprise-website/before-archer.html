@@ -507,8 +507,6 @@ function setLanguage(language){
  const musicButton=document.querySelector('.music-toggle');if(musicButton){const spans=musicButton.querySelectorAll('span');if(spans[1])spans[1].textContent=musicButton.classList.contains('is-playing')?labels.pause:labels.play}
 }
 
-}
-
 /* Load the selected surprise by its unique ?slug= link. Keep the original visual design intact. */
 (async function loadPersonalizedSurprise(){
  const slug=new URLSearchParams(location.search).get('slug');
