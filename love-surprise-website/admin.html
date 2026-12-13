@@ -81,7 +81,7 @@ function setupGuidedStudio(){
  const legacyLabels=['message','letter','puzzlePhoto','music','voice'];
  legacyLabels.forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.add('hidden');else el.classList.add('hidden')}});
  let current=0;
- const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key)}));const legacyMessage=$('message'),legacyLetter=$('letter');
+ const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>{fieldEls['pageText_'+(i+1)+'_'+key]=$('pageText_'+(i+1)+'_'+key)}));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
  const names=['Teddy Welcome 🧸','Photo Puzzle 🧩','Wedding Collage 💍','Black & White Collage 🖤','Butterfly Memories 🦋','Heart Corner Portrait ❤️','Heart-shaped Portrait 💗','Window Frame 🪟','Ribbon Portrait 🎀','Three-photo Scrapbook 📸','Secret Door 🚪','My Letter 💌','Little Promises 🤞','Birthday Celebration 🎂','Final Birthday Surprise 🎁','Forever ❤️'];
  const hints=['Welcome पेजचा संदेश आणि Teddy साठी फोटो.','3×3 Puzzle साठी एक वेगळा फोटो.','13 फोटो: 12 background + 1 मुख्य फोटो.','10 फोटो: 9 background + 1 मुख्य फोटो.','2 फोटो: वरचा आणि खालचा.','एक portrait फोटो.','एक heart-shaped portrait फोटो.','एक window frame फोटो.','एक ribbon portrait फोटो.','3 scrapbook फोटो.','Secret Door साठी फोटो आणि संदेश.','Letter पेजचा फोटो आणि पूर्ण पत्र.','Promises पेजचा फोटो आणि पाच वचने.','Birthday celebration फोटो आणि संदेश.','Final surprise फोटो आणि संदेश.','शेवटचा Forever फोटो आणि संदेश.'];
  const photoInputs={1:null,2:$('puzzlePhoto'),3:$('framePhotos1'),4:$('framePhotos2'),5:$('framePhotos3'),6:$('framePhotos4'),7:$('framePhotos5'),8:$('framePhotos6'),9:$('framePhotos7'),10:$('framePhotos8')};
@@ -97,6 +97,9 @@ function setupGuidedStudio(){
   if(photo){const box=document.createElement('div');box.className='wizard-photo';const lab=document.createElement('label');lab.textContent='या पेजचा फोटो Upload करा';box.append(lab,photo);body.append(box)}
   if(current+1===1){const legacy=legacyMessage;if(legacy){const l=document.createElement('label');l.textContent='Teddy welcome message';body.append(l,legacy);legacy.classList.remove('hidden')}}
   if(current+1===12){const legacy=legacyLetter;if(legacy){const l=document.createElement('label');l.textContent='Letter message (optional extra)';body.append(l,legacy);legacy.classList.remove('hidden')}}
+  if(current+1===3){[['Couple names',frameNamesInput],['Wedding date',frameDateInput],['Frame captions (one line for each of 8 frames)',frameMessagesInput]].forEach(([title,el])=>{const l=document.createElement('label');l.textContent=title;body.append(l,el);el.classList.remove('hidden')})}
+  if(current+1===16){[['Background music / song',musicInput],['Voice recording / audio message',voiceInput]].forEach(([title,el])=>{const l=document.createElement('label');l.textContent=title;body.append(l,el);el.classList.remove('hidden')})}
+
   $('wizardPrev').disabled=current===0;
   $('wizardSave').textContent=current===15?'Save & Create Share Link':'Save & Next →';
  }
@@ -109,7 +112,7 @@ function setupGuidedStudio(){
  }
  $('wizardPrev').onclick=()=>{if(current>0){current--;render();window.scrollTo({top:root.offsetTop,behavior:'smooth'})}};
  $('wizardSave').onclick=()=>{if(!persistStep())return;if(current<15){current++;render();window.scrollTo({top:root.offsetTop,behavior:'smooth'})}else{$('create').click()}};
- root.classList.remove('hidden');render();
+ $('create').style.display='none';$('reset').style.display='none';root.classList.remove('hidden');render();
 }
 
 $('previewFrames').onclick=()=>{const slug=cleanSlug($('slug').value);if(!slug){say('frameStatus','आधी Recipient name / link name भरा आणि Surprise save करा.');return}const url=siteBase+'before-archer.html?slug='+encodeURIComponent(slug)+'&preview=1';window.open(url,'_blank','noopener');say('frameStatus','Website preview उघडला. बदल पाहण्यासाठी आधी Save करा, मग preview refresh करा.')};
