@@ -20,16 +20,34 @@ const siteBase=location.href.substring(0,location.href.lastIndexOf('/')+1);
 const DEFAULT_PROJECT_URL='https://jlzefkjplfpntctaikfg.supabase.co';
 const DEFAULT_PUBLIC_KEY='sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
 async function init(){
- const u=localStorage.getItem('love_admin_project_url')||DEFAULT_PROJECT_URL;
- const k=localStorage.getItem('love_admin_anon_key')||DEFAULT_PUBLIC_KEY;
- sb=window.supabase.createClient(u,k);
  $('login').classList.remove('hidden');
- const {data:{session},error}=await sb.auth.getSession();
- if(error){say('loginStatus','Connection error: '+error.message);return}
- if(session){activeSession=session;$('creator').classList.remove('hidden');$('saved').classList.remove('hidden');say('loginStatus','Welcome back. You are already signed in.');loadItems()}
- else say('loginStatus','Supabase is connected automatically. Sign in to manage your surprise links.');
+ try{
+  if(!window.supabase||!window.supabase.createClient){say('loginStatus','Supabase library load zali nahi. Internet connection check karun page refresh kara.');return}
+  const u=localStorage.getItem('love_admin_project_url')||DEFAULT_PROJECT_URL;
+  const k=localStorage.getItem('love_admin_anon_key')||DEFAULT_PUBLIC_KEY;
+  sb=window.supabase.createClient(u,k);
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error){say('loginStatus','Connection error: '+error.message);return}
+  if(session){activeSession=session;$('creator').classList.remove('hidden');$('saved').classList.remove('hidden');say('loginStatus','Welcome back. You are already signed in.');loadItems()}
+  else say('loginStatus','Supabase connected. Sign in using your registered Supabase Auth EMAIL and password.');
+ }catch(e){say('loginStatus','Connection failed: '+(e&&e.message?e.message:'Network error')+'. Internet/VPN/ad-blocker check karun punha try kara.')}
 }
-$('signIn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){say('loginStatus',error.message);return}activeSession=data.session;$('creator').classList.remove('hidden');$('saved').classList.remove('hidden');say('loginStatus','Signed in successfully.');loadItems()};
+$('signIn').onclick=async()=>{
+ const btn=$('signIn');btn.disabled=true;say('loginStatus','Signing in…');
+ try{
+  if(!sb)throw new Error('Supabase connection not ready. Page refresh kara.');
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!password)throw new Error('Registered email ani password donhi bhara.');
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  activeSession=data.session;
+  $('creator').classList.remove('hidden');$('saved').classList.remove('hidden');
+  say('loginStatus','Signed in successfully.');loadItems();
+ }catch(e){
+  const msg=e&&e.message?e.message:'Unknown network error';
+  say('loginStatus',msg==='Failed to fetch'?'Supabase server paryant connection hot nahi (Failed to fetch). Internet network badlun paha; VPN/ad-blocker off kara ani page refresh kara.':'Login error: '+msg);
+ }finally{btn.disabled=false}
+};
 $('signOut').onclick=async()=>{if(sb)await sb.auth.signOut();activeSession=null;['creator','saved'].forEach(id=>$(id).classList.add('hidden'));say('loginStatus','Signed out.')};
 function cleanSlug(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 $('personName').addEventListener('input',()=>{if(!$('editingId').value&&!$('slug').dataset.touched)$('slug').value=cleanSlug($('personName').value)});
