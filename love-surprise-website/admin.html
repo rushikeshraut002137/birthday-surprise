@@ -95,7 +95,20 @@ function setupGuidedStudio(){
   page.fields.forEach(([key,label])=>{const id='pageText_'+(current+1)+'_'+key;const el=fieldEls[id];if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;wrap.append(lab,el);el.placeholder=label+' इथे लिहा…';wrap.style.margin='10px 0';body.append(wrap)}});
   let photo=photoInputs[current+1];
   if(current+1===1||current+1>=11){photo=extra[current+1]}
-  if(photo){const box=document.createElement('div');box.className='wizard-photo';const lab=document.createElement('label');lab.textContent='या पेजचा फोटो Upload करा';box.append(lab,photo);body.append(box)}
+  if(photo){
+   const box=document.createElement('div');box.className='wizard-photo';
+   const lab=document.createElement('label');lab.textContent='या पेजचे फोटो Upload करा';box.append(lab,photo);
+   const max=(current+1>=3&&current+1<=10)?FRAME_SPECS[current-2][1]:1;
+   const info=document.createElement('div');info.className='status';info.style.marginTop='10px';
+   const thumbs=document.createElement('div');thumbs.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
+   function showSelected(){
+    const files=[...(photo.files||[])];info.textContent=files.length+' / '+max+' फोटो निवडले आहेत'+(files.length?' · '+files.map(x=>x.name).join(', '):' · अजून फोटो निवडलेले नाहीत');
+    thumbs.innerHTML='';
+    files.forEach(file=>{if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const im=document.createElement('img');im.src=url;im.alt=file.name;im.title=file.name;im.style.cssText='width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #ead5df';im.onload=()=>URL.revokeObjectURL(url);thumbs.append(im)});
+   }
+   photo.onchange=()=>{if(photo.files.length>max){say('wizardStatus','या पेजसाठी जास्तीत जास्त '+max+' फोटो निवडा. सध्या '+photo.files.length+' निवडले आहेत.');photo.value=''}showSelected();};
+   box.append(info,thumbs);body.append(box);showSelected();
+  }
   if(current+1===1){const legacy=legacyMessage;if(legacy){const l=document.createElement('label');l.textContent='Teddy welcome message';body.append(l,legacy);legacy.classList.remove('hidden')}}
   if(current+1===12){const legacy=legacyLetter;if(legacy){const l=document.createElement('label');l.textContent='Letter message (optional extra)';body.append(l,legacy);legacy.classList.remove('hidden')}}
   if(current+1===3){[['Couple names',frameNamesInput],['Wedding date',frameDateInput],['Frame captions (one line for each of 8 frames)',frameMessagesInput]].forEach(([title,el])=>{const l=document.createElement('label');l.textContent=title;body.append(l,el);el.classList.remove('hidden')})}
