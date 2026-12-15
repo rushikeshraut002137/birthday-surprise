@@ -448,8 +448,8 @@ let photos=[],activePhoto=0,frameMedia={},frameText={};
 function addFrameImage(box,url,alt,extraClass=''){if(!box||!url)return;const img=document.createElement('img');img.src=url;img.alt=alt;img.loading='lazy';if(extraClass)img.className=extraClass;img.addEventListener('click',()=>openViewer(url,0));box.appendChild(img)}
 function frameMessage(n,fallback){const lines=Array.isArray(frameText.messages)?frameText.messages:String(frameText.messages||'').split(/\\r?\\n/);return (lines[n-1]||fallback||'').trim()}
 function buildPhotoFrames(){
- const sets=[['frameSet1',1,12],['frameSet2',2,9],['frameSet3',3,1],['frameSet3b',3,1],['frameSet4',4,1],['frameSet5',5,1],['frameSet6',6,1],['frameSet7',7,1],['frameSet8',8,3]];
- sets.forEach(([id,n,count],idx)=>{const box=document.getElementById(id);if(!box)return;box.innerHTML='';const urls=frameMedia['frame'+n]||[];for(let j=0;j<count;j++)addFrameImage(box,urls[n===3?j:j],'Frame '+n+' photo '+(j+1))});
+ const sets=[['frameSet1',1,12,0],['frameSet2',2,9,0],['frameSet3',3,1,0],['frameSet3b',3,1,1],['frameSet4',4,1,0],['frameSet5',5,1,0],['frameSet6',6,1,0],['frameSet7',7,1,0],['frameSet8',8,3,0]];
+ sets.forEach(([id,n,count,offset])=>{const box=document.getElementById(id);if(!box)return;box.innerHTML='';const urls=frameMedia['frame'+n]||[];for(let j=0;j<count;j++)addFrameImage(box,urls[offset+j],'Frame '+n+' photo '+(offset+j+1))});
  const hero1=document.getElementById('frameHero1');if(hero1){hero1.innerHTML='';addFrameImage(hero1,(frameMedia.frame1||[])[12],'Wedding couple portrait')}
  const hero2=document.getElementById('frameHero2');if(hero2){hero2.innerHTML='';addFrameImage(hero2,(frameMedia.frame2||[])[9],'Black and white couple portrait')}
  const names=frameText.names||'Together, always';['frameNamesTop','frameNamesBottom'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=names});
