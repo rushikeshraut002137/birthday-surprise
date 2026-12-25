@@ -1,6 +1,191 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Our Little Love Story — Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Our Little Love Story — Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+
+let sb=null,activeSession=null;const detachedAdminEls={};const $=id=>document.getElementById(id)||detachedAdminEls[id]||null;const say=(id,t)=>$(id).textContent=t;
+const siteBase=location.href.substring(0,location.href.lastIndexOf('/')+1);
+
+const DEFAULT_PAGE_TEXT={"1":{"en":{"heading":"A little note for my favourite person","message":"Vaishuu, I made this little world with love. Every page holds a memory, a promise, and a small piece of my heart. Take your time and enjoy it. ♥"},"mr":{"heading":"माझ्या आवडत्या व्यक्तीसाठी एक छोटीशी भेट","message":"वैशू, हे छोटंसं जग मी खूप प्रेमाने तयार केलं आहे. प्रत्येक पानात एक आठवण, एक वचन आणि माझ्या मनाचा छोटासा भाग आहे. निवांतपणे अनुभव घे. ♥"}},"2":{"en":{"heading":"Every little piece belongs together","message":"Put our favourite memory back together, one piece at a time."},"mr":{"heading":"आपली प्रत्येक आठवण एकमेकांशी जोडलेली आहे","message":"आपली आवडती आठवण पुन्हा पूर्ण कर, एकेक तुकडा जोडत."}},"3":{"en":{"heading":"Rushikesh & Vaishnavi","message":"Every beautiful story is made of little moments shared together.","date":"Our special day"},"mr":{"heading":"ऋषिकेश आणि वैष्णवी","message":"एकत्र घालवलेल्या छोट्या छोट्या क्षणांनीच सुंदर गोष्ट तयार होते.","date":"आपला खास दिवस"}},"4":{"en":{"heading":"Moments worth keeping forever","message":"Even in black and white, our memories are full of colour."},"mr":{"heading":"कायम जपून ठेवाव्यात अशा आठवणी","message":"काळ्या-पांढऱ्या छायाचित्रांतही आपल्या आठवणी रंगांनी भरलेल्या आहेत."}},"5":{"en":{"heading":"Let our memories flutter forever","message":"Like butterflies, may our happiest moments always find their way back to us."},"mr":{"heading":"आपल्या आठवणी फुलपाखरांसारख्या बहरत राहू देत","message":"फुलपाखरांसारखे आपले सुंदर क्षण पुन्हा पुन्हा मनात दरवळत राहू देत."}},"6":{"en":{"heading":"A moment close to my heart","message":"Some moments become precious simply because they are with you."},"mr":{"heading":"मनाच्या अगदी जवळचा एक क्षण","message":"काही क्षण फक्त तू सोबत आहेस म्हणून अनमोल होतात."}},"7":{"en":{"heading":"You make life beautiful","message":"A little frame for someone who means so much to me.","subheading":"My favourite person, always."},"mr":{"heading":"तुझ्यामुळे आयुष्य सुंदर वाटतं","message":"माझ्यासाठी खूप खास असलेल्या व्यक्तीसाठी ही छोटीशी चौकट.","subheading":"नेहमीच माझी आवडती व्यक्ती."}},"8":{"en":{"heading":"A window to our memories","message":"Every time I look back, I find another reason to smile."},"mr":{"heading":"आपल्या आठवणींची एक खिडकी","message":"मागे वळून पाहिलं की हसण्यासाठी आणखी एक कारण सापडतं."}},"9":{"en":{"heading":"Tied together with love","message":"No matter where life takes us, I hope we keep choosing each other."},"mr":{"heading":"प्रेमाच्या धाग्याने बांधलेले","message":"आयुष्य आपल्याला कुठेही घेऊन जावो, आपण एकमेकांची साथ निवडत राहूया."}},"10":{"en":{"heading":"Our little collection of happiness","message":"Three pictures, countless feelings, and memories I never want to lose."},"mr":{"heading":"आपल्या आनंदाचा छोटासा खजिना","message":"तीन छायाचित्रं, असंख्य भावना आणि कधीही न विसराव्यात अशा आठवणी."}},"11":{"en":{"heading":"A little world where it is always you and me","subheading":"A quiet place for the memories only we understand.","button":"Open the door"},"mr":{"heading":"एक छोटंसं जग, जिथे फक्त तू आणि मी","subheading":"आपल्यालाच समजणाऱ्या आठवणींसाठी एक खास जागा.","button":"दार उघड"}},"12":{"en":{"heading":"A letter from my heart","subheading":"Read these words slowly. I mean every one.","message":"My dearest Vaishuu,\n\nI have put a lot of love and effort into making these little pages, only to show you how much you mean to me. You are a very special part of my life, and every memory with you matters to me.\n\nI do not expect life to be perfect. I only hope that we keep understanding each other, supporting one another, and standing together through every good and difficult moment.\n\nIf you stay by my side, I believe we can build a beautiful life together. I want us to keep growing, smiling, learning, and making memories hand in hand.\n\nThank you for being you. Never forget how precious you are to me.\n\nOnce again, Happy Birthday, lots and lots of love. ♥"},"mr":{"heading":"माझ्या मनातून तुझ्यासाठी एक पत्र","subheading":"हे शब्द निवांत वाच. प्रत्येक शब्द मनापासून लिहिला आहे.","message":"माझ्या लाडक्या वैशू,\n\nतू माझ्यासाठी किती महत्त्वाची आहेस हे तुला जाणवावं म्हणून ही सगळी पानं मी खूप प्रेमाने आणि मेहनतीने तयार केली आहेत. तू माझ्या आयुष्यातील खूप खास व्यक्ती आहेस. तुझ्यासोबतची प्रत्येक आठवण माझ्यासाठी अनमोल आहे.\n\nआयुष्य नेहमी परिपूर्ण असेलच असं नाही. पण आपण एकमेकांना समजून घ्यावं, एकमेकांना साथ द्यावी आणि प्रत्येक चांगल्या-वाईट प्रसंगात एकत्र उभं राहावं, एवढीच माझी इच्छा आहे.\n\nतू माझ्या सोबत राहिलीस, तर आपण मिळून एक सुंदर आयुष्य घडवू शकतो, असा मला विश्वास आहे. आपण एकत्र शिकत, हसत, पुढे जात आणि हातात हात घालून नव्या आठवणी तयार करत राहूया.\n\nतू जशी आहेस तशीच माझ्यासाठी खूप खास आहेस. हे कधीही विसरू नकोस.\n\nपुन्हा एकदा, वाढदिवसाच्या खूप खूप शुभेच्छा. खूप खूप प्रेम. ♥"}},"13":{"en":{"heading":"Little promises, from me to you","subheading":"Small promises, made with a sincere heart.","promise1":"I will always make time for your smile.","promise2":"I will listen and try to understand you.","promise3":"I will support your dreams and celebrate your wins.","promise4":"I will stand beside you through difficult days.","promise5":"I will keep choosing us, with love and respect."},"mr":{"heading":"तुझ्यासाठी माझी छोटी छोटी वचनं","subheading":"मनापासून दिलेली काही छोटी वचनं.","promise1":"तुझ्या चेहऱ्यावर हसू आणण्यासाठी नेहमी वेळ काढेन.","promise2":"तुझं म्हणणं शांतपणे ऐकून तुला समजून घेईन.","promise3":"तुझ्या स्वप्नांना साथ देईन आणि यशाचा आनंद साजरा करेन.","promise4":"कठीण दिवसांतही तुझ्या सोबत उभा राहीन.","promise5":"प्रेमाने आणि आदराने आपल्या नात्याची साथ देत राहीन."}},"14":{"en":{"heading":"Today is all about you, Vaishuu!","message":"May your day be filled with laughter, warmth, and all the happiness you deserve.","subheading":"Make a wish and keep smiling. Happy Birthday! ♥"},"mr":{"heading":"आजचा दिवस फक्त तुझ्यासाठी, वैशू!","message":"तुझा आजचा दिवस हसू, आनंद आणि तुला मिळायला हवा अशा सुंदर क्षणांनी भरलेला असो.","subheading":"मनापासून इच्छा माग आणि अशीच हसत राहा. वाढदिवसाच्या शुभेच्छा! ♥"}},"15":{"en":{"heading":"Happy Birthday, my favourite person!","message":"A little gift, wrapped with all my love.","subheading":"You deserve all the happiness in the world. ♥"},"mr":{"heading":"वाढदिवसाच्या खूप शुभेच्छा, माझ्या आवडत्या व्यक्ती!","message":"माझ्या सगळ्या प्रेमाने गुंडाळलेली एक छोटीशी भेट.","subheading":"जगातील सगळा आनंद तुला मिळो. ♥"}},"16":{"en":{"heading":"The best part of my story is you.","subheading":"Forever and always","message":"May we keep understanding, supporting, and choosing each other. With all my love. ♥"},"mr":{"heading":"माझ्या आयुष्यातील सर्वात सुंदर भाग म्हणजे तू.","subheading":"नेहमी आणि कायम","message":"आपण एकमेकांना समजून घेत, साथ देत आणि एकमेकांची निवड करत राहूया. खूप साऱ्या प्रेमासह. ♥"}}};
+const PAGE_FIELDS=[
+ {title:'Page 1 · Teddy Welcome',fields:[['heading','Heading'],['message','Opening message']]},
+ {title:'Page 2 · Photo Puzzle',fields:[['heading','Heading'],['message','Message']]},
+ {title:'Page 3 · Wedding Collage',fields:[['heading','Couple names / heading'],['message','Caption / message'],['date','Date']]},
+ {title:'Page 4 · Black & White Collage',fields:[['heading','Heading'],['message','Message']]},
+ {title:'Page 5 · Butterfly Frame',fields:[['heading','Heading'],['message','Message']]},
+ {title:'Page 6 · Heart Corner Portrait',fields:[['heading','Heading'],['message','Message']]},
+ {title:'Page 7 · Heart-shaped Portrait',fields:[['heading','Heading'],['message','Message'],['subheading','Small text below photo']]},
+ {title:'Page 8 · Window Frame',fields:[['heading','Heading'],['message','Caption']]},
+ {title:'Page 9 · Ribbon Portrait',fields:[['heading','Heading'],['message','Small text below photo']]},
+ {title:'Page 10 · Three-photo Scrapbook',fields:[['heading','Heading'],['message','Scrapbook message']]},
+ {title:'Page 11 · Secret Door',fields:[['heading','Heading'],['subheading','Description'],['button','Door text']]},
+ {title:'Page 12 · My Letter',fields:[['heading','Heading'],['subheading','Small description'],['message','Full letter']]},
+ {title:'Page 13 · Little Promises',fields:[['heading','Heading'],['subheading','Small description'],['promise1','Promise 1'],['promise2','Promise 2'],['promise3','Promise 3'],['promise4','Promise 4'],['promise5','Promise 5']]},
+ {title:'Page 14 · Birthday Celebration',fields:[['heading','Heading'],['message','Main birthday message'],['subheading','Closing message']]},
+ {title:'Page 15 · Final Birthday Surprise',fields:[['heading','Heading'],['message','Gift message'],['subheading','Text under gift']]},
+ {title:'Page 16 · Forever',fields:[['heading','Heading'],['subheading','Forever text'],['message','Final wish']]}
+];
+let pageTextDraft={},wizardFieldEls={},existingMediaDraft={};
+function buildPageEditor(){
+ const root=$('pageEditorList');if(!root)return;root.innerHTML='';
+ PAGE_FIELDS.forEach((page,i)=>{
+  const details=document.createElement('details');details.className='page-panel';if(i===0)details.open=true;
+  const summary=document.createElement('summary');summary.textContent=page.title;details.append(summary);
+  const fields=document.createElement('div');fields.className='page-fields';
+  page.fields.forEach(([key,label])=>{
+   ['en','mr'].forEach(lang=>{
+    const id='pageText_'+(i+1)+'_'+key+'_'+lang;const lab=document.createElement('label');lab.textContent=label+' · '+(lang==='en'?'English':'मराठी');
+    const input=document.createElement('textarea');input.id=id;input.dataset.page=String(i+1);input.dataset.key=key;input.dataset.lang=lang;input.placeholder=(lang==='en'?'Write in English…':'मराठीत लिहा…');
+    fields.append(lab,input);
+   });
+  });
+  const actions=document.createElement('div');actions.className='row';
+  const save=document.createElement('button');save.type='button';save.textContent='Save Page';save.onclick=()=>savePage(i+1);
+  const preview=document.createElement('button');preview.type='button';preview.className='secondary';preview.textContent='Preview Page ↗';preview.onclick=()=>previewPage(i+1);
+  actions.append(save,preview);fields.append(actions);details.append(fields);root.append(details);
+ });
+}
+function collectPageText(){const result=JSON.parse(JSON.stringify(pageTextDraft||{}));document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const p=el.dataset.page,k=el.dataset.key,lang=el.dataset.lang||'en';if(!result[p]||typeof result[p]!=='object')result[p]={};if(!result[p][lang]||typeof result[p][lang]!=='object')result[p][lang]={};result[p][lang][k]=el.value});return result}
+function fillPageText(data={}){pageTextDraft=JSON.parse(JSON.stringify(data||{}));document.querySelectorAll('[id^="pageText_"]').forEach(el=>{const row=pageTextDraft[el.dataset.page]||{},lang=el.dataset.lang||'en';el.value=(row[lang]&&row[lang][el.dataset.key])||(lang==='en'&&typeof row[el.dataset.key]==='string'?row[el.dataset.key]:'')||''})}
+function previewPage(n){const slug=cleanSlug($('slug').value);if(!slug){say('pageSaveStatus','आधी Recipient name आणि link name भरा. नवीन link तयार झाल्यावर Preview चालेल.');return}const url=siteBase+'before-archer.html?slug='+encodeURIComponent(slug)+'&preview=1&page='+n;window.open(url,'_blank','noopener');say('pageSaveStatus','Page '+n+' preview उघडला. नवीन बदल पाहण्यासाठी आधी Save करा.') }
+async function savePage(n){
+ pageTextDraft=collectPageText();const editing=$('editingId').value;
+ if(!editing){say('pageSaveStatus','Page '+n+' चा मजकूर तयार ठेवला आहे. नवीन Surprise तयार करताना तो जतन होईल.');return}
+ try{
+  const {data,error}=await sb.from('birthdays').select('media').eq('id',editing).single();if(error)throw error;
+  const media={...(data.media||{}),pageText:pageTextDraft};
+  const {error:upErr}=await sb.from('birthdays').update({media}).eq('id',editing);if(upErr)throw upErr;
+  say('pageSaveStatus','Page '+n+' जतन झाले. बाकी पेजचे बदलही Save Page किंवा Create/Update Surprise Link ने जतन करा.');
+ }catch(e){say('pageSaveStatus','Page save झाले नाही: '+(e.message||e))}
+}
+buildPageEditor();
+fillPageText(DEFAULT_PAGE_TEXT);
+
+const FRAME_SPECS=[['Wedding collage',13,'12 background + 1 main wedding photo'],['Black & white collage',10,'9 background + 1 central wedding photo'],['Butterfly memories',2,'Top + bottom photo; message between'],['Heart corner portrait',1,'One portrait photo'],['Heart-shaped portrait',1,'One photo in the PDF heart-shaped layout'],['Window-style portrait',1,'One photo in a window-like frame'],['Tilted ribbon portrait',1,'One tilted photo with ribbon and hearts'],['Three-photo scrapbook',3,'Three tilted photos; text on the left']];
+(function buildFrameStudio(){const grid=$('frameUploadGrid');if(!grid)return;grid.innerHTML='';FRAME_SPECS.forEach((s,i)=>{const box=document.createElement('div');box.className='item';const label=document.createElement('label');label.textContent=(i+1)+'. '+s[0]+' · '+s[1]+' photos';const note=document.createElement('small');note.textContent=s[2];note.style.display='block';note.style.color='var(--muted)';const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=s[1]>1;input.id='framePhotos'+(i+1);input.addEventListener('change',()=>{if(input.files.length>s[1]){say('frameStatus','Frame '+(i+1)+' साठी जास्तीत जास्त '+s[1]+' फोटो निवडा.');input.value='';return}note.textContent=s[2]+' · '+input.files.length+' selected';});box.append(label,note,input);grid.append(box)})})();
+
+function setupGuidedStudio(){
+ const root=$('guidedStudio'),body=$('wizardBody');if(!root||!body)return;
+ $('frameEditor').classList.add('hidden');$('pageEditor').classList.add('hidden');
+ // Hide the old one-page form fields; the wizard presents them in visitor-page order.
+ const legacyLabels=['message','letter','puzzlePhoto','music','voice'];
+ legacyLabels.forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.add('hidden');else el.classList.add('hidden')}});
+ let current=0;
+ const fieldEls={};PAGE_FIELDS.forEach((pg,i)=>pg.fields.forEach(([key])=>['en','mr'].forEach(lang=>{const id='pageText_'+(i+1)+'_'+key+'_'+lang;fieldEls[id]=$(id);wizardFieldEls[id]=fieldEls[id];detachedAdminEls[id]=fieldEls[id]})));const legacyMessage=$('message'),legacyLetter=$('letter'),frameNamesInput=$('frameNames'),frameDateInput=$('frameDate'),frameMessagesInput=$('frameMessages'),musicInput=$('music'),voiceInput=$('voice');
+ [legacyMessage,legacyLetter,frameNamesInput,frameDateInput,frameMessagesInput,musicInput,voiceInput,$('puzzlePhoto')].forEach(el=>{if(el&&el.id)detachedAdminEls[el.id]=el});for(let i=1;i<=8;i++){const el=$('framePhotos'+i);if(el)detachedAdminEls[el.id]=el}
+ const names=['Teddy Welcome 🧸','Photo Puzzle 🧩','Wedding Collage 💍','Black & White Collage 🖤','Butterfly Memories 🦋','Heart Corner Portrait ❤️','Heart-shaped Portrait 💗','Window Frame 🪟','Ribbon Portrait 🎀','Three-photo Scrapbook 📸','Secret Door 🚪','My Letter 💌','Little Promises 🤞','Birthday Celebration 🎂','Final Birthday Surprise 🎁','Forever ❤️'];
+ const hints=['Welcome पेजचा संदेश आणि Teddy साठी फोटो.','3×3 Puzzle साठी एक वेगळा फोटो.','13 फोटो: 12 background + 1 मुख्य फोटो.','10 फोटो: 9 background + 1 मुख्य फोटो.','2 फोटो: वरचा आणि खालचा.','एक portrait फोटो.','एक heart-shaped portrait फोटो.','एक window frame फोटो.','एक ribbon portrait फोटो.','3 scrapbook फोटो.','Secret Door साठी फोटो आणि संदेश.','Letter पेजचा फोटो आणि पूर्ण पत्र.','Promises पेजचा फोटो आणि पाच वचने.','Birthday celebration फोटो आणि संदेश.','Final surprise फोटो आणि संदेश.','शेवटचा Forever फोटो आणि संदेश.'];
+ const photoInputs={1:null,2:$('puzzlePhoto'),3:$('framePhotos1'),4:$('framePhotos2'),5:$('framePhotos3'),6:$('framePhotos4'),7:$('framePhotos5'),8:$('framePhotos6'),9:$('framePhotos7'),10:$('framePhotos8')};
+ const extra={};[1,11,12,13,14,15,16].forEach(n=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.id='pageImage'+n;extra[n]=inp;detachedAdminEls[inp.id]=inp});
+ const progress=$('wizardProgress');progress.innerHTML='';
+ names.forEach((nm,i)=>{const d=document.createElement('span');d.className='wizard-dot';d.textContent=String(i+1);d.title=nm;progress.append(d)});
+ function render(){
+  const page=PAGE_FIELDS[current];$('wizardCount').textContent='PAGE '+(current+1)+' OF 16';$('wizardTitle').textContent=names[current];$('wizardHint').textContent=hints[current];progress.querySelectorAll('.wizard-dot').forEach((d,i)=>d.classList.toggle('active',i===current));
+  body.innerHTML='';
+  page.fields.forEach(([key,label])=>{['en','mr'].forEach(lang=>{const id='pageText_'+(current+1)+'_'+key+'_'+lang;const el=fieldEls[id];if(el){const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label+' · '+(lang==='en'?'English':'मराठी');wrap.append(lab,el);el.placeholder=lang==='en'?'Write in English…':'मराठीत लिहा…';wrap.style.margin='10px 0';body.append(wrap)}})});
+  let photo=photoInputs[current+1];
+  if(current+1===1||current+1>=11){photo=extra[current+1]}
+  if(photo){
+   const box=document.createElement('div');box.className='wizard-photo';
+   const lab=document.createElement('label');lab.textContent='या पेजचे फोटो Upload करा';box.append(lab,photo);
+   const max=(current+1>=3&&current+1<=10)?FRAME_SPECS[current-2][1]:1;
+   const info=document.createElement('div');info.className='status';info.style.marginTop='10px';
+   const thumbs=document.createElement('div');thumbs.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
+   function showSelected(){
+    const files=[...(photo.files||[])];
+    const n=current+1;
+    let saved=[];
+    if(files.length===0){
+     if(n===2&&existingMediaDraft.puzzlePhoto)saved=[existingMediaDraft.puzzlePhoto];
+     else if(n>=3&&n<=10)saved=existingMediaDraft.frames?.['frame'+(n-2)]||[];
+     else if(existingMediaDraft.pageImages?.[String(n)])saved=[existingMediaDraft.pageImages[String(n)]];
+    }
+    const total=files.length||saved.length;
+    info.textContent=total+' / '+max+' फोटो '+(files.length?'नवीन निवडले आहेत · Save केल्यावर जुने फोटो बदलतील':saved.length?'आधीपासून सेव्ह आहेत':'निवडलेले नाहीत');
+    if(files.length)info.textContent+=' · '+files.map(x=>x.name).join(', ');
+    thumbs.innerHTML='';
+    files.forEach(file=>{if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const im=document.createElement('img');im.src=url;im.alt=file.name;im.title=file.name;im.style.cssText='width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #ead5df';im.onload=()=>URL.revokeObjectURL(url);thumbs.append(im)});
+    saved.forEach((url,i)=>{const im=document.createElement('img');im.src=url;im.alt='Saved photo '+(i+1);im.title='Saved photo '+(i+1);im.style.cssText='width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #ead5df';thumbs.append(im)});
+   }
+   photo.onchange=()=>{if(photo.files.length>max){say('wizardStatus','या पेजसाठी जास्तीत जास्त '+max+' फोटो निवडा. सध्या '+photo.files.length+' निवडले आहेत.');photo.value=''}showSelected();};
+   box.append(info,thumbs);body.append(box);showSelected();
+  }
+  if(current+1===1){const legacy=legacyMessage;if(legacy){const l=document.createElement('label');l.textContent='Teddy welcome message';body.append(l,legacy);legacy.classList.remove('hidden')}}
+  if(current+1===12){const legacy=legacyLetter;if(legacy){const l=document.createElement('label');l.textContent='Letter message (optional extra)';body.append(l,legacy);legacy.classList.remove('hidden')}}
+  if(current+1===3){[['Couple names',frameNamesInput],['Wedding date',frameDateInput],['Frame captions (one line for each of 8 frames)',frameMessagesInput]].forEach(([title,el])=>{const l=document.createElement('label');l.textContent=title;body.append(l,el);el.classList.remove('hidden')})}
+  if(current+1===16){[['Background music / song',musicInput],['Voice recording / audio message',voiceInput]].forEach(([title,el])=>{const l=document.createElement('label');l.textContent=title;body.append(l,el);el.classList.remove('hidden')})}
+
+  $('wizardPrev').disabled=current===0;
+  $('wizardSave').textContent=current===15?'Save & Create Share Link':'Save & Next →';
+ }
+ function persistStep(){
+  pageTextDraft=collectPageText();
+  const n=current+1;
+  if(n===2 && $('puzzlePhoto').files.length>1){say('wizardStatus','Puzzle साठी फक्त एक फोटो निवडा.');return false}
+  if(n>=3&&n<=10){const spec=FRAME_SPECS[n-3],inp=$('framePhotos'+(n-2));if(inp&&inp.files.length>spec[1]){say('wizardStatus','या फ्रेमसाठी जास्तीत जास्त '+spec[1]+' फोटो निवडा.');return false}}
+  say('wizardStatus','Page '+n+' ची माहिती या session मध्ये जतन झाली. पुढील पेज सुरू करू शकता.');return true;
+ }
+ $('wizardPrev').onclick=()=>{if(current>0){current--;render();window.scrollTo({top:root.offsetTop,behavior:'smooth'})}};
+ $('wizardSave').onclick=()=>{if(!persistStep())return;if(current<15){current++;render();window.scrollTo({top:root.offsetTop,behavior:'smooth'})}else{$('create').click()}};
+ $('create').style.display='none';$('reset').style.display='none';root.classList.remove('hidden');render();
+}
+
+$('previewFrames').onclick=()=>{const slug=cleanSlug($('slug').value);if(!slug){say('frameStatus','आधी Recipient name / link name भरा आणि Surprise save करा.');return}const url=siteBase+'before-archer.html?slug='+encodeURIComponent(slug)+'&preview=1';window.open(url,'_blank','noopener');say('frameStatus','Website preview उघडला. बदल पाहण्यासाठी आधी Save करा, मग preview refresh करा.')};
+
+const DEFAULT_PROJECT_URL='https://jlzefkjplfpntctaikfg.supabase.co';
+const DEFAULT_PUBLIC_KEY='sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H';
+async function init(){
+ // Always keep private editor hidden until the admin enters credentials on this page.
+ $('login').classList.remove('hidden');
+ $('creator').classList.add('hidden');
+ $('saved').classList.add('hidden');
+ try{
+  if(!window.supabase||!window.supabase.createClient){say('loginStatus','Supabase library load zali nahi. Internet connection check karun page refresh kara.');return}
+  const u=localStorage.getItem('love_admin_project_url')||DEFAULT_PROJECT_URL;
+  const k=localStorage.getItem('love_admin_anon_key')||DEFAULT_PUBLIC_KEY;
+  sb=window.supabase.createClient(u,k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  say('loginStatus','Admin email ani password taklyanantarch Edit Panel open hoil.');
+ }catch(e){say('loginStatus','Connection failed: '+(e&&e.message?e.message:'Network error')+'. Internet/VPN/ad-blocker check karun punha try kara.')}
+}
+$('signIn').onclick=async()=>{
+ const btn=$('signIn');btn.disabled=true;say('loginStatus','Signing in…');
+ try{
+  if(!sb)throw new Error('Supabase connection not ready. Page refresh kara.');
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!password)throw new Error('Registered email ani password donhi bhara.');
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  activeSession=data.session;
+  $('login').classList.add('hidden');
+  $('creator').classList.remove('hidden');$('saved').classList.remove('hidden');
+  setupGuidedStudio();
+  say('loginStatus','Signed in successfully.');loadItems();
+  // Open directly at the one-page-at-a-time editor after login, so the user does not need to scroll past setup fields.
+  setTimeout(()=>{const studio=$('guidedStudio');if(studio)studio.scrollIntoView({behavior:'smooth',block:'start'});},180);
+ }catch(e){
+  const msg=e&&e.message?e.message:'Unknown network error';
+  say('loginStatus',msg==='Failed to fetch'?'Supabase server paryant connection hot nahi (Failed to fetch). Internet network badlun paha; VPN/ad-blocker off kara ani page refresh kara.':'Login error: '+msg);
+ }finally{btn.disabled=false}
+};
+$('signOut').onclick=async()=>{if(sb)await sb.auth.signOut();activeSession=null;['creator','saved'].forEach(id=>$(id).classList.add('hidden'));$('login').classList.remove('hidden');say('loginStatus','Signed out. Please sign in again.')};
+function cleanSlug(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+$('personName').addEventListener('input',()=>{if(!$('editingId').value&&!$('slug').dataset.touched)$('slug').value=cleanSlug($('personName').value)});
+$('slug').addEventListener('input',()=>{$('slug').dataset.touched='1';$('slug').value=cleanSlug($('slug').value)});
+function resetForm(){existingMediaDraft={};['editingId','personName','slug','message','letter'].forEach(id=>$(id).value='');fillPageText(DEFAULT_PAGE_TEXT);$('occasion').value='Birthday';$('recipientType').value='Partner / Couple';$('experienceStyle').value='auto';$('themeMode').value='auto';$('musicMode').value='auto';['music','voice'].forEach(id=>$(id).value='');for(let i=1;i<=8;i++)$('framePhotos'+i).value='';Object.values(detachedAdminEls).filter(x=>x&&x.id&&x.id.startsWith('pageImage')).forEach(x=>x.value='');$('frameNames').value='';$('frameDate').value='';$('frameMessages').value='';$('slug').dataset.touched='';$('shareResult').classList.add('hidden');say('createStatus','Ready for a new surprise.')}
+$('reset').onclick=resetForm;
+async function uploadFile(file,slug,kind){if(!file)return null;const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path='surprises/'+slug+'/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;const {error}=await sb.storage.from('birthday-photos').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});if(error)throw new Error(kind+' upload failed: '+error.message);return sb.storage.from('birthday-photos').getPublicUrl(path).data.publicUrl}
+$('create').onclick=async()=>{if(!activeSession){say('createStatus','Please sign in first.');return}const name=$('personName').value.trim(),slug=cleanSlug($('slug').value);if(!name||!slug){say('createStatus','Recipient name and unique link name are required.');return}if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){say('createStatus','Use English letters, numbers and hyphens for the link name.');return}const editing=$('editingId').value;say('createStatus','Saving surprise and uploading selected media…');$('create').disabled=true;try{
+let old={};if(editing){const {data,error}=await sb.from('birthdays').select('*').eq('id',editing).single();if(error)throw error;old=data;if(old.slug!==slug){const {data:dup}=await sb.from('birthdays').select('id').eq('slug',slug).maybeSingle();if(dup&&dup.id!==editing)throw new Error('This link name is already in use. Choose another.')}}else{const {data:dup}=await sb.from('birthdays').select('id').eq('slug',slug).maybeSingle();if(dup)throw new Error('This link name is already in use. Choose another.')}
+const media={...(old.media||{})};media.pageText=collectPageText();const pageImages={...(old.media?.pageImages||{})};for(const n of [1,11,12,13,14,15,16]){const pf=$('pageImage'+n);if(pf&&pf.files[0])pageImages[String(n)]=await uploadFile(pf.files[0],slug,'page-'+n)}media.pageImages=pageImages;const frames={...(old.media?.frames||{})};for(let i=0;i<FRAME_SPECS.length;i++){const selected=[...$('framePhotos'+(i+1)).files];if(selected.length){const urls=[];for(const file of selected)urls.push(await uploadFile(file,slug,'frame-'+(i+1)));frames['frame'+(i+1)]=urls}}media.frames=frames;media.frameText={...(old.media?.frameText||{}),names:$('frameNames').value.trim(),date:$('frameDate').value.trim(),messages:$('frameMessages').value.split('\\n').map(x=>x.trim())};const puzzleFile=$('puzzlePhoto').files[0];if(puzzleFile){if(!puzzleFile.type.startsWith('image/'))throw new Error('Please choose an image for the puzzle.');media.puzzlePhoto=await uploadFile(puzzleFile,slug,'puzzle-photo')}for(const [field,kind] of [['music','music'],['voice','voice']]){const f=$(field).files[0];if(f)media[kind]=await uploadFile(f,slug,kind)}
+const row={person_name:name,birthday_date:old.birthday_date||null,message:$('message').value.trim(),theme:'pink-white',slug,occasion:$('occasion').value,recipient_type:$('recipientType').value,experience_style:$('experienceStyle').value,theme_mode:$('themeMode').value,music_mode:$('musicMode').value,media,letter:$('letter').value.trim()};
+let result;if(editing)result=await sb.from('birthdays').update(row).eq('id',editing).select().single();else result=await sb.from('birthdays').insert(row).select().single();if(result.error)throw result.error;
+const link=siteBase+'before-archer.html?slug='+encodeURIComponent(slug);$('shareResult').classList.remove('hidden');$('shareResult').innerHTML='<div class="status"><b>Surprise saved!</b><br>Unique link: '+link+'<br><button id="copyLink">Copy link</button> <a class="btn" target="_blank" rel="noopener" href="'+link+'">Preview link</a> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('A special surprise for you: '+link)+'">WhatsApp Share</a></div>';$('copyLink').onclick=()=>navigator.clipboard.writeText(link).then(()=>say('createStatus','Link copied!'));say('createStatus','Saved successfully. Link created for '+name+'.');resetAfterSave();await loadItems();
+}catch(e){say('createStatus','Could not save: '+(e.message||String(e))+'\nCheck birthdays table columns, Storage bucket and Supabase policies.')}finally{$('create').disabled=false}};
+function resetAfterSave(){['editingId','puzzlePhoto','music','voice'].forEach(id=>$(id).value='');for(let i=1;i<=8;i++){const el=$('framePhotos'+i);if(el)el.value=''}Object.values(detachedAdminEls).filter(el=>el&&el.id&&el.id.startsWith('pageImage')).forEach(el=>el.value='');existingMediaDraft={};pageTextDraft=JSON.parse(JSON.stringify(DEFAULT_PAGE_TEXT));fillPageText(DEFAULT_PAGE_TEXT);$('frameNames').value='';$('frameDate').value='';$('frameMessages').value=''}
+async function loadItems(){if(!sb||!activeSession)return;const box=$('items');box.textContent='Loading…';const {data,error}=await sb.from('birthdays').select('*').order('created_at',{ascending:false});if(error){box.textContent='Could not load list: '+error.message;return}box.innerHTML='';(data||[]).forEach(r=>{const el=document.createElement('div');el.className='item';const title=document.createElement('strong');title.textContent=r.person_name||'Unnamed surprise';const sub=document.createElement('small');const link=siteBase+'before-archer.html?slug='+encodeURIComponent(r.slug||'');sub.textContent=(r.occasion||'Surprise')+' · '+link;const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editItem(r);const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy link';copy.onclick=()=>navigator.clipboard.writeText(link).then(()=>say('createStatus','Link copied: '+link));const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('हा surprise history मधून कायमचा delete करायचा आहे का? त्याची share link बंद होईल.'))return;del.disabled=true;del.textContent='Deleting…';const {error:delError}=await sb.from('birthdays').delete().eq('id',r.id);if(delError){alert('Delete failed: '+delError.message);del.disabled=false;del.textContent='Delete';return}if($('editingId').value===r.id)resetForm();await loadItems()};el.append(title,sub,edit,copy,del);box.append(el)});if(!data?.length)box.textContent='No surprise links created yet.'}
+function editItem(r){existingMediaDraft=r.media||{};$('editingId').value=r.id;$('personName').value=r.person_name||'';$('slug').value=r.slug||'';$('slug').dataset.touched='1';$('occasion').value=r.occasion||'Birthday';$('recipientType').value=r.recipient_type||'Partner / Couple';$('experienceStyle').value=r.experience_style||'auto';$('themeMode').value=r.theme_mode||'auto';$('musicMode').value=r.music_mode||'auto';$('message').value=r.message||'';$('letter').value=r.letter||'';fillPageText(r.media?.pageText||{});const fm=r.media?.frames||{};for(let i=1;i<=8;i++){const inp=$('framePhotos'+i);if(inp)inp.value=''}$('frameNames').value=r.media?.frameText?.names||'';$('frameDate').value=r.media?.frameText?.date||'';$('frameMessages').value=(r.media?.frameText?.messages||[]).join('\\n');say('frameStatus','Saved frame photos are retained. New selections replace only that frame.');say('createStatus','Editing '+(r.person_name||r.slug)+'. Existing frame photos, puzzle photo and audio remain unless replaced.');window.scrollTo({top:$('creator').offsetTop,behavior:'smooth'})}
+$('refresh').onclick=loadItems;init();
+
+</script>
 <style>
 :root{--pink:#e98aa9;--ink:#493744;--muted:#8d7886;--line:#f1dce5}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,#ffe2ec,transparent 38%),linear-gradient(135deg,#fff8fb,#fff0f4);padding:24px 14px}main{max-width:850px;margin:auto}.top{text-align:center;margin:8px 0 24px}.top h1{font:500 clamp(27px,5vw,38px) Georgia;margin:8px}.top p,.hint{color:var(--muted);font-size:13px;line-height:1.55}.card{background:#ffffffdf;border:1px solid var(--line);border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 12px 35px #a65d7b12}h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #ead5df;border-radius:11px;background:white;color:var(--ink);font:inherit}textarea{min-height:90px;resize:vertical}button,.btn{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(90deg,#e98aa9,#d875a2);color:white;font-weight:700;cursor:pointer;margin:10px 7px 0 0;text-decoration:none;display:inline-block}button.secondary{background:#f8e8ef;color:#80566a}button.danger{background:#a94462;color:#fff}button:disabled{opacity:.5}.status{font-size:13px;line-height:1.5;color:#765c6a;padding:11px;border-radius:11px;background:#fff3f7;margin-top:12px;white-space:pre-wrap}.hidden{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:220px}.page-panel{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}.page-panel summary{padding:14px;font-weight:700;cursor:pointer;color:var(--ink)}.page-fields{padding:0 14px 14px}.page-fields textarea{min-height:68px}.item{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#fff}.item strong{display:block}.item small{color:var(--muted);word-break:break-all}.badge{font-size:11px;background:#fbe7ef;color:#995b76;padding:5px 9px;border-radius:20px}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:16px}}.wizard-step{display:none}.wizard-step.active{display:block}.wizard-progress{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.wizard-dot{padding:6px 9px;border-radius:20px;background:#f8e8ef;color:#80566a;font-size:11px}.wizard-dot.active{background:#d875a2;color:#fff}.wizard-nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}.wizard-nav button{min-width:115px}.wizard-photo{padding:12px;border:1px dashed #e5b9cb;border-radius:12px;background:#fff9fb;margin:12px 0}.wizard-title{font:600 23px Georgia;margin:4px 0 8px}.wizard-count{color:#a35d78;font-size:12px;font-weight:700}
 </style></head><body><main>
