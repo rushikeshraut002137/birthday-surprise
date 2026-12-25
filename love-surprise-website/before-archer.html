@@ -374,6 +374,7 @@ body{background:#fff0e9}
 <script>
 
 
+
 const scenes=[...document.querySelectorAll('.scene')];
 // Full-viewport floating balloon layers on pages 2, 3 and 6.
 (function addStoryBalloonLayers(){
@@ -510,9 +511,12 @@ function setLanguage(language){
  document.querySelectorAll('[data-language]').forEach(b=>{const on=b.dataset.language===activeLanguage;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
  applyPersonalPageText(activePageText,activeLanguage);
  const labels=activeLanguage==='mr'?{next:'पुढे जा →',begin:'चला सुरुवात करूया →',shuffle:'पुन्हा मिसळा',speak:'ऐकण्यासाठी स्पर्श करा ♥',moves:'चाली',play:'संगीत सुरू करा',pause:'संगीत थांबवा'}:{next:'Continue →',begin:"Let's begin →",shuffle:'Shuffle',speak:'Hold to speak ♥',moves:'Moves',play:'Play background music',pause:'Pause music'};
- document.querySelectorAll('.scene .btn:not([data-no-translate])').forEach((b)=>{if(b.dataset.originalLabel===undefined)b.dataset.originalLabel=b.textContent.trim();const original=b.dataset.originalLabel;if(activeLanguage==='mr'){if(/Let's begin|Keep walking|Next frame|Continue|Open|Step inside/i.test(original))b.textContent=labels.next;else if(original==='Shuffle')b.textContent=labels.shuffle;else if(original==='Hold to speak ♥')b.textContent=labels.speak}else b.textContent=original});
+ document.querySelectorAll('.scene .btn:not([data-no-translate])').forEach((b)=>{if(b.dataset.originalLabel===undefined)b.dataset.originalLabel=b.textContent.trim();const original=b.dataset.originalLabel;if(activeLanguage==='mr'){if(/Let's begin|Keep walking|Next frame|Continue|Open|Step inside|One last thing|Finish our little journey|Celebrate more|Read my final wish/i.test(original))b.textContent=labels.next;else if(original==='Shuffle')b.textContent=labels.shuffle;else if(original==='Hold to speak ♥')b.textContent=labels.speak;else if(original==='Blow out the candles ✨')b.textContent='मेणबत्त्या विझव ✨';else if(original==='Start again ↺')b.textContent='पुन्हा सुरुवात करा ↺'}else b.textContent=original});
  const roomMr=['माझ्या लाडक्या व्यक्तीसाठी','आठवणींचे कोडे','आपली फोटो गॅलरी · ०१','आपली फोटो गॅलरी · ०२','आपली फोटो गॅलरी · ०३','आपली फोटो गॅलरी · ०४','आपली फोटो गॅलरी · ०५','आपली फोटो गॅलरी · ०६','आपली फोटो गॅलरी · ०७','आपली फोटो गॅलरी · ०८','आपल्या नात्याचा प्रवास','मनातलं पत्र','छोटी छोटी वचनं','वाढदिवसाचा आनंद','तुझ्यासाठी खास शुभेच्छा','नेहमी तुझ्यासोबत'];
- document.querySelectorAll('.scene .room').forEach((el,i)=>{if(el.dataset.originalRoom===undefined)el.dataset.originalRoom=el.textContent.trim();el.textContent=activeLanguage==='mr'?(roomMr[i]||el.dataset.originalRoom):el.dataset.originalRoom});
+ scenes.forEach((scene,i)=>{const el=scene.querySelector('.room');if(!el)return;if(el.dataset.originalRoom===undefined)el.dataset.originalRoom=el.textContent.trim();el.textContent=activeLanguage==='mr'?(roomMr[i]||el.dataset.originalRoom):el.dataset.originalRoom});
+ const voiceRoom=document.querySelector('.voice .room');if(voiceRoom){if(voiceRoom.dataset.originalRoom===undefined)voiceRoom.dataset.originalRoom=voiceRoom.textContent.trim();voiceRoom.textContent=activeLanguage==='mr'?'तुझ्यासाठी एक आवाजातील संदेश':voiceRoom.dataset.originalRoom}
+ const voiceSub=document.querySelector('.voice .sub');if(voiceSub){if(voiceSub.dataset.originalText===undefined)voiceSub.dataset.originalText=voiceSub.textContent.trim();voiceSub.textContent=activeLanguage==='mr'?'हा खास क्षण आणखी सुंदर करण्यासाठी वैयक्तिक आवाजातील संदेश जोडा.':voiceSub.dataset.originalText}
+ const voiceUpload=document.querySelector('.voice .upload');if(voiceUpload){const node=[...voiceUpload.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(node){if(voiceUpload.dataset.originalText===undefined)voiceUpload.dataset.originalText=node.nodeValue;node.nodeValue=activeLanguage==='mr'?'＋ आवाजातील संदेश जोडा':''+voiceUpload.dataset.originalText}}
  const move=document.getElementById('moves');if(move){const n=(move.textContent.match(/\\d+/)||['0'])[0];move.textContent=labels.moves+': '+n}
  const musicButton=document.querySelector('.music-toggle');if(musicButton){const spans=musicButton.querySelectorAll('span');if(spans[1])spans[1].textContent=musicButton.classList.contains('is-playing')?labels.pause:labels.play}
 }
@@ -566,6 +570,7 @@ function setLanguage(language){
    const portal=document.querySelector('.portal');if(portal)portal.querySelector('span').textContent='✦';
  }
 })();
+
 
 
 
