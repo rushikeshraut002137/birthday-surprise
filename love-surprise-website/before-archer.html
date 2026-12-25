@@ -356,7 +356,69 @@ body{background:#fff0e9}
 #frameSet8 img:nth-child(3){left:9%;bottom:0;transform:rotate(-3deg)}
 .scrapbook-flower{position:absolute;left:13px;bottom:12px;color:#d68ba4;font-size:28px}
 @media(max-width:480px){.wedding-grid{min-height:205px;gap:3px}.wedding-grid img{min-height:65px;border-width:2px}.pdf-wedding-frame{padding:9px;border-width:6px}.wedding-hero{height:54%;width:46%}.pdf-bw-frame{padding:8px}.butterfly-photo{height:125px}.butterfly-photo.lower{height:125px}.window-arch{height:290px}.ribbon-portrait>div:not(.portrait-ribbon){height:290px}.three-scrapbook{min-height:340px}.scrapbook-words{font-size:18px}#frameSet8{height:300px}}
-.personal-page-image{width:min(78%,340px);margin:14px auto 18px;display:flex;justify-content:center}.personal-page-image img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 10px 28px #9b617333}@media(max-width:480px){.personal-page-image{width:min(88%,300px)}.personal-page-image img{max-height:210px}}</style></head><body>
+.personal-page-image{width:min(78%,340px);margin:14px auto 18px;display:flex;justify-content:center}.personal-page-image img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 10px 28px #9b617333}@media(max-width:480px){.personal-page-image{width:min(88%,300px)}.personal-page-image img{max-height:210px}}
+/* === PREMIUM ROMANTIC + CINEMATIC POLISH · DEC 2026 === */
+:root{--pink:#df4f8b;--deep:#40263e;--muted:#927482;--cream:#fffaf5;--gold:#c69a62;--peach:#ffe8e7;--rose-glass:#fff9f7e8}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(135deg,#fff8f1 0%,#ffe8e8 48%,#f8e5ef 100%);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.app:before{background:radial-gradient(ellipse at 50% 42%,#fffdf8 0%,#fff1e9 34%,#f9dfe9 76%,#f4dce8 100%)}
+.app:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#fff9f333,transparent 24%,transparent 76%,#c77b9b0d);box-shadow:inset 0 0 110px #a85b7410}
+.scene{max-width:min(760px,100%);padding:clamp(20px,4vw,34px) clamp(14px,3.5vw,28px);border:1px solid #fff9;border-radius:26px;background:linear-gradient(145deg,#fffaf5d9,#fff7f5b8 58%,#fff9f8d9);box-shadow:0 22px 65px #8d4b6a12,inset 0 1px 0 #fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transform:translateZ(0)}
+.scene.frame-scene{padding-top:clamp(18px,3vw,28px);padding-bottom:clamp(20px,3vw,30px)}
+.scene.active{filter:drop-shadow(0 16px 34px #a85b7414)}
+.scene.leaving{animation:cinemaLeave .38s cubic-bezier(.55,0,.8,.35) both}
+.scene.entering{animation:cinemaEnter .82s cubic-bezier(.16,1,.3,1) both}
+@keyframes cinemaLeave{to{opacity:0;transform:translateY(-10px) scale(.975);filter:blur(3px)}}
+@keyframes cinemaEnter{0%{opacity:0;transform:translateY(24px) scale(.965);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+.heading{text-wrap:balance;letter-spacing:-.025em;text-shadow:0 2px 18px #e7a6bd18}
+.sub{font-size:clamp(12px,1.8vw,14px);line-height:1.75;text-wrap:pretty}
+.room{letter-spacing:.24em;color:#a45b79}
+.script{text-shadow:0 5px 18px #d84e8628}
+.btn{position:relative;overflow:hidden;min-height:43px;padding:12px 25px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s}
+.btn:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff55 48%,transparent 72%);transform:translateX(-130%);transition:transform .65s}
+.btn:hover:before{transform:translateX(130%)}
+.btn:hover{filter:saturate(1.08);transform:translateY(-3px);box-shadow:0 12px 25px #d94c8648,inset 0 1px 0 #ffffff70}
+.btn:focus-visible,.language-switch button:focus-visible,.round:focus-visible,.bear-mascot:focus-visible{outline:3px solid #b94a7a;outline-offset:4px}
+.btn.light{background:linear-gradient(145deg,#fff,#fff6f8);box-shadow:0 5px 15px #a85b7410}
+.controls{gap:11px}
+.language-switch{background:#fffaf2ed;border-color:#efd0dd;box-shadow:0 9px 28px #8e4d6b20;backdrop-filter:blur(12px)}
+.language-switch button{min-width:66px;min-height:34px}
+.progress{gap:6px;bottom:29px}
+.progress i{width:9px;height:9px;border:0;background:#fff9;box-shadow:0 0 0 1px #d9aabcaa;transition:width .35s,background .35s,transform .35s}
+.progress i.done{width:22px;border-radius:99px;background:linear-gradient(90deg,#f28bb0,#d94d86);box-shadow:0 3px 10px #d14c8140}
+.footer{letter-spacing:.12em;text-transform:uppercase}
+.photo-frame,.tile,.pdf-wedding-frame,.pdf-bw-frame,.butterfly-frame,.heart-corner-frame,.ornate-heart-frame,.window-frame,.ribbon-portrait,.three-scrapbook{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.photo-frame:hover,.pdf-wedding-frame:hover,.pdf-bw-frame:hover,.butterfly-frame:hover,.heart-corner-frame:hover,.window-frame:hover,.three-scrapbook:hover{transform:translateY(-4px) rotateX(1deg);box-shadow:0 20px 42px #70425226}
+.tile{overflow:hidden;border-radius:7px}
+.tile img,.wedding-grid img,.bw-grid img,.frameSet img{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s}
+.tile:hover img{transform:scale(1.08)}
+.wedding-grid img:hover,.bw-grid img:hover{filter:saturate(1.08) contrast(1.04);transform:scale(1.035)}
+.letter{border-radius:5px 5px 12px 12px;background:linear-gradient(160deg,#fffdf8,#fff8f1);box-shadow:0 18px 42px #71465a1c,inset 0 0 0 1px #fff}
+.puzzle{border-radius:12px;padding:8px;gap:4px;box-shadow:0 16px 35px #704c4c22}
+.piece{border-radius:3px;transition:transform .2s,filter .2s}
+.piece:active{filter:brightness(1.12)}
+.bear-held-letter{box-shadow:0 10px 24px #73445b66,inset 0 0 0 3px #e1bd88,0 0 0 5px #fff7}
+.portal{box-shadow:0 0 0 3px #d2a76f,0 18px 48px #7e47612b}
+.viewer-card{border-radius:8px;box-shadow:0 24px 80px #0009}
+.viewer-card img{border-radius:3px}
+.music-toggle{border:1px solid #f0c7d8!important;box-shadow:0 8px 24px #9e4f7024!important;backdrop-filter:blur(12px)}
+@media(max-width:600px){
+ .app{padding:66px 12px 86px;min-height:100svh}
+ .scene{padding:20px 13px 24px;border-radius:20px}
+ .scene.frame-scene{padding-left:9px;padding-right:9px}
+ .heading{font-size:clamp(24px,7vw,30px)}
+ .sub{max-width:34ch}
+ .controls .btn{flex:0 1 auto;min-width:116px}
+ .progress{bottom:27px}
+ .language-switch{top:9px;right:9px}
+ .photo-frame:hover,.pdf-wedding-frame:hover,.pdf-bw-frame:hover,.butterfly-frame:hover,.heart-corner-frame:hover,.window-frame:hover,.three-scrapbook:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .scene.leaving,.scene.entering{animation:none;filter:none}
+}
+</style></head><body>
 <div class="ambient" id="ambient"></div><div class="language-switch" role="group" aria-label="Choose language"><button type="button" data-language="en" class="active" aria-pressed="true" onclick="setLanguage(\'en\')">English</button><button type="button" data-language="mr" aria-pressed="false" onclick="setLanguage(\'mr\')">मराठी</button></div><main class="app">
 <section class="scene active" data-title="Reading room"><div class="bear-mascot" role="button" tabindex="0" aria-label="Tap the teddy bear to open the letter" onclick="openEnvelope()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelope()}"><i class="bear-ear left"></i><i class="bear-ear right"></i><div class="bear-head"><i class="bear-eye left"></i><i class="bear-eye right"></i><i class="bear-muzzle"></i></div><div class="bear-body"></div><i class="bear-bow"></i><span class="bear-heart">♥</span><span class="bear-arm left"></span><span class="bear-arm right"></span><span class="bear-held-letter" id="heldLetter" aria-hidden="true"><span class="letter-front">♥<small>FOR YOU</small></span><span class="letter-inside">♥</span></span><span class="bear-paw left"></span><span class="bear-paw right"></span></div><div class="room">A LITTLE NOTE FOR YOU</div><p class="sub">Someone special is holding a letter just for you.</p><div class="letter" id="introLetter">To my favourite person,\n\nI made a little world for you. Every page has a tiny piece of my heart. Take a deep breath, smile, and let's begin.\n\nWith all my love ♥</div><div class="controls" id="introNext" style="display:none"><button class="btn" onclick="go(1)">Let's begin →</button></div></section>
 
