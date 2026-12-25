@@ -356,7 +356,7 @@ body{background:#fff0e9}
 #frameSet8 img:nth-child(3){left:9%;bottom:0;transform:rotate(-3deg)}
 .scrapbook-flower{position:absolute;left:13px;bottom:12px;color:#d68ba4;font-size:28px}
 @media(max-width:480px){.wedding-grid{min-height:205px;gap:3px}.wedding-grid img{min-height:65px;border-width:2px}.pdf-wedding-frame{padding:9px;border-width:6px}.wedding-hero{height:54%;width:46%}.pdf-bw-frame{padding:8px}.butterfly-photo{height:125px}.butterfly-photo.lower{height:125px}.window-arch{height:290px}.ribbon-portrait>div:not(.portrait-ribbon){height:290px}.three-scrapbook{min-height:340px}.scrapbook-words{font-size:18px}#frameSet8{height:300px}}
-</style></head><body>
+.personal-page-image{width:min(78%,340px);margin:14px auto 18px;display:flex;justify-content:center}.personal-page-image img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 10px 28px #9b617333}@media(max-width:480px){.personal-page-image{width:min(88%,300px)}.personal-page-image img{max-height:210px}}</style></head><body>
 <div class="ambient" id="ambient"></div><div class="language-switch" role="group" aria-label="Choose language"><button type="button" data-language="en" class="active" aria-pressed="true">English</button><button type="button" data-language="mr" aria-pressed="false">मराठी</button></div><main class="app">
 <section class="scene active" data-title="Reading room"><div class="bear-mascot" role="button" tabindex="0" aria-label="Tap the teddy bear to open the letter" onclick="openEnvelope()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelope()}"><i class="bear-ear left"></i><i class="bear-ear right"></i><div class="bear-head"><i class="bear-eye left"></i><i class="bear-eye right"></i><i class="bear-muzzle"></i></div><div class="bear-body"></div><i class="bear-bow"></i><span class="bear-heart">♥</span><span class="bear-arm left"></span><span class="bear-arm right"></span><span class="bear-held-letter" id="heldLetter" aria-hidden="true"><span class="letter-front">♥<small>FOR YOU</small></span><span class="letter-inside">♥</span></span><span class="bear-paw left"></span><span class="bear-paw right"></span></div><div class="room">A LITTLE SURPRISE IS WAITING</div><p class="sub">Someone special is holding a letter just for you.</p><div class="letter" id="introLetter">To my favourite person,\n\nI made a little world for you. Every page has a tiny piece of my heart. Take a deep breath, smile, and let's begin.\n\nWith all my love ♥</div><div class="controls" id="introNext" style="display:none"><button class="btn" onclick="go(1)">Let's begin →</button></div></section>
 
@@ -370,7 +370,202 @@ body{background:#fff0e9}
 <section class="scene" data-title="Forever"><div class="end-heart">♥</div><div class="room">MADE WITH ALL MY LOVE</div><h1 class="heading">The best part of my story<br>is <span class="pink">you.</span></h1><div class="script">Forever & always</div><p class="sub">May this new year of your life bring endless smiles, wonderful memories and everything your heart wishes for. Happy Birthday! ♥</p><div class="controls"><button class="btn" onclick="go(0)">Start again ↺</button></div></section>
 </main><div class="progress" id="progress"></div><div class="footer">A little celebration, lovingly created by <b>Rushikesh Raut</b> ♥</div>
 <div id="viewer" onclick="closeViewer()"><div class="viewer-card" onclick="event.stopPropagation()"><button onclick="closeViewer()">×</button><img id="viewerImg" alt="Memory enlarged"><div class="photo-nav"><button class="round" aria-label="Previous photo" onclick="changeViewerPhoto(-1)">‹</button><span class="photo-count">OUR MEMORIES</span><button class="round" aria-label="Next photo" onclick="changeViewerPhoto(1)">›</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+
+const scenes=[...document.querySelectorAll('.scene')];
+// Full-viewport floating balloon layers on pages 2, 3 and 6.
+(function addStoryBalloonLayers(){
+  const selected=[2,3,6],types=['pink','blue','gold','rose','blue','pink','gold','rose'];
+  const layers=[];
+  selected.forEach((pageIndex)=>{
+    const scene=scenes[pageIndex];if(!scene)return;
+    const layer=document.createElement('div');layer.className='story-balloon-layer';layer.setAttribute('aria-hidden','true');
+    for(let i=0;i<8;i++){
+      const b=document.createElement('span');b.className='story-balloon '+types[i];
+      const starts=['103vh','78vh','118vh','56vh','94vh','68vh','111vh','86vh'];
+      const positions=[5,79,27,92,48,15,64,36];
+      b.style.left=positions[i]+'%';
+      b.style.setProperty('--start-y',starts[i]);
+      b.style.setProperty('--duration',(21+i*2.3)+'s');
+      b.style.setProperty('--delay',(-i*2.9)+'s');
+      b.style.setProperty('--sway',(18+(i%4)*16)+'px');
+      b.style.setProperty('--tilt',((i%2?1:-1)*(3+i%4))+'deg');
+      layer.appendChild(b);
+    }
+    for(let i=0;i<18;i++){
+      const p=document.createElement('i');p.className='story-sparkle';
+      p.style.left=(4+(i*29)%93)+'%';p.style.top=(5+(i*19)%90)+'%';
+      p.style.setProperty('--delay',(-i*.27)+'s');layer.appendChild(p);
+    }
+    document.body.appendChild(layer);layers.push({pageIndex,layer});
+  });
+  function sync(){layers.forEach(({pageIndex,layer})=>layer.classList.toggle('is-visible',scenes[pageIndex].classList.contains('active')))}
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
+})();
+(function addHeartAtmosphere(){
+  const clampHeartSize=i=>26+(i%4)*8;
+  const selected=[0,4,5],layers=[];
+  selected.forEach(pageIndex=>{
+    if(!scenes[pageIndex])return;
+    const layer=document.createElement('div');layer.className='heart-atmosphere';layer.setAttribute('aria-hidden','true');
+    const left=[7,23,39,56,73,89,15,48,82,64];
+    const top=[12,72,32,83,18,58,45,8,76,39];
+    for(let i=0;i<left.length;i++){
+      const el=document.createElement('span');el.className='heart-float';
+      el.style.setProperty('--left',left[i]+'%');el.style.setProperty('--top',top[i]+'%');
+      el.style.setProperty('--size',(clampHeartSize(i))+'px');el.style.setProperty('--duration',(15+(i%5)*2.5)+'s');
+      el.style.setProperty('--delay',(-i*1.7)+'s');el.style.setProperty('--sway',(14+(i%4)*14)+'px');
+      el.style.setProperty('--blur',(i%4===0?'.7px':'0px'));el.style.setProperty('--alpha',(.62+(i%4)*.055).toFixed(2));
+      layer.appendChild(el);
+    }
+    for(let i=0;i<16;i++){
+      const glow=document.createElement('i');glow.className='heart-glow';
+      glow.style.setProperty('--left',((i*31+4)%94)+'%');glow.style.setProperty('--top',((i*23+7)%92)+'%');
+      glow.style.setProperty('--size',(24+(i%4)*18)+'px');glow.style.setProperty('--duration',(4+(i%4)*1.4)+'s');
+      glow.style.setProperty('--delay',(-i*.55)+'s');layer.appendChild(glow);
+    }
+    document.body.appendChild(layer);layers.push({pageIndex,layer});
+  });
+  function syncHearts(){layers.forEach(({pageIndex,layer})=>layer.classList.toggle('is-visible',scenes[pageIndex].classList.contains('active')))}
+  new MutationObserver(syncHearts).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  syncHearts();
+})();let step=0;const progress=document.getElementById('progress');scenes.forEach((s,i)=>{const d=document.createElement('i');if(!i)d.className='done';progress.appendChild(d)});let navigationBusy=false;function go(n){if(n<0||n>=scenes.length||n===step||navigationBusy)return;navigationBusy=true;const current=scenes[step];current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving');step=n;scenes.forEach((scene,i)=>{scene.classList.toggle('active',i===step);scene.classList.remove('entering')});const next=scenes[step];next.classList.add('entering');setTimeout(()=>next.classList.remove('entering'),900);[...progress.children].forEach((d,i)=>d.classList.toggle('done',i<=step));window.scrollTo({top:0,behavior:'smooth'});navigationBusy=false;if(step===1)buildPuzzle();if(step>=2&&step<=9)buildPhotoFrames();if(step===13||step===14)birthdayBurst()},420)}
+
+function birthdayBurst(){const bits=['🎉','✨','🎈','💕','✦','🎊'];for(let i=0;i<42;i++){const c=document.createElement('span');c.className='birthday-confetti';c.textContent=bits[i%bits.length];c.style.left=Math.random()*100+'vw';c.style.setProperty('--fall',(2.8+Math.random()*2.8)+'s');c.style.setProperty('--drift',(Math.random()*180-90)+'px');c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
+function blowBirthdayCandles(){const cake=document.querySelector('.cake-3d');const wish=document.getElementById('cakeWish');const action=document.getElementById('candleAction');if(!cake||cake.classList.contains('candles-out'))return;cake.classList.add('candles-out');if(wish)wish.textContent='Your wish is on its way! Happy Birthday! 💖';if(action)action.style.display='none';birthdayBurst()}
+function openBirthdayGift(){const gift=document.getElementById('birthdayGift');gift.classList.add('opened');document.getElementById('giftWish').textContent='You deserve all the happiness in the world. 💖';birthdayBurst()}
+function openSecretPlaceDoor(){const overlay=document.getElementById("doorRevealOverlay");const door=document.getElementById("secretPlaceDoor");if(!overlay||!door||door.dataset.opening==="true")return;door.dataset.opening="true";door.disabled=true;overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");setTimeout(()=>go(11),1050);setTimeout(()=>{overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");door.dataset.opening="false";door.disabled=false},1750)}
+function openEnvelope(){const bear=document.querySelector('.bear-mascot');if(!bear||bear.dataset.opened==='true')return;bear.dataset.opened='true';bear.classList.add('bear-reach');const card=document.getElementById('heldLetter');if(card)card.classList.add('opening');bear.setAttribute('aria-label','The teddy is opening your letter');setTimeout(()=>{document.getElementById('introLetter').classList.add('show')},850);setTimeout(()=>{document.getElementById('introNext').style.display='flex'},1550)}
+function flowerShower(){const symbols=['🌸','🌷','✿','❀','🌺'];for(let i=0;i<58;i++){const f=document.createElement('span');f.className='flower-shower';f.textContent=symbols[i%symbols.length];f.style.left=Math.random()*100+'vw';f.style.setProperty('--dur',(3.8+Math.random()*3.5)+'s');f.style.setProperty('--drift',(Math.random()*180-90)+'px');f.style.setProperty('--spin',(Math.random()*900-450)+'deg');f.style.animationDelay=(Math.random()*1.6)+'s';f.style.fontSize=(12+Math.random()*15)+'px';f.style.background='transparent';f.style.filter='none';document.body.appendChild(f);setTimeout(()=>f.remove(),8500)}}
+const ambient=document.getElementById('ambient');for(let i=0;i<27;i++){let e=document.createElement('span');e.className='float';e.textContent=i%3===0?'✦':(i%3===1?'♡':'·');e.style.left=Math.random()*100+'%';e.style.animationDuration=(9+Math.random()*13)+'s';e.style.animationDelay=(-Math.random()*20)+'s';ambient.appendChild(e)}
+
+// Soft rose petals and touch-triggered hearts keep the page feeling alive.
+for(let i=0;i<13;i++){const p=document.createElement('span');p.className='petal';p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(13+Math.random()*14)+'s';p.style.animationDelay=(-Math.random()*22)+'s';p.style.setProperty('--sway',(Math.random()*150-75)+'px');ambient.appendChild(p)}
+function heartBurst(x,y){for(let i=0;i<5;i++){const h=document.createElement('span');h.className='heart-burst';h.textContent=i%2?'✦':'♥';h.style.left=x+'px';h.style.top=y+'px';h.style.setProperty('--dx',(Math.random()*90-45)+'px');h.style.setProperty('--rot',(Math.random()*70-35)+'deg');document.body.appendChild(h);setTimeout(()=>h.remove(),950)}}
+document.addEventListener('click',e=>{if(e.target.closest('button,.tile,.piece,.envelope,.upload'))heartBurst(e.clientX,e.clientY)});
+let photos=[],activePhoto=0,frameMedia={},frameText={};
+function addFrameImage(box,url,alt,extraClass=''){if(!box||!url)return;const img=document.createElement('img');img.src=url;img.alt=alt;img.loading='lazy';if(extraClass)img.className=extraClass;img.addEventListener('click',()=>openViewer(url,0));box.appendChild(img)}
+function frameMessage(n,fallback){const lines=Array.isArray(frameText.messages)?frameText.messages:String(frameText.messages||'').split(/\\r?\\n/);return (lines[n-1]||fallback||'').trim()}
+function buildPhotoFrames(){
+ const sets=[['frameSet1',1,12,0],['frameSet2',2,9,0],['frameSet3',3,1,0],['frameSet3b',3,1,1],['frameSet4',4,1,0],['frameSet5',5,1,0],['frameSet6',6,1,0],['frameSet7',7,1,0],['frameSet8',8,3,0]];
+ sets.forEach(([id,n,count,offset])=>{const box=document.getElementById(id);if(!box)return;box.innerHTML='';const urls=frameMedia['frame'+n]||[];for(let j=0;j<count;j++)addFrameImage(box,urls[offset+j],'Frame '+n+' photo '+(offset+j+1))});
+ const hero1=document.getElementById('frameHero1');if(hero1){hero1.innerHTML='';addFrameImage(hero1,(frameMedia.frame1||[])[12],'Wedding couple portrait')}
+ const hero2=document.getElementById('frameHero2');if(hero2){hero2.innerHTML='';addFrameImage(hero2,(frameMedia.frame2||[])[9],'Black and white couple portrait')}
+ const names=frameText.names||'Together, always';['frameNamesTop','frameNamesBottom'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=names});
+ const date=document.getElementById('frameDate');if(date)date.textContent=frameText.date||'OUR SPECIAL DAY';
+ for(let n=1;n<=8;n++){const el=document.getElementById('frameMessage'+n);if(el){const msg=frameMessage(n);if(msg){if(n===5||n===7||n===8)el.textContent=msg;else el.textContent=msg}}}
+}
+function buildCollage(){buildPhotoFrames()}
+
+let viewerIndex=0;function openViewer(src,index=0){viewerIndex=index;document.getElementById('viewerImg').src=src;document.getElementById('viewer').classList.add('show')}function changeViewerPhoto(direction){if(!photos.length)return;viewerIndex=(viewerIndex+direction+photos.length)%photos.length;document.getElementById('viewerImg').src=photos[viewerIndex]}function closeViewer(){document.getElementById('viewer').classList.remove('show')}
+
+let puzzleOrder=[0,1,2,3,4,5,6,7,8],puzzleSelected=-1,puzzleMoves=0,puzzleImage=null;function buildPuzzle(){const p=document.getElementById('puzzle');p.innerHTML='';puzzleOrder.forEach((v,i)=>{const el=document.createElement('div');el.className='piece';if(i===puzzleSelected)el.classList.add('selected');if(puzzleImage){const im=document.createElement('img');im.src=puzzleImage;im.style.left=(-(v%3)*100)+'%';im.style.top=(-Math.floor(v/3)*100)+'%';el.appendChild(im)}else{el.textContent='♡';el.style.display='grid';el.style.placeItems='center';el.style.color='#d28ba8'}el.onclick=()=>selectPiece(i);el.draggable=true;el.ondragstart=e=>e.dataTransfer.setData('text/plain',i);el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();swapPieces(Number(e.dataTransfer.getData('text/plain')),i)};p.appendChild(el)});document.getElementById('moves').textContent='Moves: '+puzzleMoves}
+function selectPiece(i){if(puzzleSelected<0){puzzleSelected=i}else{swapPieces(puzzleSelected,i);puzzleSelected=-1}buildPuzzle()}
+function swapPieces(a,b){if(a===b)return;[puzzleOrder[a],puzzleOrder[b]]=[puzzleOrder[b],puzzleOrder[a]];puzzleMoves++;document.getElementById('moves').textContent='Moves: '+puzzleMoves;if(puzzleOrder.every((v,i)=>v===i))document.getElementById('puzzleStatus').textContent='Beautiful! You fixed our memory ♥';else document.getElementById('puzzleStatus').textContent='Pieces moved';buildPuzzle()}
+function shufflePuzzle(){const solved=[0,1,2,3,4,5,6,7,8];puzzleOrder=[...solved];for(let i=puzzleOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[puzzleOrder[i],puzzleOrder[j]]=[puzzleOrder[j],puzzleOrder[i]]}if(puzzleOrder.every((v,i)=>v===i)){[puzzleOrder[0],puzzleOrder[1]]=[puzzleOrder[1],puzzleOrder[0]]}puzzleMoves=0;puzzleSelected=-1;document.getElementById('puzzleStatus').textContent='Put the picture back together';buildPuzzle()}
+function speakPuzzle(){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Every little piece belongs together. Just like us.'))}}
+document.getElementById('audioUpload').addEventListener('change',e=>{if(!e.target.files[0])return;const a=document.getElementById('audioPlayer');a.src=URL.createObjectURL(e.target.files[0]);a.style.display='block';a.play().catch(()=>{})});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+buildPhotoFrames();buildPuzzle();
+document.querySelectorAll('[data-language]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.language)));setLanguage('en');
+
+
+const DEFAULT_PAGE_TEXT={"1":{"en":{"heading":"A little note for my favourite person","message":"Vaishuu, I made this little world with love. Every page holds a memory, a promise, and a small piece of my heart. Take your time and enjoy it. ♥"},"mr":{"heading":"माझ्या आवडत्या व्यक्तीसाठी एक छोटीशी भेट","message":"वैशू, हे छोटंसं जग मी खूप प्रेमाने तयार केलं आहे. प्रत्येक पानात एक आठवण, एक वचन आणि माझ्या मनाचा छोटासा भाग आहे. निवांतपणे अनुभव घे. ♥"}},"2":{"en":{"heading":"Every little piece belongs together","message":"Put our favourite memory back together, one piece at a time."},"mr":{"heading":"आपली प्रत्येक आठवण एकमेकांशी जोडलेली आहे","message":"आपली आवडती आठवण पुन्हा पूर्ण कर, एकेक तुकडा जोडत."}},"3":{"en":{"heading":"Rushikesh & Vaishnavi","message":"Every beautiful story is made of little moments shared together.","date":"Our special day"},"mr":{"heading":"ऋषिकेश आणि वैष्णवी","message":"एकत्र घालवलेल्या छोट्या छोट्या क्षणांनीच सुंदर गोष्ट तयार होते.","date":"आपला खास दिवस"}},"4":{"en":{"heading":"Moments worth keeping forever","message":"Even in black and white, our memories are full of colour."},"mr":{"heading":"कायम जपून ठेवाव्यात अशा आठवणी","message":"काळ्या-पांढऱ्या छायाचित्रांतही आपल्या आठवणी रंगांनी भरलेल्या आहेत."}},"5":{"en":{"heading":"Let our memories flutter forever","message":"Like butterflies, may our happiest moments always find their way back to us."},"mr":{"heading":"आपल्या आठवणी फुलपाखरांसारख्या बहरत राहू देत","message":"फुलपाखरांसारखे आपले सुंदर क्षण पुन्हा पुन्हा मनात दरवळत राहू देत."}},"6":{"en":{"heading":"A moment close to my heart","message":"Some moments become precious simply because they are with you."},"mr":{"heading":"मनाच्या अगदी जवळचा एक क्षण","message":"काही क्षण फक्त तू सोबत आहेस म्हणून अनमोल होतात."}},"7":{"en":{"heading":"You make life beautiful","message":"A little frame for someone who means so much to me.","subheading":"My favourite person, always."},"mr":{"heading":"तुझ्यामुळे आयुष्य सुंदर वाटतं","message":"माझ्यासाठी खूप खास असलेल्या व्यक्तीसाठी ही छोटीशी चौकट.","subheading":"नेहमीच माझी आवडती व्यक्ती."}},"8":{"en":{"heading":"A window to our memories","message":"Every time I look back, I find another reason to smile."},"mr":{"heading":"आपल्या आठवणींची एक खिडकी","message":"मागे वळून पाहिलं की हसण्यासाठी आणखी एक कारण सापडतं."}},"9":{"en":{"heading":"Tied together with love","message":"No matter where life takes us, I hope we keep choosing each other."},"mr":{"heading":"प्रेमाच्या धाग्याने बांधलेले","message":"आयुष्य आपल्याला कुठेही घेऊन जावो, आपण एकमेकांची साथ निवडत राहूया."}},"10":{"en":{"heading":"Our little collection of happiness","message":"Three pictures, countless feelings, and memories I never want to lose."},"mr":{"heading":"आपल्या आनंदाचा छोटासा खजिना","message":"तीन छायाचित्रं, असंख्य भावना आणि कधीही न विसराव्यात अशा आठवणी."}},"11":{"en":{"heading":"A little world where it is always you and me","subheading":"A quiet place for the memories only we understand.","button":"Open the door"},"mr":{"heading":"एक छोटंसं जग, जिथे फक्त तू आणि मी","subheading":"आपल्यालाच समजणाऱ्या आठवणींसाठी एक खास जागा.","button":"दार उघड"}},"12":{"en":{"heading":"A letter from my heart","subheading":"Read these words slowly. I mean every one.","message":"My dearest Vaishuu,\n\nI have put a lot of love and effort into making these little pages, only to show you how much you mean to me. You are a very special part of my life, and every memory with you matters to me.\n\nI do not expect life to be perfect. I only hope that we keep understanding each other, supporting one another, and standing together through every good and difficult moment.\n\nIf you stay by my side, I believe we can build a beautiful life together. I want us to keep growing, smiling, learning, and making memories hand in hand.\n\nThank you for being you. Never forget how precious you are to me.\n\nOnce again, Happy Birthday, lots and lots of love. ♥"},"mr":{"heading":"माझ्या मनातून तुझ्यासाठी एक पत्र","subheading":"हे शब्द निवांत वाच. प्रत्येक शब्द मनापासून लिहिला आहे.","message":"माझ्या लाडक्या वैशू,\n\nतू माझ्यासाठी किती महत्त्वाची आहेस हे तुला जाणवावं म्हणून ही सगळी पानं मी खूप प्रेमाने आणि मेहनतीने तयार केली आहेत. तू माझ्या आयुष्यातील खूप खास व्यक्ती आहेस. तुझ्यासोबतची प्रत्येक आठवण माझ्यासाठी अनमोल आहे.\n\nआयुष्य नेहमी परिपूर्ण असेलच असं नाही. पण आपण एकमेकांना समजून घ्यावं, एकमेकांना साथ द्यावी आणि प्रत्येक चांगल्या-वाईट प्रसंगात एकत्र उभं राहावं, एवढीच माझी इच्छा आहे.\n\nतू माझ्या सोबत राहिलीस, तर आपण मिळून एक सुंदर आयुष्य घडवू शकतो, असा मला विश्वास आहे. आपण एकत्र शिकत, हसत, पुढे जात आणि हातात हात घालून नव्या आठवणी तयार करत राहूया.\n\nतू जशी आहेस तशीच माझ्यासाठी खूप खास आहेस. हे कधीही विसरू नकोस.\n\nपुन्हा एकदा, वाढदिवसाच्या खूप खूप शुभेच्छा. खूप खूप प्रेम. ♥"}},"13":{"en":{"heading":"Little promises, from me to you","subheading":"Small promises, made with a sincere heart.","promise1":"I will always make time for your smile.","promise2":"I will listen and try to understand you.","promise3":"I will support your dreams and celebrate your wins.","promise4":"I will stand beside you through difficult days.","promise5":"I will keep choosing us, with love and respect."},"mr":{"heading":"तुझ्यासाठी माझी छोटी छोटी वचनं","subheading":"मनापासून दिलेली काही छोटी वचनं.","promise1":"तुझ्या चेहऱ्यावर हसू आणण्यासाठी नेहमी वेळ काढेन.","promise2":"तुझं म्हणणं शांतपणे ऐकून तुला समजून घेईन.","promise3":"तुझ्या स्वप्नांना साथ देईन आणि यशाचा आनंद साजरा करेन.","promise4":"कठीण दिवसांतही तुझ्या सोबत उभा राहीन.","promise5":"प्रेमाने आणि आदराने आपल्या नात्याची साथ देत राहीन."}},"14":{"en":{"heading":"Today is all about you, Vaishuu!","message":"May your day be filled with laughter, warmth, and all the happiness you deserve.","subheading":"Make a wish and keep smiling. Happy Birthday! ♥"},"mr":{"heading":"आजचा दिवस फक्त तुझ्यासाठी, वैशू!","message":"तुझा आजचा दिवस हसू, आनंद आणि तुला मिळायला हवा अशा सुंदर क्षणांनी भरलेला असो.","subheading":"मनापासून इच्छा माग आणि अशीच हसत राहा. वाढदिवसाच्या शुभेच्छा! ♥"}},"15":{"en":{"heading":"Happy Birthday, my favourite person!","message":"A little gift, wrapped with all my love.","subheading":"You deserve all the happiness in the world. ♥"},"mr":{"heading":"वाढदिवसाच्या खूप शुभेच्छा, माझ्या आवडत्या व्यक्ती!","message":"माझ्या सगळ्या प्रेमाने गुंडाळलेली एक छोटीशी भेट.","subheading":"जगातील सगळा आनंद तुला मिळो. ♥"}},"16":{"en":{"heading":"The best part of my story is you.","subheading":"Forever and always","message":"May we keep understanding, supporting, and choosing each other. With all my love. ♥"},"mr":{"heading":"माझ्या आयुष्यातील सर्वात सुंदर भाग म्हणजे तू.","subheading":"नेहमी आणि कायम","message":"आपण एकमेकांना समजून घेत, साथ देत आणि एकमेकांची निवड करत राहूया. खूप साऱ्या प्रेमासह. ♥"}}};
+function applyAdminPageImages(pageImages={}){
+ const map={1:['Reading room','.bear-mascot'],11:['Surprise','.secret-place-door'],12:['My letter','.letter'],13:['Little promises','.checklist'],14:['Grand Birthday Celebration','.birthday-stage'],15:['Final Birthday Surprise','.gift-box'],16:['Forever','.end-heart']};
+ Object.entries(map).forEach(([page,info])=>{const url=pageImages[String(page)];const scene=document.querySelector('.scene[data-title="'+info[0]+'"]');if(!scene)return;let wrap=scene.querySelector('.personal-page-image[data-page="'+page+'"]');if(!url){if(wrap)wrap.remove();return}if(!wrap){wrap=document.createElement('div');wrap.className='personal-page-image';wrap.dataset.page=page;const anchor=scene.querySelector(info[1]);if(anchor)anchor.insertAdjacentElement('afterend',wrap);else scene.appendChild(wrap)}wrap.innerHTML='';const img=document.createElement('img');img.src=url;img.alt='Personal memory';img.loading='lazy';wrap.appendChild(img)});
+}
+let activePageText={},activeLanguage='en';
+function applyPersonalPageText(pageText,language=activeLanguage){
+ if(!pageText||typeof pageText!=='object')return;
+ const val=(n,k)=>{const row=pageText[String(n)]||{};const localized=row[language]&&typeof row[language]==='object'?row[language]:null;return String(localized?.[k]??row[k]??DEFAULT_PAGE_TEXT[String(n)]?.[language]?.[k]??'').trim()};
+ const set=(selector,text)=>{const el=document.querySelector(selector);if(el&&text)el.textContent=text};
+ const heading=(selector,text)=>{const el=document.querySelector(selector);if(!el||!text)return;const pink=el.querySelector('.pink');if(pink){const first=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(first)first.textContent=text;else el.insertBefore(document.createTextNode(text+' '),pink)}else el.textContent=text};
+ heading('.scene[data-title="Reading room"] .room',val(1,'heading'));set('#introLetter',val(1,'message'));
+ heading('.scene[data-title="Photo puzzle"] .heading',val(2,'heading'));set('.scene[data-title="Photo puzzle"] .sub',val(2,'message'));
+ set('#frameNamesTop',val(3,'heading'));set('#frameMessage1',val(3,'message'));set('#frameDate',val(3,'date'));
+ heading('.scene[data-title="Gallery · Black & White Collage"] .heading',val(4,'heading'));set('#frameMessage2',val(4,'message'));
+ heading('.scene[data-title="Gallery · Butterfly Frame"] .heading',val(5,'heading'));set('#frameMessage3',val(5,'message'));
+ heading('.scene[data-title="Gallery · Heart Corner Portrait"] .heading',val(6,'heading'));set('#frameMessage4',val(6,'message'));
+ set('#frameMessage5',val(7,'heading'));set('.scene[data-title="Gallery · Heart Shaped Portrait"] .sub',val(7,'subheading'));
+ heading('.scene[data-title="Gallery · Window Frame"] .heading',val(8,'heading'));set('#frameMessage6',val(8,'message'));
+ set('#frameMessage7',val(9,'heading'));set('.scene[data-title="Gallery · Ribbon Portrait"] .sub',val(9,'message'));
+ heading('.scene[data-title="Gallery · Three Photo Scrapbook"] .heading',val(10,'heading'));set('#frameMessage8',val(10,'message'));
+ heading('.scene[data-title="Surprise"] .heading',val(11,'heading'));set('.scene[data-title="Surprise"] .sub',val(11,'subheading'));set('.scene[data-title="Surprise"] .script',val(11,'button'));
+ heading('.scene[data-title="My letter"] .heading',val(12,'heading'));set('.scene[data-title="My letter"] .sub',val(12,'subheading'));set('.scene[data-title="My letter"] .letter',val(12,'message'));
+ heading('.scene[data-title="Little promises"] .heading',val(13,'heading'));set('.scene[data-title="Little promises"] .sub',val(13,'subheading'));
+ const promiseLabels=document.querySelectorAll('.scene[data-title="Little promises"] .checklist label');
+ for(let i=1;i<=5;i++){const t=val(13,'promise'+i);if(t&&promiseLabels[i-1]){const input=promiseLabels[i-1].querySelector('input');promiseLabels[i-1].textContent=' '+t;if(input)promiseLabels[i-1].prepend(input)}}
+ heading('.scene[data-title="Grand Birthday Celebration"] .heading',val(14,'heading'));
+ const b14=document.querySelectorAll('.scene[data-title="Grand Birthday Celebration"] .sub');if(val(14,'message')&&b14[0])b14[0].textContent=val(14,'message');if(val(14,'subheading')&&b14[1])b14[1].textContent=val(14,'subheading');
+ heading('.scene[data-title="Final Birthday Surprise"] .heading',val(15,'heading'));set('.scene[data-title="Final Birthday Surprise"] .sub',val(15,'message'));set('#giftWish',val(15,'subheading'));
+ heading('.scene[data-title="Forever"] .heading',val(16,'heading'));set('.scene[data-title="Forever"] .script',val(16,'subheading'));set('.scene[data-title="Forever"] .sub',val(16,'message'));
+}
+function setLanguage(language){
+ activeLanguage=language==='mr'?'mr':'en';
+ document.documentElement.lang=activeLanguage==='mr'?'mr':'en';
+ document.querySelectorAll('[data-language]').forEach(b=>{const on=b.dataset.language===activeLanguage;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+ applyPersonalPageText(activePageText,activeLanguage);
+ const labels=activeLanguage==='mr'?{next:'पुढे जा →',begin:'चला सुरुवात करूया →',shuffle:'पुन्हा मिसळा',speak:'ऐकण्यासाठी स्पर्श करा ♥',moves:'चाली',play:'संगीत सुरू करा',pause:'संगीत थांबवा'}:{next:'Continue →',begin:"Let's begin →",shuffle:'Shuffle',speak:'Hold to speak ♥',moves:'Moves',play:'Play background music',pause:'Pause music'};
+ document.querySelectorAll('.scene .btn:not([data-no-translate])').forEach((b)=>{if(b.dataset.originalLabel===undefined)b.dataset.originalLabel=b.textContent.trim();const original=b.dataset.originalLabel;if(activeLanguage==='mr'){if(/Let's begin|Keep walking|Next frame|Continue|Open|Step inside/i.test(original))b.textContent=labels.next;else if(original==='Shuffle')b.textContent=labels.shuffle;else if(original==='Hold to speak ♥')b.textContent=labels.speak}else b.textContent=original});
+ const roomMr=['माझ्या लाडक्या व्यक्तीसाठी','आठवणींचे कोडे','आपली फोटो गॅलरी · ०१','आपली फोटो गॅलरी · ०२','आपली फोटो गॅलरी · ०३','आपली फोटो गॅलरी · ०४','आपली फोटो गॅलरी · ०५','आपली फोटो गॅलरी · ०६','आपली फोटो गॅलरी · ०७','आपली फोटो गॅलरी · ०८','आपल्या नात्याचा प्रवास','मनातलं पत्र','छोटी छोटी वचनं','वाढदिवसाचा आनंद','तुझ्यासाठी खास शुभेच्छा','नेहमी तुझ्यासोबत'];
+ document.querySelectorAll('.scene .room').forEach((el,i)=>{if(el.dataset.originalRoom===undefined)el.dataset.originalRoom=el.textContent.trim();el.textContent=activeLanguage==='mr'?(roomMr[i]||el.dataset.originalRoom):el.dataset.originalRoom});
+ const move=document.getElementById('moves');if(move){const n=(move.textContent.match(/\\d+/)||['0'])[0];move.textContent=labels.moves+': '+n}
+ const musicButton=document.querySelector('.music-toggle');if(musicButton){const spans=musicButton.querySelectorAll('span');if(spans[1])spans[1].textContent=musicButton.classList.contains('is-playing')?labels.pause:labels.play}
+}
+
+/* Load the selected surprise by its unique ?slug= link. Keep the original visual design intact. */
+(async function loadPersonalizedSurprise(){
+ const slug=new URLSearchParams(location.search).get('slug');
+ if(!slug)return;
+ const client=window.supabase.createClient('https://jlzefkjplfpntctaikfg.supabase.co','sb_publishable_LWuP3nBS56NlKHAtk1b1oA_5tqQtJ6H');
+ const {data,error}=await client.from('birthdays').select('person_name,message,letter,recipient_type,occasion,music_mode,media').eq('slug',slug).maybeSingle();
+ if(error||!data){
+  const note=document.createElement('p');note.className='sub';note.textContent='This surprise link could not be found. Please check the link and try again.';
+  document.querySelector('.scene.active')?.appendChild(note);return;
+ }
+ const recipient=data.person_name||'you';
+ document.title='A Little Surprise for '+recipient;
+ const intro=document.getElementById('introLetter');
+ if(intro&&data.message)intro.textContent=data.message;
+ const letter=document.querySelector('[data-title="My letter"] .letter');
+ if(letter&&data.letter)letter.textContent=data.letter;
+ document.querySelectorAll('.scene .heading').forEach(h=>{
+   if(h.textContent.includes('A letter, just for')) h.innerHTML='A letter, just for <span class="pink"></span>';
+   const span=h.querySelector('.pink');
+   if(span&&h.textContent.includes('A letter, just for'))span.textContent=recipient;
+ });
+ const hero=document.querySelector('.scene [data-title]');
+ const welcome=document.querySelector('.scene.active');
+ const nameTag=document.createElement('div');nameTag.className='script';nameTag.textContent='For '+recipient;
+ const room=document.querySelector('.scene.active .room');if(room)room.insertAdjacentElement('afterend',nameTag);
+ const media=data.media||{};frameMedia=media.frames||{};frameText=media.frameText||{};buildPhotoFrames();activePageText=media.pageText||{};applyPersonalPageText(activePageText,activeLanguage);applyAdminPageImages(media.pageImages||{});
+ if(Array.isArray(media.photos)&&media.photos.length){photos=media.photos.slice(0,15);activePhoto=0;buildPhotoFrames()}
+ if(media.puzzlePhoto){puzzleImage=media.puzzlePhoto;shufflePuzzle()}const requestedPage=Number(new URLSearchParams(location.search).get('page'));if(new URLSearchParams(location.search).get('preview')==='1'&&requestedPage>=1&&requestedPage<=16){scenes.forEach((scene,i)=>scene.classList.toggle('active',i===requestedPage-1));step=requestedPage-1;[...progress.children].forEach((d,i)=>d.classList.toggle('done',i<=step));}
+ if(media.voice){const voice=document.getElementById('audioPlayer');if(voice){voice.src=media.voice;voice.style.display='block'}}
+ if(media.music&&data.music_mode!=='off'){
+  const music=document.createElement('audio');music.src=media.music;music.loop=true;music.preload='auto';music.setAttribute('aria-label','Surprise background music');music.setAttribute('playsinline','');music.setAttribute('autoplay','');
+  const musicButton=document.createElement('button');musicButton.type='button';musicButton.className='music-toggle';musicButton.innerHTML='<span aria-hidden="true">♫</span><span>Music starting…</span>';musicButton.setAttribute('aria-pressed','false');musicButton.setAttribute('aria-label','Background music controls');document.body.appendChild(music);document.body.appendChild(musicButton);musicButton.style.display='inline-flex';
+  const label=musicButton.querySelector('span:last-child');
+  const syncMusicUI=playing=>{musicButton.classList.toggle('is-playing',playing);musicButton.setAttribute('aria-pressed',String(playing));musicButton.setAttribute('aria-label',playing?'Pause background music':'Play background music');label.textContent=playing?'Pause music':'Tap to start music';};
+  const startMusic=async()=>{try{await music.play();syncMusicUI(true);return true}catch(e){syncMusicUI(false);return false}};
+  // Try immediately on page load. Mobile browsers may require the visitor's first tap.
+  startMusic().then(ok=>{
+   if(ok)return;
+   const unlock=()=>{startMusic().then(playing=>{if(playing){document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('keydown',unlock,true)}})};
+   document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+  });
+  musicButton.addEventListener('click',async()=>{if(music.paused){await startMusic()}else{music.pause();syncMusicUI(false)}});
+  music.addEventListener('play',()=>syncMusicUI(true));music.addEventListener('pause',()=>syncMusicUI(false));
+ }
+ if(media.video){const video=document.createElement('video');video.src=media.video;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.10;pointer-events:none;z-index:-2';document.body.prepend(video);video.play().catch(()=>{})}
+ if(data.recipient_type&&/mother|father|child|student|friend/i.test(data.recipient_type)){
+   const portal=document.querySelector('.portal');if(portal)portal.querySelector('span').textContent='✦';
+ }
+})();
+
+
+</script>
 <script>
 const scenes=[...document.querySelectorAll('.scene')];
 // Full-viewport floating balloon layers on pages 2, 3 and 6.
